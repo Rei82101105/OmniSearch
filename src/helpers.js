@@ -1,0 +1,71 @@
+    function caption(title, note) {
+        const box = el('div','grow');
+        box.append(el('strong','',title),el('small','',note));
+        return box;
+    }
+
+    function confirmAction(text, label, action) {
+        const box = el('div','line confirm');
+        const cancel = button('取消',null,() => box.remove(),'btn');
+        box.append(el('span','',text),cancel,button(label,null,action,'btn danger'));
+        section.querySelector('.confirm')?.remove();
+        section.prepend(box);
+        cancel.focus();
+        box.scrollIntoView({block:'nearest'});
+    }
+
+    function editEngine(engine) {
+        const form = el('form');
+        const field = (label, value, example, max) => {
+            const wrapper = el('label','',label);
+            const input = el('input','field');
+            input.value = value || '';
+            input.placeholder = example;
+            input.maxLength = max;
+            input.required = true;
+            wrapper.append(input);
+            form.append(wrapper);
+            return input;
+        };
+        const name = field('引擎名称',engine?.name,'例如 团队文档',20);
+        const url = field('搜索网址',engine?.url,'https://example.com/search?q=%s',500);
+        const error = el('div','error');
+        error.setAttribute('role','alert');
+        const actions = el('div','line');
+        const save = button('保存',null,null,'btn primary');
+        save.type = 'submit';
+        actions.append(el('div','grow'),button('取消',null,() => showPage('library'),'btn'),save);
+        let pinNew = true;
+        if (!engine) form.append(toggle('添加到常用引擎',true,value => pinNew = value));
+        form.append(el('small','','将搜索结果网址中的关键词替换为 %s。'), error, actions);
+        form.onsubmit = e => {
+            e.preventDefault();
+            const customs = read('engines',[]);
+            const template = url.value.trim();
+            if (!name.value.trim()) return error.textContent = '请填写引擎名称';
+            if (!validTemplate(template)) return error.textContent = '请填写含 %s 的完整 HTTP 或 HTTPS 网址';
+            if (template !== engine?.url && allEngines().some(item => item.id !== engine?.id && item.url === template)) {
+                return error.textContent = '这个搜索网址已存在';
+            }
+            const item = engine ? customs.find(c => c.id === engine.id) : {id:'ec_' + Date.now().toString(36)};
+            if (!item) return error.textContent = '记录已变更，请重新打开设置';
+            if (!engine) customs.push(item);
+            if (item.url !== template) item.icon = '';
+            Object.assign(item,{name:name.value.trim(),url:template});
+            if (!engine && !pinNew) write('hidden',[...readIds('hidden'),item.id]);
+            write('engines',customs);
+            syncVisibility(true);
+            showPage('library');
+            notify('已保存引擎');
+            if (!item.icon) fetchFavicon(item);
+        };
+        section.replaceChildren(el('strong','',engine ? '编辑引擎' : '添加引擎'),form);
+        name.focus();
+    }
+
+
+    const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+    function applyTheme() {
+        const theme = read('theme','auto');
+        app.classList.toggle('dark', theme === 'dark' || (theme === 'auto' && darkMedia.matches));
+    }

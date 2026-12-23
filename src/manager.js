@@ -1,0 +1,149 @@
+    const header = el('header','line');
+    const heading = brand();
+    heading.append(el('span','manager-label','管理中心'));
+    header.append(heading,button('关闭设置','close',() => requestClose()));
+    const nav = el('nav');
+    nav.setAttribute('aria-label','管理中心导航');
+    const section = el('section');
+    dialog.append(header,nav,section);
+    const pages = {
+        favorites:['常用引擎','star',favoritesPage],
+        groups:['搜索组','layers',groupsPage],
+        library:['平台库','grid',libraryPage],
+        presets:['预设中心','compass',presetsPage],
+        preferences:['外观与交互','settings',preferencePage],
+        keys:['快捷键','keyboard',keysPage],
+        data:['数据与备份','database',dataPage]
+    };
+
+    let leaveCheck = null;
+    function onLeave(check) { leaveCheck = check; }
+    function canLeave() {
+        if (leaveCheck && !leaveCheck()) return false;
+        leaveCheck = null;
+        return true;
+    }
+    function requestClose() {
+        if (canLeave()) dialog.close();
+    }
+    dialog.oncancel = e => {
+        if (!canLeave()) e.preventDefault();
+    };
+    dialog.onclick = e => {
+        if (e.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) requestClose();
+    };
+    dialog.onclose = () => {
+        toast.hidden = true;
+        leaveCheck = null;
+        section.replaceChildren();
+        deferHide();
+        syncVisibility();
+    };
+
+    for (const [key,[title,glyph]] of Object.entries(pages)) {
+        const btn = button(title,glyph,() => showPage(key),'page');
+        btn.dataset.page = key;
+        nav.append(btn);
+    }
+    function showPage(key) {
+        if (!canLeave()) return false;
+        for (const btn of nav.children) {
+            btn.setAttribute('aria-pressed',String(btn.dataset.page === key));
+            if (btn.dataset.page === key) btn.scrollIntoView({block:'nearest',inline:'nearest'});
+        }
+        section.replaceChildren();
+        section.dataset.page = key;
+        section.scrollTop = 0;
+        pages[key][2]();
+        return true;
+    }
+    function openSettings(key = 'favorites') {
+        hideTip();
+        closeQuick(false);
+        dialog.showModal();
+        showPage(typeof key === 'string' ? key : 'favorites');
+    }
+
+    function pageHead(title,...actions) {
+        const bar = el('div','page-head');
+        bar.append(el('h2','grow',title),...actions);
+        section.append(bar);
+        return bar;
+    }
+
+    function findBox(label, id) {
+        const box = el('label','line findbox');
+        const input = el('input','grow');
+        input.placeholder = label;
+        input.id = id;
+        input.type = 'search';
+        input.setAttribute('aria-label',label);
+        box.append(icon('search'),input);
+        return {box,input};
+    }
+    function filters(names, change, cls = 'filters') {
+        const box = el('div',cls);
+        names.forEach((name,i) => {
+            const btn = button(name,null,() => {
+                for (const item of box.children) item.setAttribute('aria-pressed',String(item === btn));
+                change(name);
+            },'filter');
+            btn.setAttribute('aria-pressed',String(!i));
+            box.append(btn);
+        });
+        return box;
+    }
+
+    function starButton(engine, active, refresh, count) {
+        const label = active ? '取消常用' : '设为常用';
+        const btn = button(label,'star',() => {
+            setFavorite(engine,!active);
+            refresh();
+        });
+        btn.classList.add('favorite');
+        btn.setAttribute('aria-pressed',String(active));
+        btn.disabled = active && count === 1;
+        if (btn.disabled) btn.title = '请至少保留一个常用引擎';
+        return btn;
+    }
+
+    function favoritesPage() {
+        const engines = visibleEngines();
+        pageHead('常用引擎',button('从平台库添加','plus',() => showPage('library'),'btn primary'));
+        section.append(el('div','muted','拖动整行排序，前 9 个引擎可用快捷键'));
+        const layout = el('div','fav-layout');
+        const box = el('div','fav-list');
+        const side = el('aside','fav-preview');
+        const railView = el('div','surface sample-rail');
+        railView.append(icon('mark'),el('div','divider'));
+        side.append(el('div','muted','侧栏预览'),railView);
+        engines.forEach((engine,i) => {
+            const row = el('div','line row');
+            const move = to => {
+                reorder(i,to,true);
+                showPage('favorites');
+                section.querySelectorAll('.row')[to].scrollIntoView({block:'nearest'});
+            };
+            const up = button('上移','up',() => move(i-1));
+            const down = button('下移','down',() => move(i+1));
+            up.disabled = !i;
+            down.disabled = i === engines.length-1;
+            row.append(logo(engine), el('span','grow crop',engine.name),el('kbd','',shortcut(i)), up,down,
+                starButton(engine,true,() => showPage('favorites'),engines.length));
+            bindGroupSort(row,i,move,box);
+            box.append(row);
+            railView.append(logo(engine));
+        });
+        railView.append(el('div','divider'),icon('settings'),icon('pin'));
+        layout.append(box,side);
+        const foot = el('div','line');
+        foot.append(el('small','grow','取消星标后仍可在搜索组中使用'),
+            button('恢复顺序','reset',() => {
+                write('order',null);
+                renderEngines();
+                showPage('favorites');
+            },'text'));
+        section.append(layout,foot);
+    }

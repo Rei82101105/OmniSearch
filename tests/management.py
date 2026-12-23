@@ -1,0 +1,245 @@
+"""离线浏览器验收。可传 msedge 作为第一个参数。"""
+import json
+import sys
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = (ROOT / 'OmniSearch.js').read_text(encoding='utf-8')
+TERM = '索尼 WH-1000XM6 + C++ & 音乐'
+
+def run(browser):
+    page = browser.new_page(reduced_motion='reduce')
+    page.set_default_timeout(2800)
+    errors = []
+    page.on('pageerror', lambda err: errors.append(str(err)))
+    page.route('**/*', lambda r: r.fulfill(content_type='text/html', body='<!doctype html><body></body>'))
+    f = page.locator
+
+    def visit(url='https://www.baidu.com/s?wd=abc', saved=None):
+        page.goto(url)
+        page.evaluate("""saved => {
+          window.saved = {omnisearch_switcher_collapsed:false,...saved};
+          window.GM_getValue = (k,d) => structuredClone(window.saved[k] ?? d);
+          window.GM_setValue = (k,v) => window.saved[k]=structuredClone(v);
+          window.opened = [];
+          window.GM_openInTab = (url,options) => opened.push([url,options]);
+        }""", saved or {})
+        page.evaluate(SCRIPT)
+
+    def nav(label):
+        f('nav').get_by_role('button', name=label, exact=True).click()
+
+    def settings():
+        f('#rail [aria-label="设置"]').click()
+
+    def close():
+        f('[aria-label="关闭设置"]').click()
+
+    def ids():
+        return f('#rail [data-engine-id]').evaluate_all("items=>items.map(i=>i.dataset.engineId)")
+
+    visit(saved={'omnisearch_custom_engines':[{'id':'github','name':'旧自定义平台',
+                                                'url':'https://my.example.org/search?q=%s'}],
+                 'omnisearch_engine_order':['github','google']})
+    assert ids()[:2] == ['ec_legacy_github','google']
+    visit(saved=page.evaluate('saved'))
+    assert ids()[:2] == ['ec_legacy_github','google']
+
+    old = {'omnisearch_hidden':['baidu'], 'omnisearch_enabled_optional':['bewlycat'],
+           'omnisearch_engine_order':['google','bing','bewlycat','bilibili']}
+    visit(saved=old)
+    assert ids() == ['google','bing','bewlycat','bilibili']
+    f('#rail .mark').click()
+    assert not f('#quick [data-group-id]').count()
+    settings()
+    nav('预设中心')
+    shopping = f('[data-preset="shopping"]')
+    shopping.get_by_role('button',name='添加',exact=True).click()
+    assert page.evaluate("saved.omnisearch_groups[0].ids") == ['taobao','jd','tmall']
+    nav('平台库')
+    f('#platformSearch').fill('xianyu')
+    row = f('[data-platform="xianyu"]')
+    row.get_by_role('button', name='加入组').click()
+    row.get_by_text('购物比价',exact=True).click()
+    assert page.evaluate("saved.omnisearch_groups[0].ids") == ['taobao','jd','tmall','xianyu']
+    assert ids() == ['google','bing','bewlycat','bilibili']
+    print('PASS migration, adding a preset and adding a member independently')
+    close()
+    f('#rail .mark').click()
+    f('#queryBox input').fill(TERM)
+    f('#quick [data-group-id]').first.click()
+    opened = page.evaluate('opened')
+    assert len(opened) == 4
+    for url, options in opened:
+        assert [TERM] in parse_qs(urlsplit(url).query).values(), url
+        assert not options['active']
+    assert ids() == ['google','bing','bewlycat','bilibili']
+    assert not errors, errors
+    print('PASS group opens encoded queries in background')
+    def btn(label):
+        return f('dialog').get_by_role('button', name=label, exact=True)
+
+    def groups():
+        return page.evaluate('saved.omnisearch_groups')
+
+    def opened_urls():
+        return page.evaluate('opened.splice(0).map(pair=>pair[0])')
+
+    def drag(source, dest):
+        source.hover()
+        page.mouse.down()
+        dest.hover()
+        page.mouse.up()
+
+    opened_urls()
+    settings()
+    nav('搜索组')
+    btn('编辑').click()
+    btn('移除天猫').click()
+    drag(f('.g-member span.crop').last, f('.g-member span.crop').first)
+    btn('保存搜索组').click()
+    assert groups()[0]['ids'] == ['xianyu','taobao','jd'], groups()
+    btn('在快搜中查看').click()
+    f('#queryBox input').fill(TERM)
+    f('[aria-label="临时选择平台"]').click()
+    f('.pick-item input').first.uncheck()
+    f('[aria-label="确认搜索"]').click()
+    urls = opened_urls()
+    assert len(urls) == 2 and 'taobao.com' in urls[0] and 'jd.com' in urls[1]
+    assert len(groups()[0]['ids']) == 3
+    print('PASS group editor, whole-row sort and one-time subset')
+    settings()
+    nav('平台库')
+    f('#platformSearch').fill('jingdong')
+    f('[data-platform="jd"] .favorite').click()
+    assert ids()[-1] == 'jd'
+    nav('常用引擎')
+    drag(f('.fav-list .row span.crop').last,f('.fav-list .row span.crop').first)
+    assert ids()[0] == 'jd'
+    f('.fav-list .favorite').first.click()
+    assert 'jd' not in ids() and 'jd' in groups()[0]['ids']
+    nav('快捷键')
+    btn('设置快捷键').click()
+    page.keyboard.press('Alt+G')
+    assert groups()[0]['shortcut'] == 'Alt+G'
+    close()
+    page.keyboard.press('Alt+G')
+    assert len(opened_urls()) == 3
+    settings()
+    nav('搜索组')
+    f('.g-row input').first.uncheck()
+    nav('快捷键')
+    assert btn('Alt+G').is_disabled() and btn('清除快捷键').is_visible()
+    close()
+    page.keyboard.press('Alt+G')
+    assert not opened_urls()
+    print('PASS favorites order, membership and group shortcuts')
+    settings()
+    nav('搜索组')
+    f('.g-row input').first.check()
+    nav('数据与备份')
+    btn('立即备份').click()
+    btn('选择搜索组').click()
+    f('.backup-select input').first.check()
+    with page.expect_download() as download:
+        btn('导出搜索组').click()
+    share = download.value.path().read_bytes()
+    assert json.loads(share)['type'] == 'groups'
+    f('input[type="file"]').set_input_files({'name':'groups.json','mimeType':'application/json','buffer':share})
+    btn('确认导入').click()
+    assert len(groups()) == 2 and groups()[1]['shortcut'] == ''
+    btn('预览并恢复').first.click()
+    btn('确认恢复').click()
+    assert len(groups()) == 1
+    nav('预设中心')
+    btn('整套方案').click()
+    btn('电商购物').click()
+    btn('应用方案').click()
+    assert ids()[:4] == ['google','bing','bewlycat','bilibili']
+    assert len([g for g in groups() if g['presetId']=='shopping']) == 1
+    assert groups()[0]['ids'] == ['xianyu','taobao','jd']
+    nav('预设中心')
+    btn('整套方案').click()
+    btn('极简模式').click()
+    f('input[name=mode]').last.check()
+    btn('应用方案').click()
+    btn('确认替换').click()
+    assert not groups() and ids() == ['baidu','google','bing']
+    nav('数据与备份')
+    btn('预览并恢复').first.click()
+    btn('确认恢复').click()
+    assert groups()[0]['ids'] == ['xianyu','taobao','jd']
+    print('PASS sharing, restoring, merge and replace')
+    nav('预设中心')
+    f('[data-preset="coding"]').get_by_text('调整平台').click()
+    f('#groupSearch').fill('jd.com')
+    btn('添加京东').click()
+    btn('保存搜索组').click()
+    assert groups()[-1]['ids'][-1] == 'jd'
+    nav('平台库')
+    btn('自定义平台').click()
+    f('form input.field').first.fill('内部文档')
+    f('form input.field').last.fill('https://docs.example.org/query?q=%s')
+    f('form input.switch').uncheck()
+    btn('保存').click()
+    assert not any(i.startswith('ec_') for i in ids())
+    nav('搜索组')
+    f('.g-row [aria-label="编辑"]').first.click()
+    f('#groupSearch').fill('内部文档')
+    btn('添加内部文档').click()
+    btn('保存搜索组').click()
+    nav('外观与交互')
+    f('[aria-label="批量搜索提醒"]').select_option('3')
+    f('[aria-label="显示范围"]').select_option('all')
+    snapshot = page.evaluate('saved')
+    visit('https://example.org/', snapshot)
+    page.keyboard.press('Alt+G')
+    assert f('#queryBox input').input_value() == ''
+    f('#queryBox input').fill(TERM)
+    f('#queryBox input').press('Enter')
+    assert not opened_urls()
+    f('[aria-label="确认搜索"]').click()
+    urls = opened_urls()
+    assert len(urls) == 4 and 'docs.example.org' in urls[-1]
+    print('PASS custom engine, empty input and multi-tab confirmation')
+    visit('https://www.goofish.com/search?q=C%2B%2B+%26+CSS', {'omnisearch_groups':[groups()[0]]})
+    f('#rail .mark').click()
+    assert f('#queryBox input').input_value() == 'C++ & CSS'
+    visit('https://www.goofish.com/search?q=unknown')
+    assert not f('#search-switcher-container').count()
+    visit(saved=snapshot)
+    f('#rail .mark').click()
+    assert f('#quick [data-group-id]').count() == 3
+    f('.batch-more').click()
+    assert f('#quick [data-group-id]').count() == len(snapshot['omnisearch_groups'])
+    page.keyboard.press('Escape')
+    settings()
+    nav('搜索组')
+    f('.g-row [aria-label="编辑"]').first.click()
+    btn('恢复预设').click()
+    btn('恢复').click()
+    btn('保存搜索组').click()
+    assert groups()[0]['ids'] == ['taobao','jd','tmall']
+    nav('外观与交互')
+    btn('深色').click()
+    assert f('#omni.dark').count() == 1
+    btn('右侧').click()
+    assert f('#dock.right').count() == 1
+    f('[aria-label="右侧留白"]').select_option('gap16')
+    close()
+    assert page.evaluate('saved.omnisearch_right_gap') == 'gap16'
+    print('PASS expanding quick groups, resetting preset, dark theme and right gap')
+    assert not errors, errors
+    assert not errors, errors
+    print('PASS optional platform matching and exclusions')
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(channel=sys.argv[1] if len(sys.argv)>1 else None)
+        try:
+            run(b)
+        finally:
+            b.close()

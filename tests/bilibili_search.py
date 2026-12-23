@@ -57,7 +57,7 @@ def run(browser):
         find('[aria-label="确认导入"]').click()
 
     cat_button = find('[data-engine-id="bewlycat"]')
-    cat_row = find('dialog .row').filter(has_text="BewlyCat")
+    cat_row = find('dialog [data-platform="bewlycat"]')
     visit(CAT + quote(WORD))
     assert find('#rail [data-engine-id]').count() == 4
     assert not cat_button.count()
@@ -70,7 +70,8 @@ def run(browser):
     assert not cat_button.count()
     assert find('[data-engine-id="bilibili"]').get_attribute('data-number') == '3'
     settings()
-    cat_row.get_by_role('button', name='显示').click()
+    find('nav [aria-label="平台库"]').click()
+    cat_row.get_by_role('button', name='设为常用').click()
     assert not find('[data-engine-id="bing"]').count()
     page.keyboard.press("Escape")
     assert cat_button.locator("img").evaluate("img => img.naturalWidth") == 512
@@ -90,7 +91,7 @@ def run(browser):
 
     visit(STANDARD + quote(WORD), saved=saved)
     settings()
-    find('[aria-label="数据与规则"]').click()
+    find('nav [aria-label="数据与备份"]').click()
     with page.expect_download() as download:
         find('[aria-label="导出配置"]').click()
     backup = json.loads(download.value.path().read_text(encoding="utf8"))
@@ -99,8 +100,8 @@ def run(browser):
     import_backup(backup)
     assert cat_button.count() == 1
     assert not find('[data-engine-id="bing"]').count()
-    find('[aria-label="引擎管理"]').click()
-    cat_row.get_by_role('button', name='隐藏').click()
+    find('nav [aria-label="平台库"]').click()
+    cat_row.get_by_role('button', name='取消常用').click()
     assert not cat_button.count()
     print("PASS legacy and current backups, hide again")
 
