@@ -37,7 +37,7 @@
 .g-icon.tool { color:var(--accent); width:36px; height:36px }
 .g-icon.tool svg { width:32px; height:32px }
 .g-icons { padding:8px 0; flex-wrap:wrap; gap:4px }
-.g-icons [aria-pressed=true],.btn.g-reset,.g-chip[aria-pressed=true] {
+.g-icons [aria-pressed=true],.btn.g-reset {
     color:var(--accent); background:var(--tint); border-color:transparent; font-weight:600 }
 .field.g-name { font-size:22px; font-weight:650; padding:3px 5px; border-color:transparent; min-width:0; text-overflow:ellipsis }
 .g-name:hover { border-color:var(--line) }
@@ -50,7 +50,7 @@
 .g-pane strong { font-size:16px }
 .g-search.findbox { width:100%; margin:11px 0 }
 .g-filters { gap:7px; margin-bottom:12px; flex-wrap:wrap }
-.g-chip { border:1px solid var(--line); border-radius:20px; font-size:13px; padding:3px 13px }
+.g-filters .library-select { flex:1; height:31px; border-radius:6px }
 .g-options,.g-selected { flex:1; overflow:auto; scrollbar-width:thin; border-top:1px solid var(--line) }
 .g-option,.g-member { width:100%; border-radius:0; text-align:left; min-height:41px; padding:4px; gap:10px; font-weight:500 }
 .g-option + .g-option,.g-member + .g-member { border-top:1px solid var(--line) }
@@ -74,7 +74,6 @@
     .g-symbol { height:36px }
     .g-symbol svg { width:24px; height:24px }
     .g-pane { padding-inline:10px }
-    .g-chip { padding-inline:9px }
 }
 @media(max-width:580px) {
     .g-head .btn,.g-footer .btn,.g-reset.btn { padding-inline:10px }

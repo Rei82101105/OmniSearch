@@ -76,7 +76,7 @@
         btn.dataset.page = key;
         nav.append(btn);
     }
-    function showPage(key) {
+    function showPage(key, ...args) {
         if (!canLeave()) return false;
         for (const btn of nav.children) {
             btn.setAttribute('aria-pressed',String(btn.dataset.page === key));
@@ -85,7 +85,7 @@
         section.replaceChildren();
         section.dataset.page = key;
         section.scrollTop = 0;
-        pages[key][2]();
+        pages[key][2](...args);
         return true;
     }
     function openSettings(key = 'favorites') {

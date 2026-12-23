@@ -1,7 +1,7 @@
 // 只使用 Node 内置模块。输出目录可直接作为未打包的扩展加载。
 const { readFileSync, writeFileSync, mkdirSync, readdirSync } = require('node:fs');
 const { join, dirname } = require('node:path');
-const { Script, runInNewContext } = require('node:vm');
+const { Script } = require('node:vm');
 
 const output = join(__dirname, 'dist', 'OmniSearch');
 const check = process.argv.includes('--check');
@@ -29,9 +29,15 @@ emit('icon-license.txt',read('src/icon-license.txt')+'\n');
 for (const file of Object.values(manifest.icons)) emit(file,readFileSync(join(__dirname,'extension',file)));
 
 const routes = src('routes');
-const platforms = runInNewContext(src('catalog')+'\ncatalog');
+const logos = require('./assets/sites.json');
+const platforms = require('./tools/platforms.cjs').map(item => {
+    const file = logos[item.id]?.file;
+    if (!file || !/^[\w-]+\.(png|jpg|ico)$/.test(file)) throw Error('缺少站点图标 '+item.id);
+    emit('sites/'+file,readFileSync(join(__dirname,'assets/sites',file)));
+    return {...item,logoFile:file};
+});
 const templates = Object.fromEntries(platforms.map(({id,url}) => [id,url]));
-const sidebarPlatforms = platforms.map(({id,name,url,color,mark,ink}) => ({id,name,url,color,mark,ink}));
+const sidebarPlatforms = platforms.map(({id,name,url,color,mark,ink,logoFile}) => ({id,name,url,color,mark,ink,logoFile}));
 function bundle(file, parts, async = false) {
     emit(file, [async ? '(async () => {' : '(() => {', "    'use strict';", ...parts, '})();',''].join('\n'));
 }
@@ -50,7 +56,7 @@ function buildUI(manager) {
         '    const isManager = !!initialPage;',
         "    const overlay = isManager && location.protocol !== 'chrome-extension:';",
         routes, ext('storage'), ext('client'), src('builtins'),
-        manager ? src('catalog') : '    const catalog = '+JSON.stringify(sidebarPlatforms)+';',
+        '    const catalog = '+JSON.stringify(manager ? platforms : sidebarPlatforms)+';',
         src('engines'), src('model'), '    const styles = '+JSON.stringify(styles)+';',
         src('sidebar'), src('quick'),
         ...(manager ? [src('recommendations'),...pages.map(src)] : [ext('content')]),

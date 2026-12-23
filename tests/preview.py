@@ -62,7 +62,7 @@ def inspect(browser, output, docs):
                 overflow = f('section').evaluate('s => s.scrollWidth-s.clientWidth')
                 if overflow > 2:
                     errors.append((theme,key,width,overflow))
-                if width == 1160 and docs and key in ['preferences','presets','editor']:
+                if width == 1160 and docs and key in ['preferences','presets','editor','library']:
                     page.screenshot(path=ROOT/'docs'/f'{key}{tag}.png',
                                     clip={'x':90,'y':50,'width':980,'height':740},caret='hide')
                 if output and width in [1160,390]:

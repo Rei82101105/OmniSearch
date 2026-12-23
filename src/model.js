@@ -3,9 +3,20 @@
         chat:'社区', star:'收藏', search:'搜索', translate:'翻译', image:'图片'
     };
 
+    const searchIndex = new WeakMap();
     function matchesEngine(engine, text) {
-        const fields = [engine.name, engine.aliases, domain(engine.url), engine.id, engine.category].join(' ').toLowerCase();
-        return text.toLowerCase().trim().split(/\s+/).every(term => fields.includes(term));
+        if (!text) return true;
+        let fields = searchIndex.get(engine);
+        if (!fields) {
+            fields = [engine.name, engine.aliases, domain(engine.url), engine.id, engine.category,
+                ...(engine.tags || []), ...(engine.regions || [])].join(' ').normalize('NFKC').toLowerCase();
+            searchIndex.set(engine, fields);
+        }
+        return text.normalize('NFKC').toLowerCase().trim().split(/\s+/).every(term => fields.includes(term));
+    }
+
+    function inCategory(engine, category) {
+        return category === '全部' || engine.category === category || engine.tags?.includes(category);
     }
 
     function makeGroup(preset) {

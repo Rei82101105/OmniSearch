@@ -7,7 +7,7 @@ const test = require('node:test');
 const saved = {};
 let failKey;
 const env = {
-    URL, position: null,
+    URL, position: null, catalog:require('../tools/platforms.cjs'),
     flushSettings: async () => true,
     get: (key, fallback) => structuredClone(saved[key] ?? fallback),
     set: (key, value) => {
@@ -16,7 +16,7 @@ const env = {
     },
     notify() {}, showPage() {}
 };
-const src = ['routes', 'builtins', 'catalog', 'recommendations', 'engines', 'model', 'backup']
+const src = ['routes', 'builtins', 'recommendations', 'engines', 'model', 'backup']
     .map(name => readFileSync(join(__dirname, '../src', name + '.js'), 'utf8')).join('\n');
 vm.runInNewContext(src + `
     const read = (key, fallback) => get(keys[key], fallback);

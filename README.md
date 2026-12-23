@@ -5,6 +5,7 @@
 <p align="center">
   <a href="#界面预览">界面预览</a> ·
   <a href="#安装">安装</a> ·
+  <a href="#平台库">平台库</a> ·
   <a href="#搜索组">搜索组</a> ·
   <a href="#侧栏操作">侧栏操作</a> ·
   <a href="#快捷键">快捷键</a> ·
@@ -14,7 +15,7 @@
 
 在 Bing 上查 `CSS Grid`，想看看视频教程？点一下侧栏里的 **B 站**，就能用相同的关键词继续搜。想保留当前结果，按住 <kbd>Shift</kbd> 再点击即可。
 
-OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只显示 **百度、Google、Bing 和 B 站**。平台库收录了 **145 个入口、18 个搜索组预设和 5 套方案**，包括可选的 [BewlyCat](#bewlycat)。新增平台和搜索组默认关闭，原来的侧栏顺序与快捷键不变。
+OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只显示 **百度、Google、Bing 和 B 站**。平台库收录了 **345 个搜索入口、30 个搜索组预设和 5 套方案**，包括可选的 [BewlyCat](#bewlycat)。新增平台和搜索组默认关闭，原来的侧栏顺序与快捷键不变。
 
 只想在多个购物网站查同一款耳机？打开 **设置 → 预设中心 → 购物比价 → 添加**。下次点侧栏顶部的放大镜，输入型号，点击“购物比价”就能同时打开淘宝、京东和天猫。
 
@@ -28,8 +29,10 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 </p>
 
 <details>
-<summary>浅色预设中心和搜索组编辑器</summary>
+<summary>浅色平台库、预设中心和搜索组编辑器</summary>
 <p align="center">
+  <img src="./docs/library.png" width="88%" alt="浅色平台库，按购物分类浏览平台和标签">
+  <br>
   <img src="./docs/presets.png" width="49%" alt="浅色预设中心">
   <img src="./docs/editor.png" width="49%" alt="浅色搜索组编辑器">
 </p>
@@ -43,8 +46,10 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 </p>
 
 <details>
-<summary>深色预设中心和搜索组编辑器</summary>
+<summary>深色平台库、预设中心和搜索组编辑器</summary>
 <p align="center">
+  <img src="./docs/library-dark.png" width="88%" alt="深色平台库，按购物分类浏览平台和标签">
+  <br>
   <img src="./docs/presets-dark.png" width="49%" alt="深色预设中心">
   <img src="./docs/editor-dark.png" width="49%" alt="深色搜索组编辑器">
 </p>
@@ -52,7 +57,7 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 
 ## 安装
 
-1. 将 `OmniSearch-5.0.1.zip` 解压到固定目录。如果你下载的是仓库源码，在仓库根目录执行一次 `node build.cjs`，生成 `dist/OmniSearch`。
+1. 将 `OmniSearch-5.1.0.zip` 解压到固定目录。如果你下载的是仓库源码，在仓库根目录执行一次 `node build.cjs`，生成 `dist/OmniSearch`。
 2. 在地址栏输入 `edge://extensions` 或 `chrome://extensions`，打开 **开发人员模式**，点击 **加载解压缩的扩展**。不同浏览器的按钮名称略有差别。
 3. 选择直接包含 `manifest.json` 的文件夹。源码构建后应选择 `dist/OmniSearch`，请保留该文件夹。
 4. 打开 [Bing 搜索示例](https://www.bing.com/search?q=CSS%20Grid)，将鼠标移到网页左侧中间的蓝色把手上即可展开侧栏。点击侧栏的 **设置** 或浏览器工具栏的 OmniSearch 图标，管理中心会在当前网页上弹出。
@@ -66,6 +71,19 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 3. 在扩展的 **管理中心 → 数据与备份 → 导入配置** 中选择文件，核对预览后确认导入。完整配置会替换当前设置，搜索组分享文件会合并。扩展继续使用 4.0 备份格式。
 
 扩展无法直接读取旧脚本的私有存储。已有的本地图标会随配置迁移，外链图标改用名称首字。
+
+## 平台库
+
+在管理中心打开 **平台库**，从 23 个分类、29 个国家或地区及“全球”中选择。每个入口可有多个标签，例如 PubMed 同时出现在「学术」和「健康」。同一品牌的地区站或不同搜索服务分别计数。
+
+| 想找什么 | 可以这样筛选 |
+| --- | --- |
+| 日本二手商品 | 选择「购物」和「日本」，再点「二手」。也可以直接输入 `日本 二手 日淘`。 |
+| 论文和公开数据 | 在搜索框输入 `论文 中文` 或 `数据集 机器学习`。搜索组编辑器支持相同的关键词。 |
+| 已经在用的平台 | 从「全部状态」切换到「已设常用」「已加入组」或「未使用」。 |
+| 同时满足多个条件 | 点击平台旁的标签逐项缩小范围。点击选中标签上的 × 可移除单项，点击「清空筛选」恢复全部。 |
+
+地区指站点主要服务的市场。扩展不读取你的所在地、年龄或性别。平台选择参考了[兴趣与人群调研](./docs/research/interests.md)、[地区与生活服务调研](./docs/research/regions.md)和[学习与专业检索调研](./docs/research/professional.md)。
 
 ## 搜索组
 
@@ -128,7 +146,7 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 
 ## 添加搜索引擎
 
-GitHub、知乎、npm 等平台可以直接在 **设置 → 平台库** 中加星。若找不到想用的网站，点击 **自定义平台**，填入名称和搜索网址，用 `%s` 代替关键词，例如 `https://example.com/search?q=%s`。
+GitHub、知乎、npm 等平台可以直接在 **设置 → 平台库** 中加星。若找不到想用的网站，点击 **自定义平台**，填入名称和搜索网址，用 `%s` 代替关键词，例如 `https://example.com/search?q=%s`。可加最多 6 个标签，用空格或逗号分隔。完整备份会保留这些标签，单独分享组时会省略它们。
 
 保存后，扩展会根据网址模板自动更新生效范围。如果你限制了扩展的站点访问权限，请为对应网站开放权限。
 
@@ -137,7 +155,7 @@ GitHub、知乎、npm 等平台可以直接在 **设置 → 平台库** 中加�
 
 - **外观**　默认跟随系统，也可在“外观与交互”中选择浅色或深色。
 - **备份**　在“数据与备份”导出完整 JSON。导入完整配置、恢复和应用方案前会自动备份，扩展保留最近 5 份。卸载扩展前请另外导出文件。
-- **数据**　配置和备份保存在浏览器的本地扩展存储中。图标和字标随扩展提供。搜索时，关键词会发送给本次选中的平台。
+- **数据**　配置和备份保存在浏览器的本地扩展存储中。内置图标随扩展提供，打开平台库时无需联系图标服务。搜索时，关键词会发送给本次选中的平台。
 - **权限**　使用 `storage` 保存配置，使用 `scripting` 按站点加载侧栏。为支持自定义网址和“所有网页”，扩展申请 HTTP 与 HTTPS 站点访问权限。默认只在预设和已配置站点注册入口，未匹配的站点不注入脚本。
 
 </details>
@@ -157,5 +175,6 @@ python tests/browser.py chromium msedge
 - `worker.js` 根据设置更新站点范围，响应打开管理中心和搜索标签页的请求。
 - `gate.js` 在网页本地匹配地址并响应单页导航，命中时才加载 `content.js`。侧栏和快搜无需加载管理界面及历史备份。
 - `options.js` 在打开设置时按需载入，在当前网页的独立弹层内显示管理中心。关闭后移除弹层和事件监听。浏览器扩展管理页也可通过内嵌的 `options.html` 调整设置。
+- [平台清单](./tools/platforms.cjs)合并原有目录和 [分场景数据](./src/platforms/)。图标来源、缓存方式和维护步骤见[图标说明](./assets/README.md)。
 
 浏览器测试需要 Python Playwright 与相应浏览器。[扩展集成测试](./tests/extension.py) 使用临时 Chromium 配置加载实际构建产物，验证站点注入、真实标签页、配置迁移和重启持久化。[界面回归](./tests/browser.py) 使用离线网页和模拟浏览器接口，可单独运行 `chromium`。测试不覆盖平台登录、地区限制和真实站点重定向。运行 `python tests/preview.py --docs` 可更新两套界面截图。

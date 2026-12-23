@@ -12,7 +12,7 @@
     })).concat(catalog.map(engine => ({ ...engine, builtin:true, optional:true })));
     const catalogByHost = new Map();
     for (const engine of catalog) {
-        const host = new URL(engine.url).host;
+        const host = engine.url.split('/',3)[2];
         if (!catalogByHost.has(host)) catalogByHost.set(host, []);
         catalogByHost.get(host).push(engine);
     }
@@ -30,7 +30,10 @@
         if (!item || typeof item.id !== 'string' || !item.id || typeof item.name !== 'string' ||
             !item.name.trim() || !validTemplate(item.url)) return null;
         const icon = typeof item.icon === 'string' && item.icon.length <= 180000 && /^data:image\/(?:png|jpeg|webp|gif|x-icon|svg\+xml|vnd\.microsoft\.icon)[;,]/i.test(item.icon) ? item.icon : '';
-        return { id: item.id, name: item.name.trim(), url: item.url, icon, category:'自定义' };
+        const tags = Array.isArray(item.tags) ? [...new Set(item.tags
+            .filter(t => typeof t === 'string' && t.trim() && t.trim().length <= 16)
+            .map(t => t.trim()))].slice(0,6) : [];
+        return { id: item.id, name: item.name.trim(), url: item.url, icon, category:'自定义', tags };
     }
 
     function allEngines() {

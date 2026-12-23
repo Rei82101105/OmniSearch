@@ -78,15 +78,19 @@
             }
         };
         fallback();
-        if (engine.icon) {
+        const asset = engine.builtin && engine.logoFile && chrome.runtime.getURL('sites/'+engine.logoFile);
+        if (asset || engine.icon) {
             const img = el('img');
             img.alt = '';
             img.draggable = false;
+            img.decoding = 'async';
+            if (asset && isManager) img.loading = 'lazy';
             img.referrerPolicy = 'no-referrer';
             img.onerror = fallback;
-            img.src = engine.builtin && engine.icon.startsWith('<svg')
-                ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(engine.icon) : engine.icon;
+            img.src = asset || (engine.builtin && engine.icon.startsWith('<svg')
+                ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(engine.icon) : engine.icon);
             box.classList.add('art');
+            if (asset) box.classList.add('site');
             box.replaceChildren(img);
         }
         return box;

@@ -1,0 +1,14 @@
+[
+  {"id":"ikeacn","name":"宜家中国","category":"生活","aliases":"ikea yijia 宜家家居 家装","url":"https://www.ikea.cn/cn/zh/search/products/?q=%s","mark":"宜","color":"#0058A3","tags":["家居","家具","购物"],"regions":["中国大陆"]},
+  {"id":"ikeaus","name":"IKEA 美国","category":"生活","aliases":"ikea yijia 宜家家居 美国站","url":"https://www.ikea.com/us/en/search/?q=%s","mark":"IK","color":"#0058A3","tags":["家居","家具","购物"],"regions":["美国"]},
+  {"id":"sephora","name":"Sephora 美国","category":"购物","aliases":"sephora 丝芙兰 sifulan cosmetics","url":"https://www.sephora.com/search?keyword=%s","mark":"S","color":"#202124","tags":["美妆","护肤","香水"],"regions":["美国"]},
+  {"id":"ultabeauty","name":"Ulta Beauty","category":"购物","aliases":"ulta beauty cosmetics 彩妆","url":"https://www.ulta.com/search?search=%s","mark":"U","color":"#B64F16","tags":["美妆","护肤","美发"],"regions":["美国"]},
+  {"id":"petmd","name":"PetMD","category":"生活","aliases":"petmd 猫 狗 cat dog 宠物百科","url":"https://www.petmd.com/search?search=%s","mark":"P","color":"#00778D","tags":["宠物","养护","科普"],"regions":["美国"]},
+  {"id":"runnersworld","name":"Runner’s World","category":"体育","aliases":"runners world running 马拉松 跑者世界","url":"https://www.runnersworld.com/search/?q=%s","mark":"RW","color":"#17447F","tags":["跑步","训练","装备"],"regions":["美国"]},
+  {"id":"ifixit","name":"iFixit","category":"生活","aliases":"ifixit fix 拆机 手机 电脑","url":"https://www.ifixit.com/Search?query=%s","mark":"iF","color":"#1375AD","tags":["维修","数码","教程","工具"],"regions":["全球"]},
+  {"id":"instructables","name":"Instructables","category":"生活","aliases":"instructables diy 创客 电子 木工","url":"https://www.instructables.com/search/?q=%s","mark":"In","color":"#995212","tags":["手作","教程","家居"],"regions":["全球"]},
+  {"id":"rtings","name":"RTINGS","category":"工具","aliases":"rtings 测评 显示器 电视 耳机","url":"https://www.rtings.com/search?q=%s","mark":"RT","color":"#B72829","tags":["评测","数码","家电"],"regions":["全球"]},
+  {"id":"tpt","name":"Teachers Pay Teachers","category":"学习","aliases":"tpt teachers pay teachers 学校 教师 备课","url":"https://www.teacherspayteachers.com/browse?search=%s","mark":"Tp","color":"#126B68","tags":["基础教育","教学资源","练习题"],"regions":["美国"]},
+  {"id":"zillow","name":"Zillow","category":"生活","aliases":"zillow 租房 买房 房价 realtor","url":"https://www.zillow.com/homes/%s_rb/","mark":"Z","color":"#006AFF","tags":["房产","住房","地点"],"regions":["美国"]},
+  {"id":"dongchedi","name":"懂车帝","category":"生活","aliases":"dongchedi dcd 车型 买车 新能源","url":"https://www.dongchedi.com/search?keyword=%s","mark":"懂","color":"#9A5F00","tags":["汽车","评测","报价"],"regions":["中国大陆"]}
+]

@@ -17,7 +17,19 @@
         { id: 'courses', name: '课程学习', category: '学习', icon: 'book', ids: ['mooc', 'coursera', 'bilibili'] },
         { id: 'reading', name: '图书书评', category: '学习', icon: 'book', ids: ['doubanbook', 'goodreads', 'openlibrary'] },
         { id: 'movies', name: '电影评分', category: '娱乐', icon: 'star', ids: ['douban', 'imdb', 'letterboxd'] },
-        { id: 'music', name: '音乐搜索', category: '娱乐', icon: 'star', ids: ['netease', 'qqmusic', 'spotify'] }
+        { id: 'music', name: '音乐搜索', category: '娱乐', icon: 'star', ids: ['netease', 'qqmusic', 'spotify'] },
+        { id: 'stays', name: '旅行住宿', category: '日常', icon: 'globe', ids: ['booking', 'airbnb', 'tripadvisor'] },
+        { id: 'recipes', name: '家常菜谱', category: '日常', icon: 'search', ids: ['xiachufang', 'bilibili', 'xiaohongshu'] },
+        { id: 'japanshopping', name: '日淘比价', category: '日常', icon: 'shopping', ids: ['amazonjp', 'rakuten', 'mercari'] },
+        { id: 'usedbooks', name: '新旧书比价', category: '日常', icon: 'book', ids: ['dangdang', 'kongfz', 'xianyu'] },
+        { id: 'jobs', name: '国内求职', category: '工作', icon: 'search', ids: ['bosszhipin', 'liepin'] },
+        { id: 'icons', name: '图标素材', category: '工作', icon: 'image', ids: ['svgrepo', 'flaticon', 'icons8'] },
+        { id: 'models', name: 'AI 模型与演示', category: '工作', icon: 'code', ids: ['huggingface', 'ollama', 'hfspaces'] },
+        { id: 'datasets', name: '查找数据集', category: '学习', icon: 'search', ids: ['datasetsearch', 'kaggledatasets', 'hfdatasets'] },
+        { id: 'englishusage', name: '英语例句与发音', category: '学习', icon: 'translate', ids: ['collins', 'reversocontext', 'forvo'] },
+        { id: 'podcasts', name: '英文播客', category: '娱乐', icon: 'chat', ids: ['applepodcasts', 'listennotes'] },
+        { id: 'games', name: '游戏资料', category: '娱乐', icon: 'star', ids: ['steam', 'steamdb', 'igdb'] },
+        { id: 'dramas', name: '追剧口碑', category: '娱乐', icon: 'video', ids: ['doubanmovie', 'zhihu', 'weibo'] }
     ];
 
     const bundles = [

@@ -29,6 +29,8 @@
         };
         const name = field('引擎名称',engine?.name,'例如 团队文档',20);
         const url = field('搜索网址',engine?.url,'https://example.com/search?q=%s',500);
+        const topics = field('标签（可选）',engine?.tags?.join(' '),'例如 开发 文档 团队，最多 6 个，用空格分隔',110);
+        topics.required = false;
         const error = el('div','error');
         error.setAttribute('role','alert');
         const actions = el('div','line');
@@ -42,6 +44,10 @@
             e.preventDefault();
             const customs = read('engines',[]);
             const template = url.value.trim();
+            const tags = [...new Set(topics.value.split(/[\s,，、]+/).filter(Boolean))];
+            if (tags.length > 6 || tags.some(t => t.length > 16)) {
+                return error.textContent = '最多添加 6 个标签，每个标签不超过 16 个字符';
+            }
             if (!name.value.trim()) return error.textContent = '请填写引擎名称';
             if (!validTemplate(template)) return error.textContent = '请填写含 %s 的完整 HTTP 或 HTTPS 网址';
             if (template !== engine?.url && allEngines().some(item => item.id !== engine?.id && item.url === template)) {
@@ -51,11 +57,11 @@
             if (!item) return error.textContent = '记录已变更，请重新打开设置';
             if (!engine) customs.push(item);
             if (item.url !== template) item.icon = '';
-            Object.assign(item,{name:name.value.trim(),url:template});
+            Object.assign(item,{name:name.value.trim(),url:template,tags});
             if (!engine && !pinNew) write('hidden',[...readIds('hidden'),item.id]);
             write('engines',customs);
             syncVisibility(true);
-            showPage('library');
+            showPage('library','自定义');
             notify('已保存引擎');
         };
         section.replaceChildren(el('strong','',engine ? '编辑引擎' : '添加引擎'),form);

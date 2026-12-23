@@ -229,6 +229,8 @@ def check_search(context, options):
     source.mouse.click(*inspect_panel('nav [data-page="preferences"]'))
     source.mouse.click(*inspect_panel('[aria-label="深色"]'))
     expect(source.locator('#omni.dark')).to_have_count(1)
+    source.mouse.click(*inspect_panel('nav [data-page="library"]'))
+    assert inspect_panel() == 'library'
     source.mouse.click(10,10)
     expect(panel).to_have_count(0)
     source.locator('#rail [aria-label="设置"]').click()
@@ -236,6 +238,13 @@ def check_search(context, options):
     source.mouse.click(*inspect_panel('[aria-label="关闭设置"]'))
     expect(panel).to_have_count(0)
     assert set(context.pages) == pages and source.url == BAIDU
+    source.locator('#rail .mark').click()
+    images = source.locator('#quick .batch .logo img')
+    expect(images).to_have_count(3)
+    for img in images.all():
+        assert img.get_attribute('src').startswith('chrome-extension://')
+        assert img.evaluate('async img => {await img.decode(); return img.naturalWidth > 0}')
+    print('PASS local platform logos on web pages')
     print('PASS same-page settings, groups deep link, draft restore, Escape and backdrop')
 
 
@@ -264,6 +273,26 @@ def run(playwright, profile):
         options = settings(context, options_url)
         assert options.evaluate('chrome.runtime.id') == url.hostname
         print('PASS unpacked Manifest V3 worker and native options page')
+        options.locator('nav [data-page=library]').click()
+        files = {p.name for p in (EXTENSION / 'sites').iterdir()}
+        seen = set()
+        while True:
+            rows = options.locator('[data-platform]')
+            assert 0 < rows.count() <= 32
+            images = rows.evaluate_all("""rows => Promise.all(rows.map(async row => {
+                const img = row.querySelector('.logo img');
+                if (!img) throw Error('缺少图标 ' + row.dataset.platform);
+                img.loading = 'eager';
+                await img.decode();
+                return img.src.startsWith('data:') ? row.dataset.platform : new URL(img.src).pathname.split('/').pop();
+            }))""")
+            seen.update(images)
+            next_page = options.locator('.library-footer [aria-label="下一页"]')
+            if next_page.is_disabled():
+                break
+            next_page.click()
+        assert seen == files | {'baidu','bing','bilibili','bewlycat','google'}, files - seen
+        print(f'PASS all {len(seen)} logos decoded while paging through the actual library')
         check_scope(context, options)
         custom = context.new_page()
         custom.goto(CUSTOM)

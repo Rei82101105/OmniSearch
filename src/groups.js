@@ -222,7 +222,7 @@
         const panes = el('div', 'g-panes');
         const left = el('div', 'g-pane');
         const right = el('div', 'g-pane');
-        const { box: search, input: query } = findBox('搜索平台库', 'groupSearch');
+        const { box: search, input: query } = findBox('搜索名称、标签或地区', 'groupSearch');
         search.classList.add('g-search');
         const chips = el('div', 'line g-filters');
         const choices = el('div', 'g-options');
@@ -236,21 +236,40 @@
         right.append(chosenTitle, selected, note);
         panes.append(left, right);
         const category = byId.get(draft.ids[0])?.category;
-        let filter = category && category !== '自定义' ? category : '全部';
-        const categories = [...new Set([filter, '全部', '自定义'])];
-        for (const key of categories) {
-            chips.append(button(key, null, () => { filter = key; renderChoices(); }, 'g-chip'));
-        }
-        query.oninput = () => {
-            if (query.value && filter === category) filter = '全部';
+        const categories = [...new Set(engines.map(e => e.category))];
+        const filter = librarySelect('groupCategory','平台分类',[
+            ['全部','全部分类'],...categories.map(key => [key,key])
+        ]);
+        const region = regionSelect(engines,'groupRegion');
+        let suggested = category && category !== '自定义';
+        if (suggested) filter.value = category;
+        chips.append(filter,region);
+        let shown = 32;
+        function resetChoices() {
+            choices.scrollTop = 0;
+            shown = 32;
             renderChoices();
+        }
+        filter.onchange = region.onchange = () => {
+            suggested = false;
+            resetChoices();
+        };
+        query.oninput = () => {
+            if (query.value && suggested) filter.value = '全部';
+            resetChoices();
         };
         function renderChoices() {
-            for (const item of chips.children) item.setAttribute('aria-pressed', String(item.textContent === filter));
-            choices.replaceChildren();
+            const rows = [];
             for (const engine of engines) {
                 if (draft.ids.includes(engine.id) || !matchesEngine(engine, query.value.trim())) continue;
-                if (filter !== '全部' && filter !== engine.category) continue;
+                if (!inCategory(engine,filter.value) || (region.value && !engine.regions?.includes(region.value))) continue;
+                if (rows.length === shown) {
+                    rows.push(button('显示更多平台','down',() => {
+                        shown += 32;
+                        renderChoices();
+                    },'text'));
+                    break;
+                }
                 const add = button('添加' + engine.name, null, () => {
                     const index = [...choices.children].indexOf(add);
                     draft.ids.push(engine.id);
@@ -260,9 +279,10 @@
                     (options[index] || options[options.length - 1] || query).focus({ preventScroll: true });
                 }, 'line g-option');
                 add.replaceChildren(logo(engine), el('span', 'grow crop', engine.name), icon('plus'));
-                choices.append(add);
+                rows.push(add);
             }
-            if (!choices.children.length) choices.append(el('div', 'muted g-empty', '没有可添加的平台'));
+            if (!rows.length) rows.push(el('div', 'muted g-empty', '没有可添加的平台'));
+            choices.replaceChildren(...rows);
         }
         function renderMembers() {
             renderChoices();

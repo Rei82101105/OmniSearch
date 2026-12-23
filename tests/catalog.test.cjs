@@ -7,19 +7,19 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 // 模拟点击快搜，然后让脚本从目标地址识别平台、读回关键词，全程不访问网络。
-const source = ['routes.js', 'builtins.js', 'catalog.js', 'recommendations.js', 'engines.js', 'model.js']
+const source = ['routes.js', 'builtins.js', 'recommendations.js', 'engines.js', 'model.js']
     .map(file => fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8')).join('\n');
 const location = { assign(url) { this.href = url; } };
 const quickInput = { value: '' };
 const settings = new Map();
-const { catalog, groupPresets, bundles, original, groupIcons, search, currentEngine, getQuery, matchesEngine } =
+const { catalog, groupPresets, bundles, original, groupIcons, search, currentEngine, getQuery, matchesEngine, builtins, inCategory } =
     vm.runInNewContext(source + `
         const read = (key,fallback) => settings.get(keys[key]) ?? fallback;
         ({ catalog, groupPresets, bundles, original: Object.keys(BUILTIN_ENGINES),
-           groupIcons, search, currentEngine, getQuery, matchesEngine })
+           groupIcons, search, currentEngine, getQuery, matchesEngine, builtins, inCategory })
     `, {
         URL, URLSearchParams, location, queryInput: quickInput, queryEdited: true, quick: { hidden: false },
-        settings, isManager:false
+        settings, isManager:false, catalog:require('../tools/platforms.cjs')
     });
 const engines = new Set([...original, ...catalog.map(item => item.id)]);
 const groups = new Set(groupPresets.map(group => group.id));
@@ -48,18 +48,47 @@ test('平台、组合和方案均有唯一的 ID 和名称，保留旧版 ID', (
     }
     assert.equal(engines.size, original.length + catalog.length);
     checkReferences('旧版入口', ['baidu', 'google', 'bing', 'bilibili', 'bewlycat'], new Set(original));
-    assert.ok(catalog.length >= 100);
+    assert.ok(catalog.length >= 340);
     checkReferences('常用平台', ['taobao', 'jd', 'tmall', 'xianyu', 'smzdm', 'amazon', 'youtube',
         'github', 'scholar', 'arxiv', 'pubmed', 'zhihu', 'xiaohongshu'], engines);
 });
 
 test('每个平台都有分类、别名和本地图标信息', () => {
+    const logos = require('../assets/sites.json');
+    const files = fs.readdirSync(path.join(__dirname,'../assets/sites'));
+    assert.deepEqual(Object.keys(logos).sort(),catalog.map(e => e.id).sort());
+    assert.deepEqual(files.sort(),Object.values(logos).map(s => s.file).sort());
+    for (const e of builtins) {
+        assert.ok(e.tags.length >= 2 && e.regions.length, e.id);
+        for (const list of [e.tags,e.regions]) {
+            assert.equal(list.length,new Set(list).size,e.id);
+            assert.ok(list.every(x => typeof x === 'string' && x.trim() && x === x.trim()),e.id);
+        }
+        assert.ok(!e.tags.includes(e.category),e.id);
+    }
     for (const { id, category, aliases, mark, color } of catalog) {
+        const {file,origin} = logos[id];
+        assert.match(origin,/^https?:\/\//,id);
+        assert.match(file,/^[a-z0-9_-]+\.(?:png|ico|jpg)$/,id);
+        const bytes = fs.readFileSync(path.join(__dirname,'../assets/sites',file));
+        const signatures = {png:'89504e470d0a1a0a',ico:'00000100',jpg:'ffd8'};
+        assert.ok(bytes.length <= 65536 && bytes.toString('hex',0,8).startsWith(signatures[file.split('.')[1]]),id);
         assert.match(category, /^\S{1,4}$/, id);
         assert.match(aliases, /^\S+(?: \S+)*$/, id);
         assert.match(mark, /^\S{1,2}$/u, id);
         assert.match(color, /^#[0-9a-f]{6}$/i, id);
     }
+});
+
+test('不同地区与细分标签可组合搜索，跨分类不改变侧栏默认值', () => {
+    const find = query => builtins.filter(e => matchesEngine(e,query)).map(e => e.id);
+    assert.ok(find('日本 二手 日淘').includes('mercari'));
+    assert.ok(find('中国大陆 汽车').includes('dongchedi'));
+    assert.ok(find('数据集 机器学习').includes('hfdatasets'));
+    assert.ok(find('美国 护肤').includes('sephora'));
+    const pubmed = builtins.find(e => e.id === 'pubmed');
+    assert.ok(inCategory(pubmed,'健康') && inCategory(pubmed,'学术'));
+    assert.deepEqual([...builtins.filter(e => !e.optional).map(e => e.id)],['baidu','google','bing','bilibili']);
 });
 
 test('用拼音、缩写和分类组合筛选常用平台', () => {
