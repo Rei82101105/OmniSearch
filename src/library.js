@@ -14,39 +14,32 @@
         return node;
     }
 
-    function libraryPage(initialCategory = '全部') {
+    function libraryPage(initialCategory = '全部', saved = {}) {
         const engines = allEngines();
         const head = pageHead('平台库',button('自定义平台','plus',() => editEngine(),'btn primary'));
         const total = el('span','library-total',String(engines.length));
         head.querySelector('h2').append(total);
         const {box,input} = findBox('搜索平台、标签、拼音或域名','platformSearch');
-        const categories = [...new Set(engines.filter(e => e.builtin).map(e => e.category))];
         const region = regionSelect(engines,'platformRegion');
         const status = librarySelect('platformStatus','使用状态',[
             ['','全部状态'],['favorite','已设常用'],['group','已加入组'],['unused','未使用']
         ]);
+        input.value = saved.query || '';
+        region.value = saved.region || '';
+        status.value = saved.status || '';
         region.onchange = status.onchange = resetPage;
         const tools = el('div','library-tools');
         tools.append(box,region,status);
 
-        const primary = ['全部','购物','视频','社区','开发','学术','自定义'];
-        const category = librarySelect('platformCategory','所有分类',[
-            ['全部','更多分类'], ...categories.filter(name => !primary.includes(name)).map(key => [key,key])
-        ]);
-        let active = '全部';
-        const tabs = filters(primary,choose,'filters library-tabs');
-        const filtersBar = el('div','line library-categories');
-        filtersBar.append(tabs,category);
-        category.onchange = () => choose(category.value);
+        let active = initialCategory;
+        const tags = new Set(saved.tags);
+        const {bar,update} = categoryBar(platformFamilies,['购物','学术','开发','视频','社区','自定义'],
+            '全部分类','platformCategory',choose);
         function choose(name) {
             active = name;
-            for (const tab of tabs.children) tab.setAttribute('aria-pressed',String(tab.textContent === name));
-            category.value = primary.includes(name) ? '全部' : name;
-            category.classList.toggle('filtered',category.value !== '全部');
             tags.clear();
             resetPage();
         }
-        const tags = new Set();
         const facets = el('div','line library-facets');
         const reset = button('清空筛选','reset',() => {
             input.value = region.value = status.value = '';
@@ -54,6 +47,8 @@
             input.focus();
         },'text');
         reset.id = 'platformReset';
+        const tagPicker = filterPanel(bar,'tagFilter','筛选标签','tag',openTags);
+        bar.append(reset);
         const table = el('div','library-table');
         const list = el('div','library-list');
         const footer = el('div','line library-footer');
@@ -61,14 +56,20 @@
         count.setAttribute('aria-live','polite');
         const prev = button('上一页','up',() => changePage(-1));
         const next = button('下一页','down',() => changePage(1));
-        const number = el('span','muted');
+        const number = librarySelect('platformPage','跳转到页',[]);
+        number.onchange = () => changePage(Number(number.value)-page);
         footer.append(count,prev,number,next);
         const layout = el('div','library-layout');
-        layout.append(tools,filtersBar,facets,table,footer);
+        layout.append(tools,bar,facets,table,footer);
         table.append(list);
         section.append(layout);
         const size = 32;
-        let page = 0;
+        let page = saved.page || 0, ranked = [];
+        function edit(group) {
+            const state = {query:input.value,region:region.value,status:status.value,
+                tags:[...tags],page,top:table.scrollTop};
+            openEditor(group,() => showPage('library',active,state));
+        }
         function changePage(delta) {
             page += delta;
             draw();
@@ -76,7 +77,6 @@
         }
         function resetPage() {
             page = 0;
-            for (const item of [region,status]) item.classList.toggle('filtered',!!item.value);
             changePage(0);
         }
         input.oninput = resetPage;
@@ -92,6 +92,56 @@
             if (selected) btn.append(icon('close'));
             return btn;
         }
+        function openTags(panel) {
+            const {box,input:query} = findBox('在当前结果中查找标签','tagSearch');
+            const head = el('div','line picker-head');
+            const done = button('完成',null,() => closeFilter(true),'btn soft');
+            const summary = el('div','line');
+            const options = el('div','tag-options');
+            head.append(box,done);
+            panel.replaceChildren(head,summary,options);
+            function render() {
+                const term = query.value.normalize('NFKC').trim().toLowerCase();
+                const choices = ranked.filter(([tag]) => tag.normalize('NFKC').toLowerCase().includes(term));
+                summary.replaceChildren(el('small','grow',count.textContent+' · 已选 '+tags.size+' 个标签'));
+                if (tags.size) summary.append(button('清空标签',null,() => {
+                    tags.clear();
+                    resetPage();
+                    query.focus();
+                    render();
+                },'text'));
+                options.replaceChildren();
+                function option(name,n) {
+                    const selected = tags.has(name);
+                    const item = button(name,selected ? 'check' : null,() => {
+                        if (selected) tags.delete(name);
+                        else tags.add(name);
+                        query.value = '';
+                        query.focus();
+                        resetPage();
+                        render();
+                    },'tag-option');
+                    item.dataset.tag = name;
+                    item.setAttribute('aria-pressed',String(selected));
+                    if (!selected) item.append(el('small','',String(n)));
+                    options.append(item);
+                }
+                tags.forEach(tag => option(tag));
+                let offset = 0;
+                const more = button('更多标签','down',append,'text');
+                function append() {
+                    more.remove();
+                    for (const [name,n] of choices.slice(offset,offset+48)) option(name,n);
+                    offset += 48;
+                    if (offset < choices.length) options.append(more);
+                }
+                append();
+                if (!choices.length) options.append(el('div','empty',term ? '没有匹配的标签' : '暂无其他标签'));
+                options.scrollTop = 0;
+            }
+            query.oninput = render;
+            render();
+        }
         function draw() {
             const groups = getGroups();
             const favorites = new Set(visibleEngines().map(e => e.id));
@@ -101,30 +151,41 @@
                 membership.get(id).push(group);
             }
             const selected = [...tags];
+            const totals = new Map();
             const items = engines.filter(e => {
-                if (!inCategory(e,active) || (region.value && !e.regions?.includes(region.value))) return false;
+                if (region.value && !e.regions?.includes(region.value)) return false;
                 if (status.value === 'favorite' && !favorites.has(e.id)) return false;
                 if (status.value === 'group' && !membership.has(e.id)) return false;
                 if (status.value === 'unused' && (membership.has(e.id) || favorites.has(e.id))) return false;
-                return selected.every(tag => e.tags?.includes(tag)) && matchesEngine(e,input.value);
+                if (!matchesEngine(e,input.value)) return false;
+                // 切换分类会清空标签。按其余生效条件统计，跨分类的平台只计一次。
+                for (const key of new Set(['全部',e.category,...(e.tags || [])])) {
+                    totals.set(key,(totals.get(key) || 0)+1);
+                }
+                return inCategory(e,active) && selected.every(tag => e.tags?.includes(tag));
             });
+            update(active,totals);
+            for (const item of [region,status]) item.classList.toggle('filtered',!!item.value);
             const usage = new Map();
             for (const e of items) for (const tag of e.tags || []) {
                 if (tag !== active && !tags.has(tag)) usage.set(tag,(usage.get(tag) || 0)+1);
             }
-            const popular = [...usage].filter(([,n]) => n > 1 && n < items.length)
-                .sort((a,b) => b[1]-a[1]).slice(0,6);
-            const sub = el('div','line library-topics grow');
-            sub.append(...selected.map(tag => tagButton(tag,true)),...popular.map(([tag]) => tagButton(tag)));
-            facets.replaceChildren(el('span','muted','标签'),sub,reset);
+            ranked = [...usage].sort((a,b) => b[1]-a[1]);
+            tagPicker.querySelector('span').textContent = tags.size ? '标签 · '+tags.size : '筛选标签';
+            tagPicker.classList.toggle('filtered',!!tags.size);
             reset.hidden = !(selected.length || input.value || active !== '全部' || region.value || status.value);
-            if (!sub.childElementCount) facets.replaceChildren(el('span','muted grow',items.length ? '点击平台标签可继续筛选' : ''),reset);
+            facets.hidden = !tags.size;
+            facets.replaceChildren(...selected.map(tag => tagButton(tag,true)));
             const pages = Math.ceil(items.length/size);
             page = Math.max(0,Math.min(page,pages-1));
             count.textContent = '共 '+items.length+' 个平台';
             prev.disabled = page === 0;
             next.disabled = page >= pages-1;
-            number.textContent = (page+1)+' / '+pages;
+            if (number.length !== pages) {
+                number.replaceChildren();
+                for (let n = 0; n < pages; n++) number.add(new Option((n+1)+' / '+pages,n));
+            }
+            number.value = String(page);
             number.hidden = prev.hidden = next.hidden = pages < 2;
             const rows = [];
             if (!items.length) rows.push(el('p','empty','没有匹配的平台，试试清空筛选或添加自定义平台'));
@@ -137,14 +198,21 @@
                 const meta = el('div','platform-meta');
                 meta.append(el('span','muted crop',[engine.category,...(engine.regions || [])].join(' · ')));
                 const topics = el('div','line platform-topics');
-                for (const tag of engine.tags || []) topics.append(tagButton(tag,tags.has(tag)));
+                const labels = [...(engine.tags || [])].sort((a,b) => Number(tags.has(b))-Number(tags.has(a)));
+                const extra = button('+'+(labels.length-3),null,() => {
+                    extra.remove();
+                    for (const tag of labels.slice(3)) topics.append(tagButton(tag,tags.has(tag)));
+                },'topic extra-tags');
+                extra.title = labels.slice(3).join('、');
+                for (const tag of labels.slice(0,3)) topics.append(tagButton(tag,tags.has(tag)));
+                if (labels.length > 3) topics.append(extra);
                 meta.append(topics);
                 const chips = el('div','tags');
                 for (const group of membership.get(engine.id) || []) {
-                    chips.append(button(group.name,null,() => openEditor(group),'chip crop'));
+                    chips.append(button(group.name,null,() => edit(group),'chip crop'));
                 }
                 const actions = el('div','line platform-actions');
-                const join = button('加入组',null,() => chooseGroup(row,join,engine,draw),'text');
+                const join = button('加入组',null,() => chooseGroup(row,join,engine,draw,edit),'text');
                 join.append(icon('down'));
                 if (!engine.builtin) {
                     actions.append(button('编辑','edit',() => editEngine(engine)),
@@ -156,10 +224,11 @@
             }
             list.replaceChildren(...rows);
         }
-        choose(initialCategory);
+        draw();
+        table.scrollTop = saved.top || 0;
     }
 
-    function chooseGroup(row,trigger,engine,done) {
+    function chooseGroup(row,trigger,engine,done,edit) {
         const old = section.querySelector('.join-menu');
         if (old) {
             old.remove();
@@ -168,7 +237,22 @@
         const menu = el('div','surface join-menu');
         menu.ownerRow = row;
         menu.append(el('strong','crop','将'+engine.name+'加入…'));
-        for (const group of getGroups()) {
+        const available = getGroups();
+        const results = el('div','join-results');
+        if (available.length > 5) {
+            const {box,input} = findBox('搜索已有组','joinSearch');
+            input.oninput = () => {
+                let shown = 0;
+                for (const item of results.children) {
+                    item.hidden = !item.textContent.toLowerCase().includes(input.value.trim().toLowerCase());
+                    if (!item.hidden) shown++;
+                }
+                results.hidden = !shown;
+            };
+            menu.append(box);
+        }
+        menu.append(results);
+        for (const group of available) {
             const added = group.ids.includes(engine.id);
             const btn = button(group.name, added ? 'check' : group.icon, () => {
                 const groups = getGroups();
@@ -180,9 +264,9 @@
                 notify('已加入「'+group.name+'」');
             },'join-item');
             btn.disabled = added;
-            menu.append(btn);
+            results.append(btn);
         }
-        menu.append(button('新建搜索组','plus',() => openEditor({...makeGroup(),ids:[engine.id]}),'join-item text'));
+        menu.append(button('新建搜索组','plus',() => edit({...makeGroup(),ids:[engine.id]}),'join-item text'));
         menu.onfocusout = e => {
             if (!menu.contains(e.relatedTarget) && e.relatedTarget !== trigger) menu.remove();
         };
@@ -201,7 +285,7 @@
         if (area.bottom - bounds.bottom < menu.offsetHeight && above) {
             menu.classList.add('above');
         }
-        menu.querySelector('button:enabled').focus({preventScroll:true});
+        menu.querySelector('input,button:enabled').focus({preventScroll:true});
         menu.scrollIntoView({block:'nearest'});
     }
 
@@ -221,6 +305,7 @@
         });
     }
 
-    function openEditor(group) {
-        if (showPage('groups')) editGroup(group);
+    function openEditor(group,back) {
+        const from = pages[section.dataset.page][0];
+        if (showPage('groups')) editGroup(group,back,from);
     }

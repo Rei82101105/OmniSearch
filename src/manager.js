@@ -73,6 +73,7 @@
 
     for (const [key,[title,glyph]] of Object.entries(pages)) {
         const btn = button(title,glyph,() => showPage(key),'page');
+        btn.title = title;
         btn.dataset.page = key;
         nav.append(btn);
     }
@@ -138,32 +139,59 @@
         return btn;
     }
 
-    function favoritesPage() {
+    function favoritesPage(lastAction,focusIndex) {
         const engines = visibleEngines();
-        pageHead('常用引擎',button('从平台库添加','plus',() => showPage('library'),'btn primary'));
-        section.append(el('div','muted','拖动整行排序，前 9 个引擎可用快捷键'));
+        const previous = {order:read('order',null),hidden:readIds('hidden'),enabledOptional:readIds('enabledOptional')};
+        function changed(message,index) {
+            showPage('favorites',{message,previous},index);
+        }
+        const head = pageHead('常用引擎',button('从平台库添加','plus',() => showPage('library'),'btn primary'));
+        head.querySelector('h2').append(el('span','library-total',String(engines.length)));
+        const status = el('div','line fav-status');
+        if (lastAction) {
+            status.setAttribute('role','status');
+            status.append(icon('check'),el('span','grow crop',lastAction.message),button('撤销','history',() => {
+                for (const [key,value] of Object.entries(lastAction.previous)) write(key,value);
+                syncVisibility(true);
+                showPage('favorites');
+            },'text'));
+        } else status.append(el('span','muted','拖动整行排序，前 9 个引擎可用快捷键'));
+        section.append(status);
         const layout = el('div','fav-layout');
         const box = el('div','fav-list');
         const side = el('aside','fav-preview');
         const railView = el('div','surface sample-rail');
         railView.append(icon('mark'),el('div','divider'));
-        side.append(el('div','muted','侧栏预览'),railView);
+        side.append(el('div','muted','侧栏预览'),railView,el('small','','点击图标定位'));
         engines.forEach((engine,i) => {
             const row = el('div','line row');
+            row.tabIndex = -1;
             const move = to => {
                 reorder(i,to,true);
-                showPage('favorites');
-                section.querySelectorAll('.row')[to].scrollIntoView({block:'nearest'});
+                changed('已将「'+engine.name+'」移至第 '+(to+1)+' 位',to);
             };
             const up = button('上移','up',() => move(i-1));
             const down = button('下移','down',() => move(i+1));
             up.disabled = !i;
             down.disabled = i === engines.length-1;
-            row.append(logo(engine), el('span','grow crop',engine.name),el('kbd','',shortcut(i)), up,down,
-                starButton(engine,true,() => showPage('favorites'),engines.length));
+            const name = el('div','grow fav-name');
+            name.append(el('span','crop',engine.name),el('small','crop',domain(engine.url)));
+            row.append(logo(engine), name,el('kbd','',shortcut(i)), up,down,
+                starButton(engine,true,() => changed('已移除常用引擎「'+engine.name+'」',Math.min(i,engines.length-2)),engines.length));
             bindGroupSort(row,i,move,box);
             box.append(row);
-            railView.append(logo(engine));
+            const locate = button('定位'+engine.name,null,() => {
+                row.focus({preventScroll:true});
+                row.scrollIntoView({block:'nearest'});
+            });
+            locate.title = engine.name;
+            locate.append(logo(engine));
+            row.addEventListener('focusin',() => {
+                locate.classList.add('located');
+                locate.scrollIntoView({block:'nearest'});
+            });
+            row.addEventListener('focusout',() => locate.classList.remove('located'));
+            railView.append(locate);
         });
         railView.append(el('div','divider'),icon('settings'),icon('pin'));
         layout.append(box,side);
@@ -172,7 +200,8 @@
             button('恢复顺序','reset',() => {
                 write('order',null);
                 renderEngines();
-                showPage('favorites');
+                changed('已恢复默认顺序',0);
             },'text'));
         section.append(layout,foot);
+        if (focusIndex != null) box.children[focusIndex]?.focus();
     }

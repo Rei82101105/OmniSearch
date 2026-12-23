@@ -59,6 +59,25 @@ def run(browser):
     assert not f('[data-platform="baidu"]').count()
     f('section [aria-label="上一页"]').click()
     assert f('[data-platform="baidu"]').count()
+    f('#platformPage').select_option('3')
+    assert not f('[data-platform="baidu"]').count()
+    f('#platformPage').select_option('0')
+    f('#tagFilter').click()
+    assert f('#tagSearch').evaluate('e => e.matches(":focus")')
+    for tag in ['日淘', '电商']:
+        f('#tagSearch').fill(tag)
+        f(f'.tag-option[data-tag="{tag}"]').click()
+    assert f('.library-facets button').count() == 2
+    assert f('[data-platform="rakuten"]').count() == 1
+    page.keyboard.press('Escape')
+    assert not f('#tagFilterPanel').is_visible() and f('dialog').is_visible()
+    f('.library-facets [data-tag="电商"]').click()
+    assert f('.library-facets button').count() == 1
+    f('#platformReset').click()
+    f('#platformCategory').click()
+    assert f('.category-grid .category-choice').count() == 24
+    f('#platformSearch').click()
+    assert f('#platformCategoryPanel').is_hidden()
     f('#platformRegion').select_option('日本')
     f('[aria-label="购物"]').click()
     assert f('[data-platform="rakuten"]').count() and not f('[data-platform="jd"]').count()
@@ -67,7 +86,8 @@ def run(browser):
     f('#platformSearch').fill('二手')
     assert f('[data-platform="mercari"]').count() and not f('[data-platform="rakuten"]').count()
     f('#platformReset').click()
-    f('#platformCategory').select_option('健康')
+    f('#platformCategory').click()
+    f('.category-choice[aria-label="健康"]').click()
     assert f('[data-platform="pubmed"]').count() and f('[data-platform="who"]').count()
     f('#platformReset').click()
     f('#platformStatus').select_option('favorite')
@@ -134,10 +154,19 @@ def run(browser):
     f('[data-platform="jd"] .favorite').click()
     assert ids()[-1] == 'jd'
     nav('常用引擎')
+    btn('定位京东').click()
+    assert f('.fav-list .row').last.evaluate('e => e.matches(":focus")')
+    assert f('.sample-rail .located').count() == 1
     drag(f('.fav-list .row span.crop').last,f('.fav-list .row span.crop').first)
     assert ids()[0] == 'jd'
+    btn('撤销').click()
+    assert ids()[-1] == 'jd'
+    drag(f('.fav-list .row span.crop').last,f('.fav-list .row span.crop').first)
     f('.fav-list .favorite').first.click()
     assert 'jd' not in ids() and 'jd' in groups()[0]['ids']
+    btn('撤销').click()
+    assert ids()[0] == 'jd'
+    f('.fav-list .favorite').first.click()
     nav('快捷键')
     btn('设置快捷键').click()
     page.keyboard.press('Alt+G')
@@ -192,10 +221,13 @@ def run(browser):
     print('PASS sharing, restoring, merge and replace')
     nav('预设中心')
     f('[data-preset="coding"]').get_by_text('调整平台').click()
+    btn('返回预设中心').click()
+    f('[data-preset="coding"]').get_by_text('调整平台').click()
     f('#groupSearch').fill('jd.com')
     btn('添加京东').click()
     btn('保存搜索组').click()
     assert groups()[-1]['ids'][-1] == 'jd'
+    assert f('[data-preset="coding"]').get_by_text('编辑我的组').is_visible()
     nav('平台库')
     btn('自定义平台').click()
     f('form input.field').first.fill('内部文档')
@@ -258,6 +290,11 @@ def run(browser):
     assert f('[data-preset]').count() == 12
     btn('加载更多').click()
     assert f('[data-preset]').count() == 24
+    extra = f('[data-preset]').last
+    extra.get_by_text('调整平台').click()
+    btn('取消').click()
+    assert f('[data-preset]').count() == 24
+    assert f('.preset-body').evaluate('e => e.scrollTop > 0')
     btn('自然户外').click()
     f('#presetSearch').fill('鸟鸣')
     assert f('[data-preset="birds"]').count() == 1
@@ -267,6 +304,11 @@ def run(browser):
     assert f('.bundle-group').count() == 4
     f('.bundle-detail .samples input').first.uncheck()
     f('.bundle-group input[aria-label="植物分类与分布"]').uncheck()
+    f('#presetSearch').fill('')
+    btn('园艺与植物').click()
+    btn('观鸟与博物').click()
+    assert not f('.bundle-detail .samples input').first.is_checked()
+    assert not f('.bundle-group input[aria-label="植物分类与分布"]').is_checked()
     btn('应用方案').click()
     assert ids()[:4] == ['baidu','google','bing','bilibili']
     assert 'xenocanto' in ids() and 'inaturalist' not in ids()
@@ -289,6 +331,23 @@ def run(browser):
     btn('确认恢复').click()
     assert [g['presetId'] for g in groups()] == ['birds','biodiversity','photography']
     print('PASS vertical search, selective merge and replace, automatic backup')
+    visit(saved={'omnisearch_groups': [
+        dict(id=f'g_{i}', name=f'测试组 {i}', icon='layers', ids=['google'], visible=True)
+        for i in range(9)]})
+    settings()
+    nav('搜索组')
+    f('#myGroupSearch').fill('测试组 8')
+    assert f('.g-row:visible').count() == 1
+    nav('平台库')
+    f('#platformSearch').fill('京东')
+    f('[data-platform=jd] [aria-label="加入组"]').click()
+    f('#joinSearch').fill('测试组 8')
+    btn('测试组 8').click()
+    assert groups()[8]['ids'] == ['google','jd']
+    f('[data-platform=jd] .chip').click()
+    btn('返回平台库').click()
+    assert f('#platformSearch').input_value() == '京东'
+    print('PASS group search and return to the filtered library')
     assert not errors, errors
     assert not errors, errors
     print('PASS optional platform matching and exclusions')

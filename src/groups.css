@@ -45,7 +45,7 @@
 .g-visibility svg { color:var(--accent); transform:rotate(40deg) }
 .g-visibility .switch { margin-left:6px }
 .g-panes { display:grid; grid-template-columns:minmax(0,48fr) minmax(0,52fr); border:1px solid var(--line); border-radius:9px }
-.g-pane { display:flex; flex-direction:column; height:clamp(282px,43vh,410px); padding:12px 14px; min-width:0 }
+.g-pane { display:flex; flex-direction:column; height:clamp(288px,calc(100dvh - 365px),604px); padding:16px 17px; min-width:0 }
 .g-pane + .g-pane { border-left:1px solid var(--line) }
 .g-pane strong { font-size:16px }
 .g-search.findbox { width:100%; margin:11px 0 }
@@ -57,6 +57,14 @@
 .g-option:focus-visible { outline-offset:-2px }
 .g-pane .logo { width:25px; height:25px }
 .g-option > svg { color:var(--accent); margin-right:5px }
+.g-option .grow strong,.g-option .grow small {display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.g-option .grow strong {font-size:14px; font-weight:500}
+.g-option .grow small {margin-top:1px; font-weight:400}
+.g-option {padding:8px 5px}
+.g-list.searching .g-row,.g-list.searching .g-grip {cursor:default}
+.g-list.searching .g-grip {opacity:.25}
+.g-list.searching .g-menu .text:nth-child(-n+2) {display:none}
+.g-head .findbox {flex:1; max-width:300px}
 .g-member { min-height:46px; gap:5px; padding-inline:1px }
 .g-member .logo { margin:0 6px }
 .g-member .tool { width:25px }

@@ -49,24 +49,33 @@ def inspect(browser, output, docs):
         f('#rail [aria-label="设置"]').click()
         for width in [1160, 768, 390, 320]:
             page.set_viewport_size({'width':width,'height':840})
-            for key in ['favorites','library','groups','editor','presets','plans','preferences','keys','data']:
+            for key in ['favorites','library','categories','tags','groups','editor','presets','plans','preferences','keys','data']:
                 if key == 'editor':
                     f('.g-tools [aria-label="编辑"]').first.click()
+                elif key == 'categories':
+                    f('#platformCategory').click()
+                elif key == 'tags':
+                    page.keyboard.press('Escape')
+                    f('#tagFilter').click()
                 elif key == 'plans':
                     f('button[aria-label="整套方案"]').click()
-                    f('button[aria-label="自然户外"]').click()
-                    f('[data-plan="field"]').click()
+                    f('#presetCategory').click()
+                    f('.category-choice[aria-label="自然户外"]').click()
+                    if width <= 550:
+                        f('#planSelect').select_option('field')
+                    else:
+                        f('[data-plan="field"]').click()
                 else:
                     f('nav [data-page="'+key+'"]').click()
                 if key == 'library':
-                    f('section [aria-label="购物"]').click()
+                    f('#platformCategory').click()
+                    f('.category-choice[aria-label="购物"]').click()
                 page.mouse.move(width-2,830)
                 overflow = f('section').evaluate('s => s.scrollWidth-s.clientWidth')
                 if overflow > 2:
                     errors.append((theme,key,width,overflow))
-                if width == 1160 and docs and key in ['preferences','presets','editor','library','plans']:
-                    page.screenshot(path=ROOT/'docs'/f'{key}{tag}.png',
-                                    clip={'x':90,'y':50,'width':980,'height':740},caret='hide')
+                if width == 1160 and docs and key in ['preferences','presets','editor','library','plans','categories','tags','favorites']:
+                    page.screenshot(path=ROOT/'docs'/f'{key}{tag}.png',caret='hide')
                 if output and width in [1160,390]:
                     f('dialog').screenshot(path=output/f'{theme}-{width}-{key}.png',caret='hide')
             print('checked',theme,width)

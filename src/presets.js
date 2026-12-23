@@ -26,13 +26,15 @@
         return {byId,find};
     }
 
-    function presetsPage() {
+    function presetsPage(saved = {}) {
         const {box,input} = findBox('搜索领域、预设或平台','presetSearch');
         pageHead('预设中心',box);
         const engines = new Map(allEngines().map(e => [e.id,e]));
         const {byId,find} = presetIndex(engines);
         const groups = getGroups();
-        let category = '全部', plans = false;
+        let category = saved.category || '全部', plans = false;
+        input.value = saved.query || '';
+        const drafts = saved.drafts || new Map();
         const tabs = filters(['搜索组预设','整套方案'],name => {
             plans = name === '整套方案';
             refresh();
@@ -42,42 +44,60 @@
             tab.append(count);
             return count;
         });
-        const topics = filters(['全部',...new Set(groupPresets.map(p => p.category))],name => {
+        const {bar,update} = categoryBar(presetFamilies,
+            ['学术科研','软件开发','创意设计','自然户外','收藏手作'],'全部领域','presetCategory',choose);
+        function choose(name) {
             category = name;
             refresh();
-        },'filters preset-categories');
+        }
+        const clear = button('清空筛选','reset',() => {
+            input.value = '';
+            choose('全部');
+            input.focus();
+        },'text');
+        bar.append(clear);
         const body = el('div','preset-body');
-        section.append(tabs,topics,body);
+        section.append(tabs,bar,body);
         input.oninput = refresh;
-        refresh();
+        refresh(saved.shown);
+        body.scrollTop = saved.top || 0;
 
-        function refresh() {
+        function refresh(limit) {
             section.querySelector('.confirm')?.remove();
-            const singles = find(groupPresets,category,input.value);
-            const collections = find(bundles,category,input.value);
+            const allSingles = find(groupPresets,'全部',input.value);
+            const allPlans = find(bundles,'全部',input.value);
+            const matches = p => category === '全部' || category === p.category;
+            const singles = allSingles.filter(matches);
+            const collections = allPlans.filter(matches);
+            const totals = new Map();
+            for (const item of plans ? allPlans : allSingles) {
+                totals.set(item.category,(totals.get(item.category) || 0)+1);
+            }
+            totals.set('全部',plans ? allPlans.length : allSingles.length);
+            update(category,totals);
+            clear.hidden = !input.value && category === '全部';
             counts[0].textContent = singles.length;
             counts[1].textContent = collections.length;
             body.replaceChildren();
             body.scrollTop = 0;
             if (!(plans ? collections : singles).length) {
-                const reset = button('清空筛选',null,() => {
-                    input.value = '';
-                    topics.firstChild.click();
-                    input.focus();
-                },'text');
-                body.append(el('div','empty','当前分类没有匹配项'),reset);
-            } else if (plans) bundlePicker(body,engines,collections,byId);
-            else gallery(singles);
+                body.append(el('div','empty','当前分类没有匹配项，试试其他分类或清空筛选'));
+            } else if (plans) bundlePicker(body,engines,collections,byId,drafts);
+            else gallery(singles,typeof limit === 'number' ? limit : 12);
         }
 
-        function gallery(items) {
+        function gallery(items,limit) {
+            function edit(group) {
+                const state = {category,query:input.value,top:body.scrollTop,shown:offset,drafts};
+                openEditor(group,() => showPage('presets',state));
+            }
             const grid = el('div','presets-grid');
             // 增量渲染，添加预设只刷新当前卡片，保留筛选与滚动位置。
             let offset = 0;
             const more = button('加载更多',null,append,'btn more-presets');
             body.append(grid,more);
             function append() {
-                for (const p of items.slice(offset,offset+12)) {
+                for (const p of items.slice(offset,offset+limit)) {
                     const card = el('div','preset-card');
                     card.dataset.preset = p.id;
                     const title = el('div','line');
@@ -92,7 +112,7 @@
                     const bar = el('div','line');
                     function actions(current) {
                         bar.replaceChildren(button(current ? '编辑我的组' : '调整平台',null,
-                            () => openEditor(current || makeGroup(p)),'text'),el('div','grow'));
+                            () => edit(current || makeGroup(p)),'text'),el('div','grow'));
                         if (current) {
                             const badge = el('span','line muted');
                             badge.append(icon('check'),'已添加');
@@ -102,7 +122,7 @@
                         bar.append(button('添加','plus',() => {
                             const latest = getGroups();
                             if (latest.some(g => g.presetId === p.id)) return showPage('presets');
-                            if (latest.some(g => g.name === p.name)) return openEditor({...makeGroup(p),name:p.name+' 2'});
+                            if (latest.some(g => g.name === p.name)) return edit({...makeGroup(p),name:p.name+' 2'});
                             const group = makeGroup(p);
                             saveGroups([...latest,group]);
                             groups.push(group);
@@ -115,6 +135,7 @@
                     grid.append(card);
                 }
                 offset = grid.childElementCount;
+                limit = 12;
                 more.hidden = offset >= items.length;
                 more.textContent = '加载更多（剩余 '+(items.length-offset)+' 个）';
             }
@@ -122,18 +143,24 @@
         }
     }
 
-    function bundlePicker(body,engines,plans,byId) {
+    function bundlePicker(body,engines,plans,byId,drafts) {
         const layout = el('div','bundle');
         const menu = el('div','bundle-list');
         const detail = el('div','bundle-detail');
         const foot = el('div','line bundle-footer');
-        layout.append(menu,detail);
+        const compact = librarySelect('planSelect','选择方案',plans.map(plan => [plan.id,plan.name]));
+        compact.onchange = () => preview(plans.find(p => p.id === compact.value));
+        layout.append(menu,compact,detail);
         body.append(layout,foot);
         const snapshot = () => JSON.stringify([visibleEngines().map(e => e.id),getGroups()]);
         function preview(plan,replace = false) {
+            compact.value = plan.id;
             section.querySelector('.confirm')?.remove();
             for (const btn of menu.children) btn.setAttribute('aria-pressed',String(btn.dataset.plan === plan.id));
             const before = snapshot();
+            // 只记住本次浏览中主动取消的项目，切换方案时回到安全的合并模式。
+            const excluded = drafts.get(plan.id) || new Set();
+            drafts.set(plan.id,excluded);
             const groups = getGroups();
             const current = visibleEngines().map(e => e.id);
             const candidates = plan.presets.map(id => byId.get(id));
@@ -151,11 +178,16 @@
                 const field = el('input');
                 field.type = 'checkbox';
                 field.disabled = skip;
-                field.checked = !skip;
-                if (!skip) set.add(item);
+                field.checked = !skip && !excluded.has(item);
+                if (field.checked) set.add(item);
                 field.onchange = () => {
-                    if (field.checked) set.add(item);
-                    else set.delete(item);
+                    if (field.checked) {
+                        set.add(item);
+                        excluded.delete(item);
+                    } else {
+                        set.delete(item);
+                        excluded.add(item);
+                    }
                     update();
                 };
                 return field;

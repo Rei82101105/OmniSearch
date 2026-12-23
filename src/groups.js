@@ -6,6 +6,7 @@
         row.prepend(grip);
         row.classList.add('g-sortable');
         row.onpointerdown = event => {
+            if (row.parentElement.classList.contains('searching')) return;
             if (event.target.closest('button, label, input, select') ||
                 (event.pointerType === 'touch' && !grip.contains(event.target))) return;
             gesture(row, event, () => {
@@ -66,6 +67,27 @@
             return;
         }
         const engines = new Map(allEngines().map(engine => [engine.id, engine]));
+        const {box,input} = findBox('搜索组名或组内平台','myGroupSearch');
+        const searches = [];
+        const empty = el('div','empty','没有匹配的搜索组');
+        empty.hidden = true;
+        if (groups.length > 5) {
+            head.insertBefore(box,actions);
+            list.after(empty);
+            input.oninput = () => {
+                const words = input.value.normalize('NFKC').trim().toLowerCase().split(/\s+/);
+                list.classList.toggle('searching',!!words[0]);
+                let found = 0;
+                searches.forEach(({row,group,platforms}) => {
+                    row.hidden = !words.every(term => group.name.normalize('NFKC').toLowerCase().includes(term)
+                        || platforms.some(e => matchesEngine(e,term)));
+                    if (!row.hidden) found++;
+                });
+                empty.hidden = found > 0;
+                head.querySelector('.muted').textContent = words[0] ? '匹配 '+found+' 个组，清空搜索后可排序' :
+                    '拖动排序，打开开关后显示在快搜面板中';
+            };
+        }
         groups.forEach((group, index) => {
             const row = el('div', 'g-grid g-row');
             row.dataset.id = group.id;
@@ -82,6 +104,7 @@
             }
             const members = el('div', 'line g-samples');
             const platforms = group.ids.map(id => engines.get(id)).filter(Boolean);
+            searches.push({row,group,platforms});
             members.title = platforms.map(engine => engine.name).join('、');
             for (const engine of platforms.slice(0, 3)) {
                 const item = el('span', 'line');
@@ -161,7 +184,7 @@
         row?.scrollIntoView({ block: 'nearest' });
     }
 
-    function editGroup(group = null) {
+    function editGroup(group = null,goBack = () => showPage('groups'),from = '搜索组') {
         const original = group || makeGroup();
         const existing = getGroups().some(item => item.id === original.id);
         const preset = groupPresets.find(item => item.id === original.presetId);
@@ -171,7 +194,7 @@
         const initial = JSON.stringify(draft);
         onLeave(() => JSON.stringify(draft) === initial || window.confirm('放弃尚未保存的搜索组修改？'));
 
-        const back = button('返回搜索组', 'arrowLeft', () => showPage('groups'), 'text g-back');
+        const back = button('返回'+from, 'arrowLeft', goBack, 'text g-back');
         const head = el('div', 'line g-title');
         const icons = el('div', 'line g-icons');
         icons.hidden = true;
@@ -236,10 +259,13 @@
         right.append(chosenTitle, selected, note);
         panes.append(left, right);
         const category = byId.get(draft.ids[0])?.category;
-        const categories = [...new Set(engines.map(e => e.category))];
-        const filter = librarySelect('groupCategory','平台分类',[
-            ['全部','全部分类'],...categories.map(key => [key,key])
-        ]);
+        const filter = librarySelect('groupCategory','平台分类',[['全部','全部分类']]);
+        for (const [title,,names] of platformFamilies) {
+            const group = el('optgroup');
+            group.label = title;
+            for (const key of names) group.append(new Option(key,key));
+            filter.append(group);
+        }
         const region = regionSelect(engines,'groupRegion');
         let suggested = category && category !== '自定义';
         if (suggested) filter.value = category;
@@ -260,6 +286,8 @@
         };
         function renderChoices() {
             const rows = [];
+            filter.classList.toggle('filtered',filter.value !== '全部');
+            region.classList.toggle('filtered',!!region.value);
             for (const engine of engines) {
                 if (draft.ids.includes(engine.id) || !matchesEngine(engine, query.value.trim())) continue;
                 if (!inCategory(engine,filter.value) || (region.value && !engine.regions?.includes(region.value))) continue;
@@ -278,7 +306,9 @@
                     const options = choices.querySelectorAll('button');
                     (options[index] || options[options.length - 1] || query).focus({ preventScroll: true });
                 }, 'line g-option');
-                add.replaceChildren(logo(engine), el('span', 'grow crop', engine.name), icon('plus'));
+                const description = [engine.category,...(engine.tags || []).slice(0,2)].join(' · ');
+                add.replaceChildren(logo(engine), caption(engine.name,description), icon('plus'));
+                add.title = [engine.name,domain(engine.url),...(engine.tags || [])].join(' · ');
                 rows.push(add);
             }
             if (!rows.length) rows.push(el('div', 'muted g-empty', '没有可添加的平台'));
@@ -332,11 +362,15 @@
             else groups.push(result);
             saveGroups(groups);
             onLeave(null);
-            groupSaved(result);
+            if (from === '搜索组') groupSaved(result);
+            else {
+                goBack();
+                notify('已保存「'+result.name+'」');
+            }
         }
         const footer = el('div', 'line g-footer');
         footer.append(el('span', 'grow muted', preset ? '仅修改你的副本' : ''),
-            button('取消', null, () => { onLeave(null); showPage('groups'); }, 'btn'),
+            button('取消', null, () => { onLeave(null); goBack(); }, 'btn'),
             button('保存搜索组', null, save, 'btn primary'));
         section.replaceChildren(back, head, icons, visible, panes, footer);
         section.scrollTop = 0;

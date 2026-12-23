@@ -29,9 +29,13 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 </p>
 
 <details>
-<summary>浅色平台库、预设中心和搜索组编辑器</summary>
+<summary>浅色管理中心与分类筛选</summary>
 <p align="center">
-  <img src="./docs/library.png" width="88%" alt="浅色平台库，按购物分类浏览平台和标签">
+  <img src="./docs/favorites.png" width="49%" alt="浅色常用引擎和可定位的侧栏预览">
+  <img src="./docs/library.png" width="49%" alt="浅色平台库，按购物分类浏览平台和标签">
+  <br>
+  <img src="./docs/categories.png" width="49%" alt="浅色分类目录">
+  <img src="./docs/tags.png" width="49%" alt="浅色标签筛选">
   <br>
   <img src="./docs/presets.png" width="49%" alt="浅色预设中心">
   <img src="./docs/editor.png" width="49%" alt="浅色搜索组编辑器">
@@ -48,9 +52,13 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 </p>
 
 <details>
-<summary>深色平台库、预设中心和搜索组编辑器</summary>
+<summary>深色管理中心与分类筛选</summary>
 <p align="center">
-  <img src="./docs/library-dark.png" width="88%" alt="深色平台库，按购物分类浏览平台和标签">
+  <img src="./docs/favorites-dark.png" width="49%" alt="深色常用引擎和可定位的侧栏预览">
+  <img src="./docs/library-dark.png" width="49%" alt="深色平台库，按购物分类浏览平台和标签">
+  <br>
+  <img src="./docs/categories-dark.png" width="49%" alt="深色分类目录">
+  <img src="./docs/tags-dark.png" width="49%" alt="深色标签筛选">
   <br>
   <img src="./docs/presets-dark.png" width="49%" alt="深色预设中心">
   <img src="./docs/editor-dark.png" width="49%" alt="深色搜索组编辑器">
@@ -61,7 +69,7 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 
 ## 安装
 
-1. 将 `OmniSearch-5.2.0.zip` 解压到固定目录。如果你下载的是仓库源码，在仓库根目录执行一次 `node build.cjs`，生成 `dist/OmniSearch`。
+1. 将 `OmniSearch-5.3.0.zip` 解压到固定目录。如果你下载的是仓库源码，在仓库根目录执行一次 `node build.cjs`，生成 `dist/OmniSearch`。
 2. 在地址栏输入 `edge://extensions` 或 `chrome://extensions`，打开 **开发人员模式**，点击 **加载解压缩的扩展**。不同浏览器的按钮名称略有差别。
 3. 选择直接包含 `manifest.json` 的文件夹。源码构建后应选择 `dist/OmniSearch`，请保留该文件夹。
 4. 打开 [Bing 搜索示例](https://www.bing.com/search?q=CSS%20Grid)，将鼠标移到网页左侧中间的蓝色把手上即可展开侧栏。点击侧栏的 **设置** 或浏览器工具栏的 OmniSearch 图标，管理中心会在当前网页上弹出。
@@ -78,6 +86,8 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 
 ## 平台库
 
+打开 **全部分类** 可以按用途浏览四栏目录。分类旁的数字会随搜索词、地区和使用状态变化。切换分类时会清除已选标签。点击列表底部的页码可以直接跳页。
+
 在管理中心打开 **平台库**，从 23 个分类、29 个国家或地区及“全球”中选择。每个入口可有多个标签，例如 PubMed 同时出现在「学术」和「健康」。同一品牌的地区站或不同搜索服务分别计数。
 
 | 想找什么 | 可以这样筛选 |
@@ -85,7 +95,7 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 | 日本二手商品 | 选择「购物」和「日本」，再点「二手」。也可以直接输入 `日本 二手 日淘`。 |
 | 论文和公开数据 | 在搜索框输入 `论文 中文` 或 `数据集 机器学习`。搜索组编辑器支持相同的关键词。 |
 | 已经在用的平台 | 从「全部状态」切换到「已设常用」「已加入组」或「未使用」。 |
-| 同时满足多个条件 | 点击平台旁的标签逐项缩小范围。点击选中标签上的 × 可移除单项，点击「清空筛选」恢复全部。 |
+| 同时满足多个条件 | 打开「筛选标签」搜索和多选，或点击平台旁的标签。数字表示当前结果中带该标签的平台数。按 Esc 收起面板，点击 × 移除单项。 |
 
 地区指站点主要服务的市场。扩展不读取你的所在地、年龄或性别。平台选择参考了[兴趣与人群调研](./docs/research/interests.md)、[地区与生活服务调研](./docs/research/regions.md)和[学习与专业检索调研](./docs/research/professional.md)。
 
@@ -106,6 +116,10 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 | 自然户外 | 观鸟与鸟鸣、物种观察记录 | 观鸟与博物 |
 
 已添加的组保留自己的成员和顺序。升级后想用新版组合，可在编辑器点击「恢复预设」，核对后保存。
+
+从平台库或预设打开搜索组编辑器，保存或返回后会回到原来的列表位置。超过 5 个组时，「搜索组」支持按组名和成员搜索，「加入组」菜单也可以直接搜索组名。在预设中心切换方案时，会保留本次浏览中各方案取消勾选的内容。
+
+在桌面宽度的 **常用引擎** 页，点击侧栏预览图标可以定位对应行。拖动排序、恢复顺序或取消星标后，可以在当前页撤销上一步。
 
 | 想做什么 | 在管理中心里操作 |
 | --- | --- |
