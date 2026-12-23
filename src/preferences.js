@@ -33,9 +33,8 @@
             btn.prepend(mini);
             swatches.append(btn);
         }
-        section.append(swatches);
+        section.append(swatches,el('h3','pref-heading','侧栏'));
         selectSetting('显示范围','预设搜索页与已启用平台的结果页','scope',scopes,() => syncVisibility());
-        selectSetting('快搜排列顺序','调整常用引擎和搜索组的上下位置','quickOrder',quickOrders);
         const pos = el('div','line setting');
         const sides = filters(['左侧','右侧'],label => {
             position = {side:label==='右侧'?'right':'left',center:position?.center ?? 0.5};
@@ -50,7 +49,7 @@
                 place(true);
             },'text'), sides);
         section.append(pos);
-        selectSetting('右侧留白','自动避开滚动条，也可额外留出间距','rightGap',rightGaps,value => {rightGap = value; place();});
+        selectSetting('右侧留白','避开滚动条，可额外留白','rightGap',rightGaps,value => {rightGap = value; place();});
         function switchRow(title,note,checked,update) {
             const row = el('div','line setting');
             row.append(caption(title,note),toggle('',checked,update));
@@ -58,6 +57,9 @@
             section.append(row);
         }
         switchRow('固定侧栏','关闭后移到屏幕边缘即可展开',pinned,setPinned);
+        section.append(el('h3','pref-heading','搜索与预设'));
+        selectSetting('快搜排列顺序','调整常用引擎和搜索组的上下位置','quickOrder',quickOrders);
+        switchRow('默认固定推荐引擎','整套方案默认勾选推荐引擎，可在应用前改选',read('pinRecommendations',false),v => write('pinRecommendations',v));
         switchRow('默认在新标签页打开','仅影响单个平台，搜索组总是在新标签页打开',read('newTab',false),v => write('newTab',v));
         selectSetting('批量搜索提醒','超过数量后先确认本次要搜索的平台','limit',
             {'3':'超过 3 个标签页','5':'超过 5 个标签页','10':'超过 10 个标签页',off:'不提醒'});

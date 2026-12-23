@@ -1,31 +1,32 @@
 /* 管理中心使用独立的滚动区域，保留侧栏和顶部导航。 */
 dialog {
-    --panel:color-mix(in srgb,var(--paper) 38%,var(--wash));
+    --panel:#f4f6fa; --chrome:#edf1f7; --tint:#dcecff; --wash:#eaf0f7;
+    border:0;
     --soft:color-mix(in srgb,var(--paper) 48%,var(--tint));
     width:min(1080px,calc(100vw - 40px)); max-width:none; height:min(924px,calc(100dvh - 48px));
     max-height:none; padding:0; overflow:hidden; color:inherit; pointer-events:auto; accent-color:var(--accent);
     grid-template-columns:192px minmax(0,1fr); grid-template-rows:60px minmax(0,1fr);
     box-shadow:0 18px 60px #18284026,0 3px 12px #18284014; border-radius:16px
 }
+#omni.dark dialog {--panel:#33363d; --chrome:#202329; --wash:#3c414a; --tint:#26476d}
 dialog[open] {display:grid}
 dialog::backdrop {background:rgba(18,29,46,.28)}
 #omni.dark dialog::backdrop {background:rgba(5,10,18,.5)}
 #omni.standalone dialog::backdrop {background:#eff3f8}
 #omni.standalone.dark dialog::backdrop {background:#171b22}
-header {grid-column:1 / -1; padding:0 18px 0 22px; border-bottom:1px solid var(--line); background:linear-gradient(110deg,var(--soft),var(--paper) 48%)}
+header {grid-column:1 / -1; padding:0 18px 0 22px; background:var(--chrome)}
 header .brand {font-size:18px}
 .manager-version {color:var(--sub); font-size:12px; font-weight:400}
 @media (max-width:400px) { .manager-version {display:none} }
 .manager-label {padding-left:12px; margin-left:6px; font-size:14px; font-weight:500; color:var(--sub); border-left:1px solid var(--line)}
-nav {background:var(--panel); padding:16px 10px; overflow:auto; border-right:1px solid var(--line)}
+nav {background:var(--chrome); padding:10px; overflow:auto}
 .page {display:flex; justify-content:flex-start; width:100%; height:42px; padding:0 14px; gap:12px; font-weight:500; margin-bottom:3px; border-radius:8px}
 .page svg {color:var(--sub)}
 .page:hover {background:var(--line)}
 .page[aria-pressed=true] {background:var(--tint); color:var(--accent); font-weight:600}
-nav .page[aria-pressed=true] {box-shadow:inset 3px 0 var(--accent)}
+nav .page[aria-pressed=true] {background:var(--paper); color:var(--accent)}
 .page[aria-pressed=true] svg {color:inherit}
-nav button:nth-child(4) {margin-bottom:24px; position:relative}
-nav button:nth-child(4)::after {content:""; position:absolute; width:90%; left:5%; height:1px; background:var(--line); bottom:-12px}
+nav button:nth-child(4) {margin-bottom:20px}
 section {overflow:auto; min-width:0; padding:25px 30px; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--quiet) transparent}
 section > * {min-width:0}
 h2,h3 {margin:0; line-height:1.35; font-weight:650}
@@ -34,24 +35,28 @@ h3 {font-size:16px}
 .page-head {display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px}
 .page-head .findbox {width:min(46%,300px)}
 section .text {font-size:13px}
-section .btn {min-height:34px; padding:6px 14px; font-weight:500}
+section .btn {border:0; border-radius:8px; min-height:34px; padding:6px 14px; font-weight:500}
+section .btn:where(:not(.primary,.soft)) {background:var(--wash)}
+section .btn:where(:not(.primary,.soft)):enabled:hover {background:var(--tint)}
+section .btn.danger:enabled {background:color-mix(in srgb,var(--error) 12%,var(--paper))}
 section .muted {font-size:13px}
 section .soft {background:var(--tint); color:var(--accent); border-color:transparent}
 section .soft:hover {background:var(--strong); color:white}
-section .confirm {margin-bottom:12px; border:1px solid var(--line)}
+section .confirm {margin-bottom:12px; background:var(--panel)}
 section .logo {--size:22px}
 section form {margin-top:24px}
 dialog input[type=checkbox]:not(.switch),dialog input[type=radio] {appearance:auto; width:16px; height:16px; flex:none; cursor:pointer; accent-color:var(--accent)}
-.findbox {height:38px; border:1px solid var(--line); color:var(--sub); padding:0 12px; border-radius:8px; background:var(--paper)}
+.findbox {height:38px; color:var(--sub); padding:0 12px; border-radius:9px; background:var(--panel)}
 .findbox input {height:100%; outline:none; color:var(--ink)}
-.findbox:focus-within {border-color:var(--accent); box-shadow:0 0 0 1px var(--accent)}
+.findbox:focus-within {background:var(--paper); box-shadow:0 0 0 2px var(--accent)}
 .filters,.subtabs,.sides {display:flex; align-items:center; gap:7px; flex-wrap:wrap}
 .filters {margin:16px 0}
-.filter {border:1px solid var(--line); border-radius:20px; font-size:13px; padding:4px 12px}
+.filter {background:var(--wash); border-radius:20px; font-size:13px; padding:4px 12px}
 .filter[aria-pressed=true] {background:var(--tint); color:var(--accent); border-color:transparent; font-weight:600}
-.subtabs {border-bottom:1px solid var(--line); gap:22px}
-.subtabs .filter {font-size:14px; border:0; border-radius:0; background:none; padding:4px 0 10px; border-bottom:2px solid transparent}
-.subtabs .filter[aria-pressed=true] {border-bottom-color:var(--accent)}
+.subtabs {align-self:flex-start; padding:4px; border-radius:10px; background:var(--panel); gap:3px}
+.subtabs .filter {background:transparent; border-radius:7px; padding:5px 12px; gap:7px; color:var(--sub)}
+.subtabs .filter:hover {color:var(--accent)}
+.subtabs .filter[aria-pressed=true] {color:var(--accent); background:var(--paper); box-shadow:0 1px 4px #142d501a}
 .empty {padding:25px 0; text-align:center; color:var(--sub); grid-column:1/-1}
 .favorite[aria-pressed=true] svg {fill:currentColor; color:var(--accent)}
 .favorite svg {width:20px; height:20px}
@@ -76,14 +81,14 @@ section:has(.library-layout) {display:flex; flex-direction:column; padding-botto
 .library-total {font-size:13px; font-weight:500; vertical-align:middle; color:var(--sub); background:var(--wash); border-radius:10px; padding:2px 9px; margin-left:10px}
 .library-layout {display:flex; flex-direction:column; flex:1; min-height:315px}
 .library-tools {display:grid; grid-template-columns:minmax(0,1fr) 116px 112px; gap:9px}
-.library-select {min-width:0; height:38px; border:1px solid var(--line); padding:0 7px; border-radius:8px; background:var(--paper); cursor:pointer; font-size:13px}
+.library-select {min-width:0; height:38px; padding:0 7px; border-radius:8px; background:var(--panel); cursor:pointer; font-size:13px}
 .library-select.filtered {color:var(--accent); background:var(--tint)}
 /* 平台和预设共用一个浏览栏。完整目录只在用户展开时占用空间。 */
 .browse-bar {position:relative; margin:13px 0; gap:9px; flex:none}
 .browse-quick {gap:3px}
 .compact-category,#planSelect {display:none}
 .browse-trigger,.browse-shortcut {height:34px; padding:0 11px; font-size:13px; border-radius:8px; color:var(--sub)}
-.browse-trigger {border:1px solid var(--line); color:var(--ink); font-weight:500}
+.browse-trigger {background:var(--panel); color:var(--ink); font-weight:500}
 .browse-trigger svg {width:16px; height:16px; color:var(--sub)}
 .browse-trigger svg:last-child {width:14px}
 .browse-trigger[aria-expanded=true] svg:last-child {transform:rotate(180deg)}
@@ -96,7 +101,7 @@ section:has(.library-layout) {display:flex; flex-direction:column; padding-botto
     max-height:clamp(180px,calc(100dvh - 300px),420px); overflow:auto; scrollbar-width:thin; overscroll-behavior:contain;
     box-shadow:0 12px 32px #0a234521,0 2px 7px #0a234515}
 .picker-head {margin-bottom:10px}
-.category-grid {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; border-top:1px solid var(--line); padding-top:10px}
+.category-grid {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; padding-top:4px}
 .category-grid strong {font-size:12px; padding:6px 10px; color:var(--sub); gap:7px}
 .category-grid strong svg {width:16px; height:16px; color:var(--accent)}
 .category-choice {display:flex; justify-content:space-between; width:100%; min-height:34px; padding:5px 10px; font-size:13px; text-align:left}
@@ -145,9 +150,12 @@ section:has(.library-layout) {display:flex; flex-direction:column; padding-botto
 .topic {padding:3px 7px; background:var(--wash); color:var(--sub); font-size:12px; gap:3px; border-radius:5px}
 .topic:hover,.topic[aria-pressed=true] {background:var(--tint); color:var(--accent)}
 .topic svg {width:13px; height:13px}
-.library-table {overflow:auto; flex:1; scrollbar-width:thin; border-block:1px solid var(--line); overscroll-behavior:contain}
+.library-table {overflow:auto; flex:1; scrollbar-width:thin; overscroll-behavior:contain}
 .platform {position:relative; display:grid; align-items:center; grid-template-columns:minmax(0,1.12fr) minmax(0,1.4fr) minmax(0,.65fr) auto; gap:10px; min-height:68px; padding:10px 7px}
-.platform + .platform {border-top:1px solid color-mix(in srgb,var(--line) 72%,transparent)}
+.platform,.fav-list .row {border-radius:9px}
+.platform:nth-child(odd),.fav-list .row:nth-child(odd) {background:var(--panel)}
+.platform:nth-child(odd) .topic {background:var(--paper)}
+.platform .topic:hover {background:var(--tint)}
 .platform:hover,.platform:focus-within {background:var(--soft)}
 .platform .logo {--size:24px}
 .platform-info {gap:12px}
@@ -161,11 +169,11 @@ section:has(.library-layout) {display:flex; flex-direction:column; padding-botto
 .platform-topics .extra-tags {background:transparent; color:var(--accent)}
 .platform-meta .muted {font-size:12px}
 .tags {display:flex; flex-wrap:wrap; gap:4px; max-height:90px; overflow:auto}
-.chip {max-width:100%; display:inline-block; border:1px solid var(--line); padding:2px 7px; font-size:12px; border-radius:6px; background:var(--paper); color:var(--accent)}
+.chip {max-width:100%; display:inline-block; padding:2px 7px; font-size:12px; border-radius:6px; background:var(--tint); color:var(--accent)}
 .platform-actions {justify-content:flex-end; gap:3px}
 .platform-actions .text {gap:0}
 .library-footer {padding-top:9px; min-height:41px}
-.library-footer .tool {border:1px solid var(--line); width:30px; height:30px}
+.library-footer .tool {background:var(--panel); width:30px; height:30px}
 .library-footer .tool svg {transform:rotate(-90deg)}
 #platformPage {height:30px; font-variant-numeric:tabular-nums; border-color:transparent}
 #platformPage:hover {background:var(--wash)}
@@ -205,24 +213,20 @@ section[data-page=presets] {display:flex; flex-direction:column; padding-bottom:
 .preset-body:has(.bundle) {display:flex; flex-direction:column; min-height:310px}
 .preset-body > .text,.more-presets {display:flex; margin:12px auto}
 .presets-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
-.preset-card {display:flex; flex-direction:column; align-items:stretch; background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:15px 16px 12px; gap:12px}
-.preset-card:hover,.preset-card:focus-within {border-color:var(--accent)}
-.preset-card:has(.btn.soft:hover) {background:var(--soft)}
-.preset-card > .line:first-child svg {width:32px; height:32px; color:var(--accent); background:var(--soft); border-radius:9px; padding:6px}
+.preset-card {display:flex; flex-direction:column; align-items:stretch; background:var(--panel); border-radius:12px; padding:14px 16px 12px; gap:9px}
+.preset-card:hover,.preset-card:focus-within {background:var(--soft)}
+.preset-card > .line:first-child svg {width:32px; height:32px; color:var(--accent); background:var(--paper); border-radius:9px; padding:6px}
 .preset-card .samples {padding-block:2px; gap:8px 14px}
 .preset-card .samples .line {gap:5px}
 .preset-card h3 {font-size:15px}
-.preset-card > .line:last-child {min-height:44px}
+.preset-card > .line:last-child {margin-top:auto; min-height:34px}
 .preset-card .line small {margin-top:0}
-section[data-page=presets] .subtabs {gap:25px}
-section[data-page=presets] .subtabs .filter {gap:8px}
 .preset-count {padding:1px 7px; border-radius:10px; background:var(--wash)}
 .filter[aria-pressed=true] .preset-count {background:var(--tint)}
 .samples {flex-wrap:wrap; row-gap:5px; font-size:13px}
 .samples .line {gap:5px; overflow-wrap:anywhere}
 .samples .logo,.g-samples .logo {--size:16px}
 .preset-card .samples,.g-samples {color:var(--sub); line-height:20px; font-size:13px}
-.preset-card > .line:last-child {margin-top:auto; border-top:1px solid var(--line); padding-top:9px}
 .preset-card .text {padding-left:0}
 .preset-actions {gap:6px; flex-wrap:wrap}
 .preset-actions > .tool:hover {color:var(--error)}
@@ -230,30 +234,37 @@ section[data-page=presets] .subtabs .filter {gap:8px}
 .bundle {display:grid; gap:16px; grid-template-columns:min(33%,220px) minmax(0,1fr); min-height:0; flex:1}
 .bundle-list .page {padding:0 9px; gap:7px; font-size:13px; text-align:left; height:38px}
 .bundle-list .page svg {width:17px; height:17px}
-.bundle-detail {border:1px solid var(--line); border-radius:10px; padding:20px; display:grid; align-content:start; gap:10px}
-.bundle-detail > strong {margin-top:5px}
+.bundle-detail {background:var(--panel); border-radius:14px; padding:18px; display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:6px}
+.bundle-title {justify-content:space-between; flex-wrap:wrap; gap:7px}
+.bundle-detail h3 {font-size:18px}
+.bundle-detail > strong {margin:7px 0 1px; font-size:13px}
 .bundle-detail label {cursor:pointer}
-.bundle-modes {flex-wrap:wrap; font-size:13px}
-.bundle-modes .line {gap:5px}
-.bundle-group {padding:9px 6px; border-radius:7px; overflow-wrap:anywhere}
-.bundle-group:hover {background:var(--soft)}
-.bundle-group strong {font-weight:600}
-.bundle-group small {line-height:1.65}
-.bundle-detail .samples label {padding:5px 8px; background:var(--panel); border-radius:7px}
-.bundle-detail .samples {gap:6px}
 .bundle-detail label:not(:has(:disabled)):hover {color:var(--accent)}
-.bundle-detail h3 {font-size:19px}
-.bundle-detail > strong {border-top:1px solid var(--line); padding-top:12px}
-.bundle-detail .bundle-modes {gap:14px}
 .bundle-detail label:has(:disabled) {color:var(--sub); cursor:default}
+.bundle-modes {flex-wrap:wrap; font-size:13px; gap:6px}
+.bundle-modes .line {gap:6px; padding:6px 10px; border-radius:7px; background:var(--paper)}
+.bundle-modes .line:has(:checked),.recommendations label:has(:checked) {background:var(--tint); color:var(--accent)}
+.bundle-group {padding:7px 11px; border-radius:9px; overflow-wrap:anywhere; background:var(--paper)}
+.bundle-group:has(:disabled) {background:none; padding-block:4px}
+.bundle-group:not(:has(:disabled)):hover {background:var(--tint)}
+.bundle-group strong {font-weight:600}
+.bundle-group small {line-height:1.4}
+.recommendations {margin-top:6px; background:var(--paper); border-radius:9px}
+.recommendations summary {cursor:pointer; padding:11px; font-size:13px; gap:7px; border-radius:inherit}
+.recommendations summary:hover {color:var(--accent)}
+.recommendations summary svg {width:16px; height:16px; color:var(--accent)}
+.recommendations summary span {font-size:12px; color:var(--sub); text-align:right}
+.recommendations[open] summary svg:last-child {transform:rotate(180deg)}
+.recommendations .samples {padding:0 10px 10px; gap:6px}
+.recommendations label {padding:5px 8px; background:var(--panel); border-radius:7px}
 .bundle-footer {padding-top:10px}
 .bundle-footer small {margin-top:0}
-.themes {display:flex; gap:14px; padding-bottom:10px}
+.themes {display:flex; gap:14px; padding-bottom:0}
 .theme-choice {flex:1; flex-direction:column; gap:8px; padding:4px}
 .theme-choice[aria-pressed=true] {color:var(--accent)}
-.theme-mini {width:100%; height:102px; border-radius:8px; background:#edf1f7; display:grid; place-items:center}
+.theme-mini {width:100%; height:86px; border-radius:8px; background:#edf1f7; display:grid; place-items:center}
 .theme-choice[aria-pressed=true] .theme-mini {box-shadow:0 0 0 2px var(--accent)}
-.mini-paper {width:72%; height:78px; padding:8px 12px; background:#fff; box-shadow:0 2px 9px #12203724; border-radius:6px}
+.mini-paper {width:72%; height:70px; padding:6px 12px; background:#fff; box-shadow:0 2px 9px #12203724; border-radius:6px}
 .theme-mini.dark {background:#191d24}
 .theme-mini.dark .mini-paper {background:#31363d}
 .theme-mini.auto {background:linear-gradient(90deg,#edf1f7 50%,#191d24 50%)}
@@ -262,7 +273,15 @@ section[data-page=presets] .subtabs .filter {gap:8px}
 .mini-paper .line {margin-bottom:4px}
 .mini-paper .logo {--size:11px; border-radius:2px; font-size:7px!important}
 .mini-text {background:#969fb2; opacity:.6; width:70%; height:4px; border-radius:4px}
-.setting,.setting + .setting {padding:10px 0; min-height:54px}
+section[data-page=preferences] .page-head {margin-bottom:10px}
+.pref-heading {margin:10px 0 7px; font-size:14px; color:var(--sub)}
+.setting {padding:7px 14px; min-height:50px; background:var(--panel); border-radius:11px}
+.setting + .setting {border-top-left-radius:0; border-top-right-radius:0}
+.setting:has(+ .setting) {border-bottom-left-radius:0; border-bottom-right-radius:0}
+.setting strong {font-weight:550}
+.setting:hover {background:var(--soft)}
+.setting select.field {border:0; border-radius:7px}
+.setting select.field:focus-visible {box-shadow:0 0 0 2px var(--accent)}
 .setting .field {width:160px; min-width:0}
 .sides {gap:0}
 .sides .filter {border-radius:0; min-width:79px; padding:5px 8px}
@@ -270,7 +289,7 @@ section[data-page=presets] .subtabs .filter {gap:8px}
 .sides .filter:last-child {border-radius:0 6px 6px 0}
 .sides .filter[aria-pressed=true] {background:var(--strong); color:white}
 .key-title {margin:24px 0 8px}
-.keycap {border:1px solid var(--line); box-shadow:0 1px var(--line); padding:2px 9px; border-radius:5px; font-size:13px}
+.keycap {background:var(--paper); padding:2px 9px; border-radius:5px; font-size:13px}
 @media(max-width:850px) {
     dialog {grid-template-columns:152px minmax(0,1fr)}
     section {padding:18px}
@@ -278,10 +297,9 @@ section[data-page=presets] .subtabs .filter {gap:8px}
 }
 @media(max-width:760px) {
     dialog {width:calc(100vw - 16px); height:calc(100dvh - 22px); grid-template-columns:minmax(0,1fr); grid-template-rows:50px auto minmax(0,1fr)}
-    nav {display:flex; padding:6px; border:0; border-bottom:1px solid var(--line)}
+    nav {display:flex; padding:6px}
     nav .page {width:auto; margin:0!important; gap:6px; height:36px; padding:0 10px}
     nav .page::after {display:none}
-    nav .page[aria-pressed=true] {box-shadow:none}
     section {padding:14px}
     .page-head {flex-wrap:wrap; gap:8px}
     .page-head .findbox {min-width:165px}
@@ -301,9 +319,11 @@ section[data-page=presets] .subtabs .filter {gap:8px}
     .bundle-list {display:none}
     #planSelect {display:block; height:38px; color:var(--accent); background:var(--soft); font-weight:600}
     .themes {gap:3px}
-    .theme-mini {height:85px}
-    .mini-paper {height:70px; padding:6px}
-    .setting {flex-wrap:wrap; gap:6px}
+    .mini-paper {padding:6px}
+    .bundle-title h3 {display:none}
+    .setting {flex-wrap:wrap; gap:6px; padding:9px}
+    .subtabs .filter {padding:5px 7px; gap:4px}
+    .bundle-modes .line {padding:5px 6px; gap:4px; font-size:12px}
     .setting .field {width:45%}
     .setting .grow {min-width:90px}
     .sides .filter {min-width:52px}

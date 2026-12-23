@@ -8,8 +8,8 @@
 .backup-stats strong { font-size:16px }
 .backup-title { margin:18px 0 7px }
 .backup-title h3 { margin:0 }
-h3.backup-title, .backup-title h3 { font-size:19px; font-weight:650 }
-.backup-row { padding:10px 0 10px 7px; border-bottom:1px solid var(--line); gap:14px; overflow-wrap:anywhere }
+h3.backup-title, .backup-title h3 { font-size:16px; font-weight:650 }
+.backup-row { padding:11px 14px; margin-block:5px; border-radius:10px; background:var(--panel); gap:14px; overflow-wrap:anywhere }
 .backup-row strong { font-size:15px }
 .backup-row small { font-size:13px }
 .backup-action { min-height:64px }
@@ -21,7 +21,7 @@ h3.backup-title, .backup-title h3 { font-size:19px; font-weight:650 }
 .backup-entry .text, .backup-title .text { font-size:14px; font-weight:550 }
 .backup-title .text { gap:4px }
 .backup-menu { justify-content:flex-end; background:var(--wash); padding:6px 10px }
-.backup-empty { padding:13px 0; border-bottom:1px solid var(--line) }
+.backup-empty { padding:13px }
 .backup-footer { margin-top:16px; gap:7px }
 .backup-note { margin:14px 0; line-height:1.7 }
 .backup-select { cursor:pointer }
@@ -32,7 +32,7 @@ h3.backup-title, .backup-title h3 { font-size:19px; font-weight:650 }
     .backup-stats .line { flex-direction:column; gap:6px }
     .backup-stats strong { font-size:13px }
     .backup-stats svg, .backup-row > svg { width:20px; height:20px }
-    .backup-row { padding-left:0; gap:8px }
+    .backup-row { padding-inline:9px; gap:8px }
     .backup-row strong { font-size:14px }
     .backup-action { flex-wrap:wrap }
     .backup-action .grow { flex-basis:calc(100% - 35px) }

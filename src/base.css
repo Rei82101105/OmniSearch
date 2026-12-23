@@ -126,14 +126,12 @@ strong { font-size:14px; font-weight:600 }
 .danger,.danger:hover,.error { color:var(--error) }
 .box { border-block:1px solid var(--line) }
 .row { cursor:grab; user-select:none; gap:10px; padding:8px 4px; position:relative }
-.row + .row { border-top:1px solid var(--line) }
 .row:hover,.row.sorting { background:var(--wash) }
 .row .tool { width:26px; height:30px; border-radius:7px }
 .row .tool:hover { background:var(--paper) }
 .grip { display:grid; place-items:center; height:34px; width:20px; flex:none }
 .row .name { font-weight:550; margin-right:4px }
 .setting { justify-content:space-between }
-.setting + .setting { border-top:1px solid var(--line) }
 .field { border:1px solid var(--line); background:var(--paper); border-radius:6px; padding:7px 10px; font-size:13px; width:100% }
 select.field { width:126px; cursor:pointer }
 textarea.field { height:108px; resize:vertical; font:12px/1.7 Consolas,monospace; white-space:pre }

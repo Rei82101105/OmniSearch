@@ -75,6 +75,7 @@ def run(browser):
     click('电商购物')
     f('input[name=mode]').last.check()
     assert not f('.bundle-detail .samples input:checked').count()
+    expect(f('.recommendations .samples')).to_be_hidden()
     click('应用方案')
     expect(f('.bundle-detail')).to_contain_text('搜索组 10')
     expect(f('.bundle-detail')).to_contain_text('保留当前常用引擎')
@@ -86,11 +87,30 @@ def run(browser):
     assert f('#rail [data-engine-id]').count() == 4
     click('撤销')
     assert groups() == initial
+    click('外观与交互', f('nav'))
+    pin = page.get_by_label('默认固定推荐引擎', exact=True)
+    expect(pin).not_to_be_checked()
+    pin.check()
+    assert page.evaluate('saved.omnisearch_pin_recommendations') is True
+    click('预设中心', f('nav'))
+    click('整套方案')
+    click('电商购物')
+    expect(f('.recommendations .samples')).to_be_visible()
+    assert f('.samples input:enabled:checked').count() > 0
+    assert not f('.samples input:enabled:not(:checked)').count()
+    click('取消全选')
+    expect(f('.bundle-footer')).to_contain_text('常用引擎不变')
+    click('全选可用平台')
+    click('应用方案')
+    assert f('#rail [data-engine-id]').count() > 4
+    assert not any(g.get('onRail') for g in groups())
+    click('撤销')
+    assert f('#rail [data-engine-id]').count() == 4
     click('预设中心', f('nav'))
     click('整套方案')
     click('极简模式')
     f('input[name=mode]').last.check()
-    click('全选可用平台')
+    assert f('.samples input:checked').count() == 3
     click('应用方案')
     click('确认替换')
     assert not groups()
@@ -128,6 +148,7 @@ def run(browser):
         click('导出配置')
     exported = json.loads(download.value.path().read_text(encoding='utf8'))
     assert exported['quickOrder'] == 'groups'
+    assert exported['pinRecommendations'] is True
     assert exported['groups'][-1] == groups()[-1]
     click('关闭设置')
     f('#rail .mark').click()

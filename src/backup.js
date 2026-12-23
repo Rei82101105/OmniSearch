@@ -7,7 +7,7 @@
             if (next) data = { ...data, ...next };
         }
         const { version = '2', type = 'config', order = null, hidden = [], enabledOptional = [],
-            groups = [], modifier = 'alt', collapsed = true, newTab = false, theme = 'auto',
+            groups = [], modifier = 'alt', collapsed = true, newTab = false, pinRecommendations = false, theme = 'auto',
             scope = 'matched', quickOrder = 'engines', rightGap = 'auto', position = null, limit = '5' } = data;
         const shared = type === 'groups';
         if (typeof version !== 'string' && typeof version !== 'number') throw Error();
@@ -61,7 +61,7 @@
         for (const [value, options] of [[modifier, modifiers], [theme, themes], [scope, scopes], [quickOrder, quickOrders], [rightGap, rightGaps]]) {
             if (typeof value !== 'string' || !Object.hasOwn(options, value)) throw Error();
         }
-        if (typeof collapsed !== 'boolean' || typeof newTab !== 'boolean' ||
+        if (typeof collapsed !== 'boolean' || typeof newTab !== 'boolean' || typeof pinRecommendations !== 'boolean' ||
             !['3', '5', '10', 'off'].includes(limit) ||
             (position !== null && (!['left', 'right'].includes(position.side) ||
                 !Number.isFinite(position.center) || position.center < 0 || position.center > 1))) throw Error();
@@ -69,7 +69,7 @@
         const on = engineIds(enabledOptional);
         if (![...builtins, ...engines].some(e => isVisible(e, off, on))) throw Error();
         return { ...result, order: order === null ? null : engineIds(order), hidden: off, enabledOptional: on,
-            modifier, collapsed, newTab, theme, scope, quickOrder, rightGap, limit,
+            modifier, collapsed, newTab, pinRecommendations, theme, scope, quickOrder, rightGap, limit,
             position: position && { side: position.side, center: position.center } };
     }
 
@@ -83,6 +83,7 @@
             hidden: kept('hidden'), enabledOptional: kept('enabledOptional'),
             modifier: read('modifier', 'alt'), collapsed: read('collapsed', true),
             newTab: read('newTab', false), theme: read('theme', 'auto'), scope: read('scope', 'matched'),
+            pinRecommendations: read('pinRecommendations', false),
             quickOrder: read('quickOrder','engines'), rightGap: read('rightGap', 'auto'), limit: read('limit', '5'),
             position: savedPosition?.side ? savedPosition : position?.side ? position : null
         });
@@ -249,6 +250,7 @@
             const row = el('div', 'line backup-row');
             row.append(icon('settings'), caption('偏好设置', [themes[data.theme], scopes[data.scope],
                 data.collapsed ? '自动隐藏' : '固定侧栏', data.newTab ? '新标签页打开' : '当前页打开',
+                data.pinRecommendations ? '默认固定推荐引擎' : '推荐引擎按需固定',
                 data.position?.side === 'right' ? '右侧停靠' : '左侧停靠', '右侧留白 ' + rightGaps[data.rightGap],
                 modifiers[data.modifier] + ' + 数字', data.limit === 'off' ? '关闭批量打开提醒' : '批量打开提醒阈值 ' + data.limit
             ].join(' · ')));

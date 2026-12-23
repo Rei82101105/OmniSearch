@@ -30,6 +30,7 @@ const old = backupConfig({ version: '2.1', engines: [custom], order: ['gone', 'e
 assert.equal(old.version, '4.0');
 assert.equal(old.groups.length, 0);
 assert.equal(old.limit, '5');
+assert.equal(old.pinRecommendations, false);
 assert.deepEqual([...old.order], ['ec_1']);
 assert.equal(old.engines[0].icon, custom.icon);
 const external = backupConfig({version:'3.3', engines:[{...custom,icon:'https://icons.example.com/x.png'}]});
@@ -43,7 +44,7 @@ assert.equal(renamed.order[0], renamed.engines[0].id);
 assert.equal(renamed.hidden[0], renamed.engines[0].id);
 const full = backupConfig({
     version: '4.0', engines: [custom], groups: [group], position: { side: 'left', center: .4 },
-    theme: 'dark', scope: 'all', rightGap: 'gap8', newTab: true, limit: 'off', backups: ['never']
+    theme: 'dark', scope: 'all', rightGap: 'gap8', newTab: true, pinRecommendations: true, limit: 'off', backups: ['never']
 });
 assert.equal(full.groups[0].shortcut, 'Alt+G');
 assert.equal(full.position.center, .4);
@@ -55,7 +56,7 @@ for (const fields of [
     ...['javascript:alert(%s)', 'https://user:password@example.com/?s=%s', 'https://%s.com/', 'https://*.example.com/?q=%s']
         .map(url => ({ engines: [{ ...custom, url }] })),
     { hidden: ['ec_1', 'baidu', 'google', 'bing', 'bilibili'] }, { order: ['unknown'] }, { hidden: [{}] },
-    { quickOrder: 'invalid' }, { theme: '__proto__' }, { limit: 5 }, { newTab: 'yes' }, { position: { side: 'left', center: 9 } },
+    { pinRecommendations: 'false' }, { quickOrder: 'invalid' }, { theme: '__proto__' }, { limit: 5 }, { newTab: 'yes' }, { position: { side: 'left', center: 9 } },
     { groups: [group, group] }, { groups: [group, { ...group, id: 'g_other' }] },
     ...[{ onRail: 'true' }, { thumbnail:'https://example.org/icon.png' }, { ids: [] }, { ids: ['a'] }, { ids: ['baidu', 'baidu'] }, { name: ' ' },
         { id: 'bad' }, { icon: '__proto__' }, { shortcut: 'Alt+1' }, { presetId: 'unknown' }]
@@ -102,6 +103,7 @@ test('备份上限、写入失败回退与恢复',async () => {
     await applyBackup(full);
     assert.deepEqual(saved.omnisearch_groups, structuredClone(full.groups));
     assert.equal(saved.omnisearch_limit, 'off');
+    assert.equal(saved.omnisearch_pin_recommendations, true);
     assert.deepEqual(saved.omnisearch_backups[0].data, structuredClone(before));
     assert.deepEqual(currentBackup(), full);
     await applyBackup(saved.omnisearch_backups[0].data, true);

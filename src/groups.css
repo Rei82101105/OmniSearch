@@ -15,13 +15,14 @@
 .g-head .findbox svg { width:17px; height:17px }
 .g-head .btn { min-height:36px }
 .g-grid { display:grid; grid-template-columns:20px 36px minmax(0,1fr) 110px 88px; gap:12px; align-items:center; padding:0 8px }
-.g-labels { min-height:38px; text-align:center; background:var(--panel); color:var(--sub);
+.g-labels { min-height:38px; text-align:center; background:var(--wash); color:var(--sub);
     border-radius:8px; font-size:12px; font-weight:500 }
 .g-labels > span:first-child { grid-column:span 3; padding-left:32px; text-align:left }
 .g-hint { color:var(--sub); font-weight:400; border-left:1px solid var(--line); padding-left:10px; line-height:1.15 }
-.g-row { min-height:72px; padding-block:11px }
-.g-row + .g-row { border-top:1px solid color-mix(in srgb,var(--line) 72%,transparent) }
-.g-row:hover,.g-member:hover,.g-option:hover { background:var(--soft) }
+.g-row { min-height:68px; padding-block:10px; border-radius:9px }
+.g-row:nth-child(even) { background:var(--panel) }
+.g-row:nth-child(even) .g-symbol:not(:has(.group-photo)) { background:var(--paper) }
+.g-row:hover { background:var(--soft) }
 .g-row.g-saved { background:var(--tint) }
 .g-symbol { display:grid; place-items:center; width:100%; aspect-ratio:1; background:var(--soft); border-radius:10px; color:var(--accent) }
 .g-row:hover .g-symbol { background:var(--tint) }
@@ -57,7 +58,7 @@
 
 /* 编辑搜索组 */
 .text.g-back { padding:0; font-size:14px; color:var(--sub) }
-.g-title { padding:13px 0 10px; gap:5px; border-bottom:1px solid var(--line) }
+.g-title { padding:13px 0 10px; gap:5px }
 .g-icon.tool { color:var(--accent); width:36px; height:36px }
 .g-icon.tool svg { width:24px; height:24px }
 .g-icons { padding:8px 0; flex-wrap:wrap; gap:4px }
@@ -71,16 +72,17 @@
 .g-name-row .g-pin-mark { width:14px; height:14px; color:var(--accent) }
 .g-symbol .group-photo,.g-icon .group-photo { width:100%; height:100%; max-width:36px; max-height:36px }
 .g-symbol:has(.group-photo) { background:transparent }
-.g-panes { display:grid; grid-template-columns:minmax(0,48fr) minmax(0,52fr); border:1px solid var(--line); border-radius:9px }
-.g-pane { display:flex; flex-direction:column; height:clamp(288px,calc(100dvh - 365px),604px); padding:16px 17px; min-width:0 }
-.g-pane + .g-pane { border-left:1px solid var(--line) }
+.g-panes { display:grid; grid-template-columns:minmax(0,48fr) minmax(0,52fr); gap:10px }
+.g-pane { display:flex; flex-direction:column; height:clamp(288px,calc(100dvh - 365px),604px); padding:14px; min-width:0; background:var(--panel); border-radius:12px }
+.g-pane .findbox,.g-pane .library-select { background:var(--paper) }
 .g-pane strong { font-size:16px }
 .g-search.findbox { width:100%; margin:11px 0 }
 .g-filters { gap:7px; margin-bottom:12px; flex-wrap:wrap }
 .g-filters .library-select { flex:1; height:31px; border-radius:6px }
-.g-options,.g-selected { flex:1; overflow:auto; scrollbar-width:thin; border-top:1px solid var(--line) }
-.g-option,.g-member { width:100%; border-radius:0; text-align:left; min-height:41px; padding:4px; gap:10px; font-weight:500 }
-.g-option + .g-option,.g-member + .g-member { border-top:1px solid var(--line) }
+.g-options,.g-selected { flex:1; overflow:auto; scrollbar-width:thin }
+.g-option,.g-member { width:100%; border-radius:7px; text-align:left; min-height:41px; padding:4px; gap:10px; font-weight:500 }
+.g-option:nth-child(odd),.g-member:nth-child(odd) { background:var(--paper) }
+.g-option:hover,.g-member:hover { background:var(--tint) }
 .g-option:focus-visible { outline-offset:-2px }
 .g-member .logo { --size:20px }
 .g-option > svg { color:var(--accent); margin-right:5px }
@@ -97,7 +99,7 @@
 .g-chosen { margin-bottom:6px; gap:3px }
 .g-chosen .tool { color:var(--accent) }
 .g-redo svg { transform:scaleX(-1) }
-.g-note { border-top:1px solid var(--line); padding-top:10px; font-size:13px }
+.g-note { padding-top:10px; font-size:13px }
 .g-empty { padding:24px 8px; text-align:center }
 .g-footer { padding-top:16px }
 .g-footer .btn { padding-inline:19px }
@@ -138,7 +140,7 @@
     .g-title { gap:2px }
     .g-panes { grid-template-columns:minmax(0,1fr) }
     .g-pane { height:290px }
-    .g-pane + .g-pane { height:230px; border:0; border-top:1px solid var(--line) }
+    .g-pane + .g-pane { height:230px }
     .g-footer { position:sticky; bottom:0; background:var(--paper); padding:8px 0; gap:6px }
 }
 @media(max-width:400px) {

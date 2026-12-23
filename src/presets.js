@@ -175,8 +175,8 @@
             const before = snapshot();
             // 切换方案时回到合并模式。
             const draftKey = plan.id + (replace ? ':replace' : ':merge');
-            // 只默认勾选组。常用引擎需要逐个选择，且不同应用方式互不继承。
-            const excluded = drafts.get(draftKey) || new Set(plan.ids);
+            // 偏好只影响首次选择。合并和替换各自保留本次改选。
+            const excluded = drafts.get(draftKey) || new Set(read('pinRecommendations',false) ? [] : plan.ids);
             drafts.set(draftKey,excluded);
             const groups = getGroups();
             const current = visibleEngines().map(e => e.id);
@@ -211,12 +211,16 @@
                 cancel.focus({preventScroll:true});
             },'btn primary');
             const summary = el('span','grow muted');
+            const pinStatus = el('span','grow');
             function update() {
                 section.querySelector('.confirm')?.remove();
                 foot.replaceChildren(icon('shield'),note,submit);
                 submit.disabled = !favorites.size && !additions.size;
                 const verb = replace ? '替换为 ' : '新增 ';
-                summary.textContent = (favorites.size ? verb+favorites.size+' 个常用' : '常用引擎不变') +
+                pinStatus.textContent = favorites.size ?
+                    (replace ? '常用将替换为 ' : '侧栏将新增 ')+favorites.size+' 个' : (replace ? '常用引擎不变' : '侧栏不变');
+                summary.textContent = submit.disabled ? '未选择可应用的引擎或搜索组' :
+                    (favorites.size ? verb+favorites.size+' 个常用' : '常用引擎不变') +
                     ' · '+verb+additions.size+' 个组';
             }
             function check(set,item,skip) {
@@ -249,10 +253,14 @@
                 modes.append(choice);
             }
             const description = replace ?
-                '替换现有 '+groups.length+' 个搜索组。只有勾选常用引擎才会替换原有常用列表。' :
-                '默认只添加搜索组，跳过同名组和已有预设。需要加入常用的平台请单独勾选。';
-            detail.replaceChildren(el('h3','',plan.name),modes,el('small',replace?'error':'',description));
-            const heading = el('strong','line','常用引擎（可选）');
+                '替换现有 '+groups.length+' 个搜索组。勾选推荐引擎会替换整个常用列表。' :
+                '保留现有配置，跳过同名组和已添加的预设。';
+            const title = el('div','line bundle-title');
+            title.append(el('h3','',plan.name),modes);
+            detail.replaceChildren(title,el('small',replace?'error':'',description));
+            const recommendations = el('details','recommendations');
+            const heading = el('summary','line');
+            heading.append(icon('pin'),el('strong','','推荐引擎'),pinStatus,icon('down'));
             const chips = el('div','line samples');
             for (const id of plan.ids) {
                 const item = el('label','line');
@@ -260,7 +268,7 @@
                 const skip = !replace && current.includes(id);
                 const field = check(favorites,id,skip);
                 item.append(field,logo(e),e.name);
-                if (skip) item.append(el('small','','已设'));
+                if (skip) item.append(el('small','','已在侧栏'));
                 chips.append(item);
             }
             const selectAll = button('全选可用平台',null,() => {
@@ -271,7 +279,7 @@
                 }
             },'text');
             if (chips.querySelector('input:enabled')) {
-                heading.append(el('span','grow'),selectAll);
+                chips.append(selectAll);
                 const updateAll = () => {
                     const text = chips.querySelector('input:enabled:not(:checked)') ? '全选可用平台' : '取消全选';
                     selectAll.textContent = text;
@@ -280,6 +288,9 @@
                 chips.onchange = updateAll;
                 updateAll();
             }
+            recommendations.open = favorites.size > 0;
+            recommendations.append(heading,chips);
+            if (plan.ids.length) detail.append(recommendations);
             detail.append(el('strong','','搜索组'));
             if (!candidates.length) detail.append(el('small','',replace?'不保留搜索组':'不新增搜索组'));
             for (const p of candidates) {
@@ -292,7 +303,6 @@
                 if (existing) line.append(el('small','',existing.presetId === p.id ? '已添加' : '同名跳过'));
                 detail.append(line);
             }
-            detail.append(heading,chips);
             detail.scrollTop = 0;
             async function apply() {
                 if (snapshot() !== before) {

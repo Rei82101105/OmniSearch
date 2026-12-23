@@ -70,6 +70,25 @@ def settings(context, url):
     return page
 
 
+def check_recommendations(options):
+    preference = options.get_by_label('默认固定推荐引擎', exact=True)
+    options.locator('nav [data-page=preferences]').click()
+    expect(preference).not_to_be_checked()
+    for enabled in (True, False):
+        preference.set_checked(enabled)
+        options.wait_for_function("""async value =>
+            (await chrome.storage.local.get('omnisearch_pin_recommendations'))
+            .omnisearch_pin_recommendations === value""", arg=enabled)
+        options.reload()
+        options.locator('nav [data-page=presets]').click()
+        options.get_by_role('button', name='整套方案', exact=True).click()
+        options.get_by_role('button', name='学位论文写作', exact=True).click()
+        assert options.locator('.recommendations').evaluate('node => node.open') == enabled
+        assert bool(options.locator('.recommendations input:checked').count()) == enabled
+        options.locator('nav [data-page=preferences]').click()
+    print('PASS opt-in bundle recommendations persist across reloads')
+
+
 def check_scope(context, options):
     ordinary = context.new_page()
     ordinary.goto(ORDINARY)
@@ -400,6 +419,7 @@ def run(playwright, profile):
             next_page.click()
         assert seen == files | {'baidu','bing','bilibili','bewlycat','google'}, files - seen
         print(f'PASS all {len(seen)} logos decoded while paging through the actual library')
+        check_recommendations(options)
         check_scope(context, options)
         custom = context.new_page()
         custom.goto(CUSTOM)
