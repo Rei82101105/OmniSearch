@@ -11,13 +11,13 @@
 </p>
 
 <p align="center">
-  <img src="./docs/quick-search.png" width="50%" alt="OmniSearch 浅色快搜面板，沿用 Bing 的关键词 CSS Grid">
-  <img src="./docs/preferences-dark.png" width="46%" alt="深色偏好设置，可更换快捷键、固定侧栏或调整打开方式">
+  <img src="./docs/quick-search.png" width="55%" alt="OmniSearch 浅色快搜面板，沿用 Bing 的关键词 CSS Grid">
+  <img src="./docs/preferences-dark.png" width="40%" alt="深色偏好设置，可调整显示范围、快捷键和右侧留白">
 </p>
 
 在 Bing 上查 `CSS Grid`，想看看视频教程？点一下侧栏里的 **B 站**，就能用相同的关键词继续搜。想保留当前结果，按住 <kbd>Shift</kbd> 再点击即可。
 
-OmniSearch 是一个浏览器用户脚本，内置 **百度、Google、Bing 和 B 站**。它也能在知乎、GitHub、npm、DuckDuckGo 等搜索结果页上展开。完整的生效范围见 [脚本头部的 `@match` 规则](./OmniSearch.js#L7-L27)。
+OmniSearch 是一个浏览器用户脚本，默认显示 **百度、Google、Bing 和 B 站**，另有可选的 [BewlyCat](#bewlycat) 入口。它也能在知乎、GitHub、npm、DuckDuckGo 等搜索结果页上展开。想在阅读文章时直接搜索？在 [显示范围](#显示范围) 中选择“所有网页”即可。
 
 ## 安装
 
@@ -29,7 +29,27 @@ OmniSearch 是一个浏览器用户脚本，内置 **百度、Google、Bing 和 
 > [!TIP]
 > **安装后没看到侧栏？** 在 Chrome 或 Edge 的扩展管理页中，打开 Tampermonkey 的详细信息，检查是否已开启“允许用户脚本”，然后刷新搜索结果页。若找不到这个开关，请查看 [Tampermonkey 官方说明](https://www.tampermonkey.net/faq.php?locale=zh&q=Q209)。
 
-**更新已有脚本**　在 Tampermonkey 管理面板中打开 OmniSearch，替换原代码并保存。若手动添加过 `@match` 规则，更新前先复制这些规则，更新后再补回。
+**更新已有脚本**　在 Tampermonkey 管理面板中打开 OmniSearch，替换完整代码（含脚本头部），保存并刷新已打开的网页。3.2 版将 [`@match` 范围](https://www.tampermonkey.net/documentation.php?locale=zh&q=include) 扩大到普通 HTTP 和 HTTPS 网页，更新时可能需要确认新的站点访问权限。
+
+## 显示范围
+
+打开侧栏底部的 **设置 → 偏好设置 → 显示范围**。
+
+| 选项 | 何时显示 |
+| --- | --- |
+| **仅生效网址**（默认） | 在原有预设页面和自定义引擎的搜索页上显示。其他页面不显示侧栏，也不响应 OmniSearch 快捷键。 |
+| **所有网页** | 在允许脚本运行的普通网页上显示。若当前页没有可用关键词，点击引擎就能输入搜索词。浏览器内部页和内嵌框架不在此范围内。 |
+
+显示范围决定哪些网页有侧栏，**固定侧栏**决定鼠标移开后是否收起。若在普通网页上切回“仅生效网址”，可在 [Bing 搜索页](https://www.bing.com/search?q=CSS%20Grid) 重新打开设置。
+
+### BewlyCat
+
+**BewlyCat 默认隐藏**，不占用快捷键编号。想从其他搜索引擎直接跳转到 BewlyCat，可以这样开启它。
+
+1. 安装 [BewlyCat](https://github.com/keleus/BewlyCat)，在该扩展的 **设置 → 页面 → 搜索** 中开启插件搜索结果页。
+2. 打开 OmniSearch 的 **设置 → 引擎管理**，点击 **BewlyCat** 右侧的“显示”按钮。
+
+开启后，点击 [BewlyCat 图标](https://github.com/keleus/BewlyCat/blob/main/assets/icon-512.png) 会带着当前关键词打开插件搜索页，点击 **B 站** 则前往常规搜索页。即使隐藏 BewlyCat，OmniSearch 仍能从 `www.bilibili.com/?page=SearchResults&keyword=…` 读取关键词，方便切换到 Google、百度等引擎。
 
 ## 侧栏操作
 
@@ -40,6 +60,7 @@ OmniSearch 是一个浏览器用户脚本，内置 **百度、Google、Bing 和 
 | 在新标签页打开 | 鼠标中键点击，或按住 <kbd>Shift</kbd> 点击。也可以在快搜面板中开启“新标签页打开”。 |
 | 调整顺序 | 直接上下拖动引擎图标，松手自动保存。拖到长列表的顶部或底部时，列表会自动滚动。 |
 | 移动整栏 | 拖动顶部放大镜或侧栏空白处，松手后停靠在较近的屏幕边缘。 |
+| 避开滚动条 | 右侧停靠时默认自动避开滚动条。若想留出更多空间，可在 **偏好设置 → 右侧留白** 中选择 8、16 或 32 像素。 |
 | 保持展开 | 点击底部图钉固定侧栏。再次点击取消固定，鼠标移开后自动收起。 |
 
 ## 快捷键
@@ -64,7 +85,7 @@ OmniSearch 是一个浏览器用户脚本，内置 **百度、Google、Bing 和 
 | 知乎 | `https://www.zhihu.com/search?type=content&q=%s` |
 | npm | `https://www.npmjs.com/search?q=%s` |
 
-保存后就能从侧栏跳转到新引擎。如果还想在新网站上使用侧栏，需要让 Tampermonkey 在那里运行脚本。对于尚未匹配的网站，打开 **设置 → 数据与规则 → 复制规则**，将需要的 `// @match` 行粘贴到脚本头部的 `// ==/UserScript==` 之前，保存并刷新页面。
+保存后，OmniSearch 会按网址模板识别新引擎的搜索页，无需手动修改脚本头部。若你在浏览器里限制了 Tampermonkey 的站点访问权限，请确保已允许它在目标网站运行。
 
 <details>
 <summary><strong>外观、备份与数据说明</strong></summary>
