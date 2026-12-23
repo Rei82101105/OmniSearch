@@ -3,6 +3,7 @@
 <p align="center"><strong>同一个关键词，换个地方搜。</strong></p>
 
 <p align="center">
+  <a href="#界面预览">界面预览</a> ·
   <a href="#安装">安装</a> ·
   <a href="#侧栏操作">侧栏操作</a> ·
   <a href="#快捷键">快捷键</a> ·
@@ -10,14 +11,25 @@
   <a href="./OmniSearch.js">查看源码</a>
 </p>
 
-<p align="center">
-  <img src="./docs/quick-search.png" width="55%" alt="OmniSearch 浅色快搜面板，沿用 Bing 的关键词 CSS Grid">
-  <img src="./docs/preferences-dark.png" width="40%" alt="深色偏好设置，可调整显示范围、快捷键和右侧留白">
-</p>
-
 在 Bing 上查 `CSS Grid`，想看看视频教程？点一下侧栏里的 **B 站**，就能用相同的关键词继续搜。想保留当前结果，按住 <kbd>Shift</kbd> 再点击即可。
 
 OmniSearch 是一个浏览器用户脚本，默认显示 **百度、Google、Bing 和 B 站**，另有可选的 [BewlyCat](#bewlycat) 入口。它也能在知乎、GitHub、npm、DuckDuckGo 等搜索结果页上展开。想在阅读文章时直接搜索？在 [显示范围](#显示范围) 中选择“所有网页”即可。
+
+## 界面预览
+
+### 浅色主题
+
+<p align="center">
+  <img src="./docs/quick-search.png" width="54%" alt="浅色侧栏和快搜面板，沿用 Bing 的关键词 CSS Grid">
+  <img src="./docs/preferences.png" width="43%" alt="浅色偏好设置，包含显示范围、快捷键和右侧留白">
+</p>
+
+### 深色主题
+
+<p align="center">
+  <img src="./docs/quick-search-dark.png" width="54%" alt="深色侧栏和快搜面板，沿用 Bing 的关键词 CSS Grid">
+  <img src="./docs/preferences-dark.png" width="43%" alt="深色偏好设置，包含显示范围、快捷键和右侧留白">
+</p>
 
 ## 安装
 
