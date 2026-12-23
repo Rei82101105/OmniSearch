@@ -57,15 +57,7 @@
             syncVisibility(true);
             showPage('library');
             notify('已保存引擎');
-            if (!item.icon) fetchFavicon(item);
         };
         section.replaceChildren(el('strong','',engine ? '编辑引擎' : '添加引擎'),form);
         name.focus();
-    }
-
-
-    const darkMedia = matchMedia('(prefers-color-scheme: dark)');
-    function applyTheme() {
-        const theme = read('theme','auto');
-        app.classList.toggle('dark', theme === 'dark' || (theme === 'auto' && darkMedia.matches));
     }

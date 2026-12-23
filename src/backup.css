@@ -23,9 +23,6 @@ h3.backup-title, .backup-title h3 { font-size:19px; font-weight:650 }
 .backup-menu { justify-content:flex-end; background:var(--wash); padding:6px 10px }
 .backup-empty { padding:13px 0; border-bottom:1px solid var(--line) }
 .backup-footer { margin-top:16px; gap:7px }
-.backup-rules { margin-top:14px }
-.backup-rules summary { cursor:pointer }
-.backup-rules .line { margin:10px 0 }
 .backup-note { margin:14px 0; line-height:1.7 }
 .backup-select { cursor:pointer }
 .backup-select:hover { background:var(--wash) }

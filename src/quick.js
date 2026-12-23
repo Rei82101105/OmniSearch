@@ -37,6 +37,11 @@
         const rect = dock.getBoundingClientRect();
         const w = quick.offsetWidth, h = quick.offsetHeight;
         const {width, height} = viewport();
+        if (isManager) {
+            quick.style.left = (width - w) / 2 + 'px';
+            quick.style.top = (height - h) / 2 + 'px';
+            return;
+        }
         const covered = (position.side === 'right' ? rect.left : width - rect.right) < w + 20;
         dock.classList.toggle('covered', covered);
         const x = covered ? (width - w) / 2 : position.side === 'right' ? rect.left - w - 10 : rect.right + 10;
@@ -74,21 +79,9 @@
             if (quick.hidden) openQuick(group.id);
             return pickMembers(group,ids);
         }
-        let failed = 0;
-        for (const url of urls) {
-            try {
-                if (typeof GM_openInTab === 'function') GM_openInTab(url,{active:false});
-                else {
-                    const tab = window.open('about:blank','_blank');
-                    if (!tab) { failed++; continue; }
-                    tab.opener = null;
-                    tab.location.replace(url);
-                }
-            } catch { failed++; }
-        }
+        openTabs([...urls], false);
         closeQuick(false);
         releaseKeys();
-        notify(failed ? failed+' 个页面未打开，请检查弹窗权限' : '已发起 '+urls.size+' 个搜索');
     }
 
     function pickMembers(group,ids = group.ids) {
@@ -202,7 +195,10 @@
         if (quick.hidden) return;
         quick.hidden = true;
         dock.classList.remove('covered');
-        if (restore) quickButton.focus({preventScroll:true});
+        if (isManager) queueMicrotask(() => {
+            if (!dialog.open && quick.hidden) openSettings('groups');
+        });
+        else if (restore) quickButton.focus({preventScroll:true});
         deferHide();
     }
 

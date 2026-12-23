@@ -17,6 +17,11 @@
     };
 
     let leaveCheck = null;
+    function refreshManager(changed) {
+        if (!dialog.open || leaveCheck || section.querySelector('form')) return;
+        if (section.dataset.page === 'preferences' ||
+            changed.some(key => !['collapsed','position'].includes(key))) showPage(section.dataset.page);
+    }
     function onLeave(check) { leaveCheck = check; }
     function canLeave() {
         if (leaveCheck && !leaveCheck()) return false;
@@ -24,13 +29,15 @@
         return true;
     }
     function requestClose() {
-        if (canLeave()) dialog.close();
+        if (!canLeave()) return;
+        if (isManager) window.close();
+        else dialog.close();
     }
     dialog.oncancel = e => {
-        if (!canLeave()) e.preventDefault();
+        if (isManager || !canLeave()) e.preventDefault();
     };
     dialog.onclick = e => {
-        if (e.target !== dialog) return;
+        if (isManager || e.target !== dialog) return;
         const r = dialog.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) requestClose();
     };
@@ -63,7 +70,7 @@
         hideTip();
         closeQuick(false);
         dialog.showModal();
-        showPage(typeof key === 'string' ? key : 'favorites');
+        showPage(typeof key === 'string' && Object.hasOwn(pages,key) ? key : 'favorites');
     }
 
     function pageHead(title,...actions) {

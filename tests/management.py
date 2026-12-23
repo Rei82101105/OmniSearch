@@ -1,13 +1,11 @@
 """离线浏览器验收。可传 msedge 作为第一个参数。"""
 import json
 import sys
-from pathlib import Path
+from harness import load_ui
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = (ROOT / 'OmniSearch.js').read_text(encoding='utf-8')
 TERM = '索尼 WH-1000XM6 + C++ & 音乐'
 
 def run(browser):
@@ -22,12 +20,8 @@ def run(browser):
         page.goto(url)
         page.evaluate("""saved => {
           window.saved = {omnisearch_switcher_collapsed:false,...saved};
-          window.GM_getValue = (k,d) => structuredClone(window.saved[k] ?? d);
-          window.GM_setValue = (k,v) => window.saved[k]=structuredClone(v);
-          window.opened = [];
-          window.GM_openInTab = (url,options) => opened.push([url,options]);
         }""", saved or {})
-        page.evaluate(SCRIPT)
+        load_ui(page)
 
     def nav(label):
         f('nav').get_by_role('button', name=label, exact=True).click()

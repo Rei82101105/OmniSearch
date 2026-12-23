@@ -465,3 +465,9 @@
         list.scrollTop = scroll;
         place();
     }
+
+    const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+    function applyTheme() {
+        const theme = read('theme','auto');
+        app.classList.toggle('dark', theme === 'dark' || (theme === 'auto' && darkMedia.matches));
+    }

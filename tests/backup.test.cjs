@@ -2,21 +2,26 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const vm = require('node:vm');
+const test = require('node:test');
 
 const saved = {};
 let failKey;
 const env = {
     URL, position: null,
-    GM_getValue: (key, fallback) => structuredClone(saved[key] ?? fallback),
-    GM_setValue: (key, value) => {
+    flushSettings: async () => true,
+    get: (key, fallback) => structuredClone(saved[key] ?? fallback),
+    set: (key, value) => {
         if (failKey === key) throw Error('full');
         saved[key] = structuredClone(value);
     },
     notify() {}, showPage() {}
 };
-const src = ['builtins', 'catalog', 'engines', 'model', 'backup']
+const src = ['routes', 'builtins', 'catalog', 'recommendations', 'engines', 'model', 'backup']
     .map(name => readFileSync(join(__dirname, '../src', name + '.js'), 'utf8')).join('\n');
-vm.runInNewContext(src, env);
+vm.runInNewContext(src + `
+    const read = (key, fallback) => get(keys[key], fallback);
+    const write = (key, value) => set(keys[key], value);
+`, env);
 env.reloadSettings = () => { env.position = saved.omnisearch_switcher_pos; };
 const { backupConfig, currentBackup, backupNow, sharedBackup, mergeBackup, applyBackup } = env;
 const group = { id: 'g_shop', name: '购物', ids: ['baidu', 'ec_1'], presetId: 'shopping', shortcut: 'Alt+G' };
@@ -26,6 +31,9 @@ assert.equal(old.version, '4.0');
 assert.equal(old.groups.length, 0);
 assert.equal(old.limit, '5');
 assert.deepEqual([...old.order], ['ec_1']);
+assert.equal(old.engines[0].icon, custom.icon);
+const external = backupConfig({version:'3.3', engines:[{...custom,icon:'https://icons.example.com/x.png'}]});
+assert.equal(external.engines[0].icon, '');
 const legacy = backupConfig({ version: '3.3', engines: [], enabledOptional: ['bewlycat'], hidden: ['baidu'] });
 assert.deepEqual([...legacy.enabledOptional], ['bewlycat']);
 const renamed = backupConfig({ version:'3.3', engines:[{...custom,id:'github'}],
@@ -44,7 +52,7 @@ assert.deepEqual(backupConfig(full), full);
 for (const fields of [
     { version: '5' }, { version: ['4'] }, { engines: null }, { engines: [custom, custom] }, { type: 'other' },
     { engines: [{ ...custom, id: 'baidu' }] }, { engines: [{ ...custom, url: 'invalid' }] },
-    ...['javascript:alert(%s)', 'https://user:password@example.com/?s=%s', 'https://%s.com/']
+    ...['javascript:alert(%s)', 'https://user:password@example.com/?s=%s', 'https://%s.com/', 'https://*.example.com/?q=%s']
         .map(url => ({ engines: [{ ...custom, url }] })),
     { hidden: ['ec_1', 'baidu', 'google', 'bing', 'bilibili'] }, { order: ['unknown'] }, { hidden: [{}] },
     { theme: '__proto__' }, { limit: 5 }, { newTab: 'yes' }, { position: { side: 'left', center: 9 } },
@@ -77,29 +85,31 @@ assert.equal(full.groups.length, 1);
 assert.equal(full.hidden.length, 0);
 console.log('PASS selective sharing, URL reuse and collision-safe merge');
 
-for (let i = 0; i < 7; i++) assert(backupNow('备份' + i));
-assert.equal(saved.omnisearch_backups.length, 5);
-assert.equal(saved.omnisearch_backups[0].label, '备份6');
-assert(!('backups' in saved.omnisearch_backups[0].data));
-const before = currentBackup();
-failKey = 'omnisearch_backups';
-assert.equal(backupNow(), false);
-applyBackup(full);
-assert.deepEqual(currentBackup(), before);
-failKey = 'omnisearch_theme';
-applyBackup(full);
-assert.deepEqual(currentBackup(), before);
-failKey = null;
-applyBackup(full);
-assert.deepEqual(saved.omnisearch_groups, structuredClone(full.groups));
-assert.equal(saved.omnisearch_limit, 'off');
-assert.deepEqual(saved.omnisearch_backups[0].data, structuredClone(before));
-assert.deepEqual(currentBackup(), full);
-applyBackup(saved.omnisearch_backups[0].data, true);
-assert.deepEqual(currentBackup(), before);
-applyBackup(incoming);
-assert.equal(saved.omnisearch_groups.length, 1);
-assert.equal(saved.omnisearch_custom_engines.length, 1);
-assert.deepEqual([...env.visibleEngines().map(e => e.id)], ['baidu', 'google', 'bing', 'bilibili']);
-assert.equal(saved.omnisearch_limit, '5');
-console.log('PASS bounded backups, write failures and recovery');
+test('备份上限、写入失败回退与恢复',async () => {
+    for (let i = 0; i < 7; i++) assert(backupNow('备份' + i));
+    assert.equal(saved.omnisearch_backups.length, 5);
+    assert.equal(saved.omnisearch_backups[0].label, '备份6');
+    assert(!('backups' in saved.omnisearch_backups[0].data));
+    const before = currentBackup();
+    failKey = 'omnisearch_backups';
+    assert.equal(backupNow(), false);
+    await applyBackup(full);
+    assert.deepEqual(currentBackup(), before);
+    failKey = 'omnisearch_theme';
+    await applyBackup(full);
+    assert.deepEqual(currentBackup(), before);
+    failKey = null;
+    await applyBackup(full);
+    assert.deepEqual(saved.omnisearch_groups, structuredClone(full.groups));
+    assert.equal(saved.omnisearch_limit, 'off');
+    assert.deepEqual(saved.omnisearch_backups[0].data, structuredClone(before));
+    assert.deepEqual(currentBackup(), full);
+    await applyBackup(saved.omnisearch_backups[0].data, true);
+    assert.deepEqual(currentBackup(), before);
+    await applyBackup(incoming);
+    assert.equal(saved.omnisearch_groups.length, 1);
+    assert.equal(saved.omnisearch_custom_engines.length, 1);
+    assert.deepEqual([...env.visibleEngines().map(e => e.id)], ['baidu', 'google', 'bing', 'bilibili']);
+    assert.equal(saved.omnisearch_limit, '5');
+    console.log('PASS bounded backups, write failures and recovery');
+});

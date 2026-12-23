@@ -1,3 +1,10 @@
+    function groupKey(event) {
+        if (event.metaKey || !/^Key[A-Z]$/.test(event.code)) return '';
+        const keys = [event.ctrlKey && 'Ctrl',event.altKey && 'Alt',event.shiftKey && 'Shift',event.code.slice(-1)];
+        const value = keys.filter(Boolean).join('+');
+        return validShortcut(value) ? value : '';
+    }
+
     function hasModifier(e) {
         const mod = read('modifier','alt');
         if (e.metaKey) return false;
@@ -13,7 +20,7 @@
     }
 
     function onKeyDown(e) {
-        if (dialog.open || e.defaultPrevented || e.isComposing || dragging) return;
+        if (!e.isTrusted || dialog.open || e.defaultPrevented || e.isComposing || dragging) return;
         if (e.key === 'Escape') {
             if (!quick.hidden) closeQuick(true);
             else {
@@ -65,8 +72,8 @@
     const boundsObserver = new ResizeObserver(() => { hideTip(); place(); });
     function syncVisibility(refresh = false) {
         const here = new URL(location.href);
-        const active = read('scope','matched') === 'all' || matchesPreset(here) || !!currentEngine(here);
-        dock.hidden = !active;
+        const active = isManager || read('scope','matched') === 'all' || matchesPreset(here) || !!currentEngine(here);
+        dock.hidden = isManager || !active;
         if (!active) {
             if (!host.isConnected) return;
             closeQuick(false);
@@ -109,19 +116,16 @@
         closeQuick(false);
         syncVisibility(true);
     }
-    // 由脚本管理器或浏览器通知路由变化，避免在所有网站改写 history。
-    window.addEventListener('urlchange',routeChanged);
-    window.navigation?.addEventListener('currententrychange',routeChanged);
-    window.addEventListener('popstate',routeChanged);
-    window.addEventListener('hashchange',routeChanged);
-    window.addEventListener('pageshow',() => syncVisibility());
-    if (typeof GM_addValueChangeListener === 'function') {
-        for (const key of ['scope','engines','hidden','enabledOptional','rightGap','theme','order','groups','position','collapsed']) {
-            GM_addValueChangeListener(keys[key], (_, previous, value, remote) => {
-                if (!remote) return;
-                if (!quick.hidden) closeQuick(false);
-                reloadSettings();
-            });
-        }
+    if (!isManager) {
+        window.navigation?.addEventListener('currententrychange',routeChanged);
+        window.addEventListener('popstate',routeChanged);
+        window.addEventListener('hashchange',routeChanged);
+        window.addEventListener('pageshow',() => syncVisibility(true));
     }
+    subscribeSettings(changed => {
+        if (!quick.hidden) closeQuick(false);
+        reloadSettings();
+        if (isManager) refreshManager(changed);
+    });
     syncVisibility();
+    if (isManager) openSettings(location.hash.slice(1));

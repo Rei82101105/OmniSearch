@@ -1,12 +1,11 @@
 """离线回归测试。安装 Playwright 和 Chromium 后执行 python tests/bilibili_search.py。"""
 import json
-from pathlib import Path
+from harness import load_ui
 from urllib.parse import quote
 
 from playwright.sync_api import sync_playwright
 
 
-SCRIPT = (Path(__file__).resolve().parents[1] / "OmniSearch.js").read_text(encoding="utf8")
 BASE = "https://www.bilibili.com/"
 RESULTS = BASE + "?page=SearchResults"
 CAT = RESULTS + "&keyword="
@@ -36,11 +35,9 @@ def run(browser):
     def visit(url, scope="matched", saved=None):
         page.goto(url)
         page.evaluate("""([scope, saved]) => {
-            const values = window.saved = {omnisearch_scope:scope, omnisearch_switcher_collapsed:false, ...saved};
-            window.GM_getValue = (key, fallback) => values[key] ?? fallback;
-            window.GM_setValue = (key, value) => values[key] = value;
+            window.saved = {omnisearch_scope:scope, omnisearch_switcher_collapsed:false, ...saved};
         }""", [scope, saved or {}])
-        page.evaluate(SCRIPT)
+        load_ui(page)
 
     def click_engine(engine, target, word):
         find(f'[data-engine-id="{engine}"]').click()

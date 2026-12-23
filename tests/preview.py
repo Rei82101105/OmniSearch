@@ -1,5 +1,6 @@
 """离线检查七页布局，可选 --docs 更新 README 的实机截图。"""
 import argparse
+from harness import load_ui
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -18,16 +19,14 @@ def inspect(browser, output, docs):
         page.route('**/*', lambda r: r.fulfill(content_type='text/html', body=f'<!doctype html><body style="background:{color}"></body>'))
         page.goto('https://www.bing.com/search?q=CSS%20Grid')
         page.evaluate("""theme => {
-            const store = {omnisearch_theme:theme, omnisearch_switcher_collapsed:false,
+            window.saved = {omnisearch_theme:theme, omnisearch_switcher_collapsed:false,
                 omnisearch_new_tab:true, omnisearch_groups:[
                 {id:'g_buy',name:'购物比价',icon:'shopping',ids:['taobao','jd','xianyu'],visible:true,shortcut:'Alt+G',presetId:'shopping'},
                 {id:'g_media',name:'视频评测',icon:'video',ids:['bilibili','youtube'],visible:true,shortcut:'',presetId:'video'},
                 {id:'g_paper',name:'学术研究',icon:'book',ids:['scholar','arxiv','pubmed'],visible:false,shortcut:'',presetId:'research'}
             ]};
-            window.GM_getValue = (key,def) => structuredClone(store[key] ?? def);
-            window.GM_setValue = (key,value) => store[key] = value;
         }""", theme)
-        page.evaluate((ROOT / 'OmniSearch.js').read_text(encoding='utf8'))
+        load_ui(page)
         f = page.locator
         # 给网页留出截图边距，保留控件原有大小。
         f('#omni').evaluate("""app => {

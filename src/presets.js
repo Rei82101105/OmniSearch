@@ -114,7 +114,7 @@
             detail.append(el('small',replace ? 'error' : 'muted',replace ?
                 '覆盖当前的 '+current.length+' 个常用引擎和 '+groups.length+' 个组，保留平台库和偏好设置。' :
                 '保留现有排序，跳过重复平台、同名组和已添加的预设。'));
-            function apply() {
+            async function apply() {
                 if (snapshot() !== before) {
                     preview(plan);
                     return notify('其他页面已修改配置，请重新核对');
@@ -122,6 +122,7 @@
                 if (!backupNow('应用方案前自动备份')) return notify('未能备份，方案尚未应用');
                 saveFavorites(replace ? ids : [...current,...ids]);
                 saveGroups([...(replace ? [] : groups),...additions.map(p => makeGroup(p))]);
+                if (!await flushSettings()) return;
                 showPage('groups');
                 notify('已应用「'+plan.name+'」，可在数据与备份中恢复');
             }

@@ -156,7 +156,7 @@
         catch { notify('无法导出，请检查当前配置'); }
     }
 
-    function applyBackup(data, restore = false) {
+    async function applyBackup(data, restore = false) {
         const shared = data.type === 'groups';
         const action = restore ? '恢复' : '导入';
         let previous;
@@ -182,6 +182,7 @@
             showPage('data');
             return notify(rolledBack ? '写入失败，已保留原配置' : '写入失败，请从本地备份恢复');
         }
+        if (!await flushSettings()) return;
         reloadSettings();
         showPage('data');
         notify(shared ? '已导入 ' + data.groups.length + ' 个搜索组' : '配置已' + action);
@@ -313,38 +314,19 @@
                 catch { notify('此备份无法恢复，请检查备份内容'); }
             }, 'text'), more);
         menu.append(button('导出备份', 'download', () => downloadBackup(entry.data), 'text'),
-            button('删除备份', 'trash', () => confirmAction('删除这份本地备份？此操作无法撤销。', '确认删除', () => {
+            button('删除备份', 'trash', () => confirmAction('删除这份本地备份？此操作无法撤销。', '确认删除', async () => {
                 const list = localBackups();
                 const index = list.findIndex(b => b.createdAt === entry.createdAt && b.label === entry.label);
                 if (index < 0) return showPage('data');
                 list.splice(index, 1);
                 try { write('backups', list); }
                 catch { return notify('删除失败，请重试'); }
+                if (!await flushSettings()) return;
                 showPage('data');
                 notify('已删除备份');
             }), 'text danger'));
         item.append(row, menu);
         return item;
-    }
-
-    function backupRules(engines) {
-        const details = el('details', 'backup-rules');
-        const rules = el('textarea', 'field');
-        rules.readOnly = true;
-        rules.setAttribute('aria-label', '@match 规则');
-        rules.value = [...new Set(engines.map(e => '// @match        *://' + new URL(e.url).hostname + '/*'))].join('\n');
-        const copy = button('复制规则', null, async () => {
-            try { await navigator.clipboard.writeText(rules.value); }
-            catch {
-                rules.select();
-                if (!document.execCommand('copy')) return notify('请按 Ctrl + C 复制');
-            }
-            notify('已复制规则');
-        }, 'btn');
-        const bar = el('div', 'line');
-        bar.append(el('span', 'muted grow', '仅在手动限制脚本权限时需要这些规则。'), copy);
-        details.append(el('summary', 'muted', '自定义网站的 @match 规则'), bar, rules);
-        return details;
     }
 
     function dataPage() {
@@ -373,8 +355,9 @@
         choose.disabled = !config.groups.length;
         share.append(icon('share'), caption('分享搜索组', choose.disabled ? '添加搜索组后即可分享' : '只导出选中的组和平台'), choose);
         const local = el('div', 'line backup-title');
-        local.append(el('h3', 'grow', '本地备份'), button('立即备份', 'plus', () => {
+        local.append(el('h3', 'grow', '本地备份'), button('立即备份', 'plus', async () => {
             if (!backupNow()) return notify('备份失败，请检查配置和存储空间');
+            if (!await flushSettings()) return;
             showPage('data');
             notify('已创建本地备份');
         }, 'text'));
@@ -387,5 +370,4 @@
         const footer = el('div', 'line muted backup-footer');
         footer.append(icon('shield'), '备份仅保存在本机，保留最近 ' + backupCount + ' 份');
         section.append(footer);
-        if (config.engines.length) section.append(backupRules(config.engines));
     }

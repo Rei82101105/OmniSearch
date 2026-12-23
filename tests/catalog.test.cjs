@@ -7,18 +7,19 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 // 模拟点击快搜，然后让脚本从目标地址识别平台、读回关键词，全程不访问网络。
-const source = ['builtins.js', 'catalog.js', 'engines.js', 'model.js']
+const source = ['routes.js', 'builtins.js', 'catalog.js', 'recommendations.js', 'engines.js', 'model.js']
     .map(file => fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8')).join('\n');
 const location = { assign(url) { this.href = url; } };
 const quickInput = { value: '' };
 const settings = new Map();
 const { catalog, groupPresets, bundles, original, groupIcons, search, currentEngine, getQuery, matchesEngine } =
     vm.runInNewContext(source + `
+        const read = (key,fallback) => settings.get(keys[key]) ?? fallback;
         ({ catalog, groupPresets, bundles, original: Object.keys(BUILTIN_ENGINES),
            groupIcons, search, currentEngine, getQuery, matchesEngine })
     `, {
         URL, URLSearchParams, location, queryInput: quickInput, queryEdited: true, quick: { hidden: false },
-        GM_getValue: (key, fallback) => settings.get(key) ?? fallback
+        settings, isManager:false
     });
 const engines = new Set([...original, ...catalog.map(item => item.id)]);
 const groups = new Set(groupPresets.map(group => group.id));

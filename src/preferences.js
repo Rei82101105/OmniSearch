@@ -62,13 +62,6 @@
             {'3':'超过 3 个标签页','5':'超过 5 个标签页','10':'超过 10 个标签页',off:'不提醒'});
     }
 
-    function groupKey(event) {
-        if (event.metaKey || !/^Key[A-Z]$/.test(event.code)) return '';
-        const keys = [event.ctrlKey && 'Ctrl',event.altKey && 'Alt',event.shiftKey && 'Shift',event.code.slice(-1)];
-        const value = keys.filter(Boolean).join('+');
-        return validShortcut(value) ? value : '';
-    }
-
     function keysPage() {
         pageHead('快捷键',button('恢复默认','reset',() => {
             confirmAction('恢复默认修饰键并清除所有搜索组快捷键？','恢复默认',() => {
