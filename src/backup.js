@@ -1,13 +1,42 @@
     // 配置和搜索组文件共享校验逻辑。只返回允许写入的字段，备份记录本身不递归导出。
     const backupCount = 5;
 
+    // 个人方案只保存名称、图标和平台顺序，不引用活跃组的 ID、显示位置或快捷键。
+    function checkedPlans(plans, validIds) {
+        const seen = new Set(), titles = new Set();
+        function title(value, max = 30) {
+            if (typeof value !== 'string' || !value.trim() || value.trim().length > max) throw Error();
+            return value.trim();
+        }
+        function members(item) {
+            const {icon,ids} = item;
+            if (typeof icon !== 'string' || !Object.hasOwn(groupIcons,icon) || !Array.isArray(ids) ||
+                new Set(ids).size !== ids.length || ids.some(id => !validIds.has(id))) throw Error();
+            return {name:title(item.name),icon,ids:[...ids]};
+        }
+        if (!Array.isArray(plans)) throw Error();
+        return plans.map(item => {
+            const {id} = item;
+            const category = title(item.category,16);
+            const plan = members(item);
+            if (typeof id !== 'string' || !/^plan_[\w-]+$/.test(id) || seen.has(id) ||
+                category === '全部' || titles.has(plan.name) || !Array.isArray(item.groups)) throw Error();
+            seen.add(id);
+            titles.add(plan.name);
+            const groups = item.groups.map(members);
+            if ((!plan.ids.length && !groups.length) || groups.some(g => !g.ids.length) ||
+                new Set(groups.map(g => g.name)).size !== groups.length) throw Error();
+            return {id,category,...plan,groups};
+        });
+    }
+
     function backupConfig(data) {
         if (/^[23](?:\.\d+)*$/.test(data.version ?? '2')) {
             const next = remapLegacyPlatforms(data.engines, data.order, data.hidden);
             if (next) data = { ...data, ...next };
         }
         const { version = '2', type = 'config', order = null, hidden = [], enabledOptional = [],
-            groups = [], modifier = 'alt', collapsed = true, newTab = false, pinRecommendations = false, theme = 'auto',
+            groups = [], plans = [], modifier = 'alt', collapsed = true, newTab = false, pinRecommendations = false, theme = 'auto',
             scope = 'matched', quickOrder = 'engines', rightGap = 'auto', position = null, limit = '5' } = data;
         const shared = type === 'groups';
         if (typeof version !== 'string' && typeof version !== 'number') throw Error();
@@ -68,7 +97,7 @@
         const off = engineIds(hidden);
         const on = engineIds(enabledOptional);
         if (![...builtins, ...engines].some(e => isVisible(e, off, on))) throw Error();
-        return { ...result, order: order === null ? null : engineIds(order), hidden: off, enabledOptional: on,
+        return { ...result, plans: checkedPlans(plans,ids), order: order === null ? null : engineIds(order), hidden: off, enabledOptional: on,
             modifier, collapsed, newTab, pinRecommendations, theme, scope, quickOrder, rightGap, limit,
             position: position && { side: position.side, center: position.center } };
     }
@@ -78,7 +107,7 @@
         const kept = key => [...new Set(readIds(key).filter(id => valid.has(id)))];
         const savedPosition = read('position', null);
         return backupConfig({
-            version: '4.0', engines: read('engines', []), groups: getGroups(),
+            version: '4.0', engines: read('engines', []), groups: getGroups(), plans: read('plans',[]),
             order: Array.isArray(read('order', null)) ? kept('order') : null,
             hidden: kept('hidden'), enabledOptional: kept('enabledOptional'),
             modifier: read('modifier', 'alt'), collapsed: read('collapsed', true),
@@ -221,7 +250,7 @@
         pageHead(action + '预览', controls);
         if (!shared) section.append(backupStats(data));
         const note = shared ? '仅添加搜索组和缺少的平台。相同网址会复用，原有常用引擎和快捷键保持不变。'
-            : '将替换全部平台配置、搜索组和偏好设置。';
+            : '将替换平台配置、搜索组、个人方案和偏好设置。';
         section.append(el('div', 'backup-note', note + action + '前会自动备份当前配置。'));
         const names = new Map([...builtins, ...data.engines].map(e => [e.id, e.name]));
         if (!shared) {
@@ -230,6 +259,12 @@
             const order = [...new Set([...(data.order || []), ...visible])].filter(id => visible.has(id));
             const row = el('div', 'line backup-row');
             row.append(icon('star'), caption('常用引擎', order.map(id => names.get(id)).join('、')));
+            section.append(row);
+        }
+        if (!shared) {
+            const row = el('div','line backup-row');
+            row.append(icon('compass'),caption('我的方案 · '+data.plans.length,
+                data.plans.map(p => p.name+'（'+p.category+'）').join('、') || '不含个人方案，恢复后个人方案列表将清空'));
             section.append(row);
         }
         if (data.groups.length) section.append(el('h3', 'backup-title', '搜索组 · ' + data.groups.length));
@@ -354,7 +389,7 @@
         const controls = el('div', 'line');
         controls.append(button('导入配置', null, () => input.click(), 'btn backup-import'),
             button('导出配置', null, exportConfig, 'btn primary'));
-        full.append(icon('download'), caption('完整配置', '包括引擎、搜索组和偏好设置'), controls);
+        full.append(icon('download'), caption('完整配置', '包括引擎、搜索组、个人方案和偏好设置'), controls);
         const share = el('div', 'line backup-row backup-action');
         const choose = button('选择搜索组', null, () => {
             try { chooseBackupGroups(); }

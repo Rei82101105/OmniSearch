@@ -49,7 +49,7 @@ def inspect(browser, output, docs):
         f('#rail [aria-label="设置"]').click()
         for width in [1160, 768, 390, 320]:
             page.set_viewport_size({'width':width,'height':840})
-            for key in ['favorites','library','categories','tags','groups','editor','presets','plans','preferences','keys','data']:
+            for key in ['favorites','library','categories','tags','groups','editor','presets','plans','plan-editor','preferences','keys','data']:
                 if key == 'editor':
                     f('.g-tools [aria-label="编辑"]').first.click()
                 elif key == 'categories':
@@ -57,6 +57,11 @@ def inspect(browser, output, docs):
                 elif key == 'tags':
                     page.keyboard.press('Escape')
                     f('#tagFilter').click()
+                elif key == 'plan-editor':
+                    f('[aria-label="定制方案"]').click()
+                    f('#plan-name').fill('周末观鸟手册')
+                    f('#plan-category').fill('城市自然观察')
+                    f('#plan-category').blur()
                 elif key == 'plans':
                     f('button[aria-label="整套方案"]').click()
                     f('#presetCategory').click()
@@ -87,10 +92,13 @@ def inspect(browser, output, docs):
                 overflow = f('section').evaluate('s => s.scrollWidth-s.clientWidth')
                 if overflow > 2:
                     errors.append((theme,key,width,overflow))
-                if width == 1160 and docs and key in ['preferences','presets','groups','editor','library','plans','categories','tags','favorites']:
+                if width == 1160 and docs and key in ['preferences','presets','groups','editor','library','plans','plan-editor','categories','tags','favorites']:
                     page.screenshot(path=ROOT/'docs'/f'{key}{tag}.png',caret='hide')
                 if output and width in [1160,390]:
                     f('dialog').screenshot(path=output/f'{theme}-{width}-{key}.png',caret='hide')
+                if key == 'plan-editor':
+                    page.once('dialog', lambda dialog: dialog.accept())
+                    f('.plan-footer [aria-label="取消"]').click()
             print('checked',theme,width)
         page.close()
     errors = [err for err in errors if err != '_G is not defined']

@@ -217,10 +217,10 @@
         } finally { image.close(); }
     }
 
-    function editGroup(group = null,goBack = () => showPage('groups'),from = '搜索组') {
+    function editGroup(group = null,goBack = () => showPage('groups'),from = '搜索组', plan = null) {
         feedback.hidden = true;
         const original = group || makeGroup();
-        const existing = getGroups().some(item => item.id === original.id);
+        const existing = !plan && getGroups().some(item => item.id === original.id);
         const preset = groupPresets.find(item => item.id === original.presetId);
         const engines = allEngines();
         const byId = new Map(engines.map(engine => [engine.id, engine]));
@@ -255,9 +255,12 @@
             renderMembers();
         }
         const initial = snapshot();
-        onLeave(() => sameSetting(draft,initial) || window.confirm('放弃尚未保存的搜索组修改？'));
+        const leaveGroup = () => sameSetting(draft,initial) || window.confirm('放弃尚未保存的搜索组修改？');
+        onLeave(() => leaveGroup() && (!plan || plan.leave()));
 
-        const back = button('返回'+from, 'arrowLeft', goBack, 'text g-back');
+        const back = button('返回'+from, 'arrowLeft', () => {
+            if (!plan || leaveGroup()) goBack();
+        }, 'text g-back');
         const head = el('div', 'line g-title');
         const icons = el('div', 'line g-icons');
         icons.hidden = true;
@@ -342,7 +345,8 @@
             else delete draft.onRail;
         });
         const display = el('div','line g-display');
-        display.append(visible,railToggle,el('div','grow'),upload,pickPhoto,clearPhoto);
+        if (plan) display.append(el('small','','仅编辑方案里的组，不会改动正在使用的搜索组'));
+        else display.append(visible,railToggle,el('div','grow'),upload,pickPhoto,clearPhoto);
 
         const panes = el('div', 'g-panes');
         const left = el('div', 'g-pane');
@@ -460,12 +464,13 @@
             const validIds = new Set(allEngines().map(engine => engine.id));
             if (draft.ids.some(id => !validIds.has(id))) return notify('平台库已变更，请返回列表重新编辑');
             if (!draft.name.trim()) { name.focus(); return notify('请填写搜索组名称'); }
-            if (groups.some(item => item.id !== draft.id && item.name === draft.name.trim())) {
+            if (!plan && groups.some(item => item.id !== draft.id && item.name === draft.name.trim())) {
                 name.focus();
                 return notify('该名称已被其他搜索组使用');
             }
             if (!draft.ids.length) { query.focus(); return notify('请至少选择一个平台'); }
             const result = { ...draft, name: draft.name.trim() };
+            if (plan) return plan.save(result);
             if (index >= 0) groups[index] = result;
             else groups.push(result);
             const message = '已保存「'+result.name+'」';
@@ -479,7 +484,7 @@
             } else if (from === '平台库') notify(message);
         }
         const footer = el('div', 'line g-footer');
-        const saveBtn = button('保存搜索组', null, save, 'btn primary');
+        const saveBtn = button(plan ? '保存到方案' : '保存搜索组', null, save, 'btn primary');
         footer.append(el('span', 'grow muted', preset ? '仅修改你的副本' : ''),
             button('取消', null, () => { onLeave(null); goBack(); }, 'btn'),
             saveBtn);

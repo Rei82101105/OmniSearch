@@ -1,6 +1,6 @@
-    // 网页无需加载历史快照。先监听，再读取，避免启动时漏掉管理页的更改。
+    // 网页无需加载历史快照和个人方案。先监听，再读取，避免启动时漏掉管理页的更改。
     const storageNames = new Map(Object.entries(keys)
-        .filter(([key]) => hasManagementTools || key !== 'backups').map(([key, id]) => [id, key]));
+        .filter(([key]) => hasManagementTools || !['backups','plans'].includes(key)).map(([key, id]) => [id, key]));
     const settingsListeners = new Set();
     const delayedSettings = new Map();
     let storedSettings = {}, savingSettings = {}, queuedSettings = {};

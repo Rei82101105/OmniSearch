@@ -1,15 +1,15 @@
     // 仅打开预设中心时建立索引。搜索组与整套方案共享平台字段，关键词可跨成员匹配。
-    function presetIndex(engines) {
+    function presetIndex(engines, plans = bundles) {
         const byId = new Map(groupPresets.map(p => [p.id,p]));
         const normalize = text => text.normalize('NFKC').toLowerCase();
         const fields = new Map();
-        for (const item of [...groupPresets,...bundles]) {
-            const groups = (item.presets || []).map(id => byId.get(id));
+        for (const item of [...groupPresets,...plans]) {
+            const groups = item.groups || (item.presets || []).map(id => byId.get(id));
             const ids = new Set([...item.ids,...groups.flatMap(p => p.ids)]);
             const names = [item.name,...groups.map(p => p.name)].join(' ');
             const members = [...ids].map(id => {
                 const e = engines.get(id);
-                return [e.name,e.id,e.aliases,domain(e.url),...e.tags].join(' ');
+                return [e.name,e.id,e.aliases,domain(e.url),...(e.tags || [])].join(' ');
             });
             fields.set(item,normalize([names,item.category,...members].join(' ')));
         }
@@ -30,13 +30,20 @@
         const {box,input} = findBox('搜索领域、预设或平台','presetSearch');
         pageHead('预设中心',box);
         const engines = new Map(allEngines().map(e => [e.id,e]));
-        const {byId,find} = presetIndex(engines);
+        const personal = read('plans',[]);
+        const all = [...personal,...bundles];
+        const {byId,find} = presetIndex(engines,all);
+        const domains = presetFamilies.flatMap(([, ,names]) => names);
+        const custom = [...new Set(personal.map(p => p.category).filter(name => !domains.includes(name)))];
+        const families = [...presetFamilies];
         let groups = getGroups();
-        let category = saved.category || '全部', plans = false;
+        let category = saved.category || '全部', plans = !!saved.plans;
+        let mine = !!saved.mine, selected = saved.selected;
         input.value = saved.query || '';
         const drafts = saved.drafts || new Map();
         const tabs = filters(['搜索组预设','整套方案'],name => {
             plans = name === '整套方案';
+            if (!plans && custom.includes(category)) category = '全部';
             refresh();
         },'subtabs');
         const counts = Array.from(tabs.children,tab => {
@@ -44,7 +51,22 @@
             tab.append(count);
             return count;
         });
-        const {bar,update} = categoryBar(presetFamilies,
+        const tools = el('div','line plan-tools');
+        const mineBtn = button('我的方案', 'star', () => {
+            mine = !mine;
+            category = '全部';
+            input.value = '';
+            refresh();
+        }, 'btn');
+        tools.append(mineBtn,button('新建方案','plus',() => editPlan(null),'btn primary'));
+        const toolbar = el('div','line preset-toolbar');
+        toolbar.append(tabs,tools);
+        function editPlan(plan,copy = false) {
+            const state = {plans:true,category,query:input.value,mine,selected,drafts};
+            planEditor(plan,copy,category,[...custom,...domains],byId,
+                () => showPage('presets',state));
+        }
+        const {bar,update} = categoryBar(families,
             ['学术科研','软件开发','创意设计','自然户外','收藏手作'],'全部领域','presetCategory',choose);
         function choose(name) {
             category = name;
@@ -57,7 +79,7 @@
         },'text');
         bar.append(clear);
         const body = el('div','preset-body');
-        section.append(tabs,bar,body);
+        section.append(toolbar,bar,body);
         input.oninput = refresh;
         function redraw() {
             const top = body.scrollTop, shown = body.querySelectorAll('.preset-card').length;
@@ -72,7 +94,13 @@
             showGroupFeedback(redraw);
             section.querySelector('.confirm')?.remove();
             const allSingles = find(groupPresets,'全部',input.value);
-            const allPlans = find(bundles,'全部',input.value);
+            tools.hidden = !plans;
+            mineBtn.setAttribute('aria-pressed',String(mine));
+            tabs.children[0].setAttribute('aria-pressed',String(!plans));
+            tabs.children[1].setAttribute('aria-pressed',String(plans));
+            families.length = presetFamilies.length;
+            if (plans && custom.length) families.push(['我的领域','tag',custom]);
+            const allPlans = find(plans && mine ? personal : all,'全部',input.value);
             const matches = p => category === '全部' || category === p.category;
             const singles = allSingles.filter(matches);
             const collections = allPlans.filter(matches);
@@ -88,8 +116,11 @@
             body.replaceChildren();
             body.scrollTop = 0;
             if (!(plans ? collections : singles).length) {
-                body.append(el('div','empty','当前分类没有匹配项，试试其他分类或清空筛选'));
-            } else if (plans) bundlePicker(body,engines,collections,byId,drafts);
+                const empty = plans && mine && !personal.length;
+                body.append(el('div','empty',empty ? '还没有个人方案。新建一套，或从内置方案中选择「定制方案」。' :
+                    '当前分类没有匹配项，试试其他分类或清空筛选'));
+                if (empty) body.append(button('浏览内置方案','compass',() => mineBtn.click(),'text'));
+            } else if (plans) bundlePicker(body,engines,collections,byId,drafts,editPlan,selected,id => { selected = id; });
             else gallery(singles,typeof limit === 'number' ? limit : 12);
         }
 
@@ -158,7 +189,7 @@
         }
     }
 
-    function bundlePicker(body,engines,plans,byId,drafts) {
+    function bundlePicker(body,engines,plans,byId,drafts,editPlan,selected,select) {
         const layout = el('div','bundle');
         const menu = el('div','bundle-list');
         const detail = el('div','bundle-detail');
@@ -169,6 +200,7 @@
         body.append(layout,foot);
         const snapshot = () => JSON.stringify([visibleEngines().map(e => e.id),getGroups()]);
         function preview(plan,replace = false) {
+            select(plan.id);
             compact.value = plan.id;
             section.querySelector('.confirm')?.remove();
             for (const btn of menu.children) btn.setAttribute('aria-pressed',String(btn.dataset.plan === plan.id));
@@ -176,11 +208,11 @@
             // 切换方案时回到合并模式。
             const draftKey = plan.id + (replace ? ':replace' : ':merge');
             // 偏好只影响首次选择。合并和替换各自保留本次改选。
-            const excluded = drafts.get(draftKey) || new Set(read('pinRecommendations',false) ? [] : plan.ids);
+            const excluded = drafts.get(draftKey) || new Set(read('pinRecommendations',false) ? [] : plan.ids.map(id => 'engine:'+id));
             drafts.set(draftKey,excluded);
             const groups = getGroups();
             const current = visibleEngines().map(e => e.id);
-            const candidates = plan.presets.map(id => byId.get(id));
+            const candidates = plan.groups || plan.presets.map(id => byId.get(id));
             const favorites = new Set(), additions = new Set();
             const submit = button('应用方案',null,() => {
                 if (!replace) return apply();
@@ -224,18 +256,19 @@
                     ' · '+verb+additions.size+' 个组';
             }
             function check(set,item,skip) {
+                const key = typeof item === 'string' ? 'engine:'+item : 'group:'+item.name;
                 const field = el('input');
                 field.type = 'checkbox';
                 field.disabled = skip;
-                field.checked = !skip && !excluded.has(item);
+                field.checked = !skip && !excluded.has(key);
                 if (field.checked) set.add(item);
                 field.onchange = () => {
                     if (field.checked) {
                         set.add(item);
-                        excluded.delete(item);
+                        excluded.delete(key);
                     } else {
                         set.delete(item);
-                        excluded.add(item);
+                        excluded.add(key);
                     }
                     update();
                 };
@@ -256,11 +289,19 @@
                 '替换现有 '+groups.length+' 个搜索组。勾选推荐引擎会替换整个常用列表。' :
                 '保留现有配置，跳过同名组和已添加的预设。';
             const title = el('div','line bundle-title');
-            title.append(el('h3','',plan.name),modes);
-            detail.replaceChildren(title,el('small',replace?'error':'',description));
-            const recommendations = el('details','recommendations');
-            const heading = el('summary','line');
-            heading.append(icon('pin'),el('strong','','推荐引擎'),pinStatus,icon('down'));
+            const actions = el('div','line plan-actions');
+            actions.append(button(plan.groups ? '编辑方案' : '定制方案','edit',() => editPlan(plan),'btn soft'));
+            if (plan.groups) {
+                actions.append(button('复制方案','plus',() => editPlan(plan,true)),
+                    button('删除方案','trash',() => removePlan(plan)));
+            }
+            const identity = el('div','grow');
+            identity.append(el('h3','',plan.name),el('small','',(plan.groups ? '我的方案' : '内置方案')+' · '+plan.category));
+            title.append(identity,actions);
+            detail.replaceChildren(title,modes,el('small',replace?'error':'',description));
+            const recommendations = el('div','recommendations');
+            const heading = el('div','line recommendation-heading');
+            heading.append(icon('pin'),el('strong','','推荐引擎'),pinStatus);
             const chips = el('div','line samples');
             for (const id of plan.ids) {
                 const item = el('label','line');
@@ -288,23 +329,30 @@
                 chips.onchange = updateAll;
                 updateAll();
             }
-            recommendations.open = favorites.size > 0;
             recommendations.append(heading,chips);
             if (plan.ids.length) detail.append(recommendations);
             detail.append(el('strong','','搜索组'));
             if (!candidates.length) detail.append(el('small','',replace?'不保留搜索组':'不新增搜索组'));
             for (const p of candidates) {
                 const line = el('label','line bundle-group');
-                const existing = !replace && groups.find(g => g.presetId === p.id || g.name === p.name);
+                const existing = !replace && groups.find(g => (p.id && g.presetId === p.id) || g.name === p.name);
                 const note = p.ids.map(id => engines.get(id).name).join(' · ');
                 const field = check(additions,p,!!existing);
                 field.setAttribute('aria-label',p.name);
                 line.append(field,caption(p.name,note));
-                if (existing) line.append(el('small','',existing.presetId === p.id ? '已添加' : '同名跳过'));
+                if (existing) {
+                    const added = (p.id && existing.presetId === p.id) || sameSetting(existing.ids,p.ids);
+                    line.append(el('small','',added ? '已添加' : '同名跳过'));
+                    if (!added) line.title = '当前已有同名组。可在方案里给这个组改名，再合并。';
+                }
                 detail.append(line);
             }
             detail.scrollTop = 0;
             async function apply() {
+                if (plan.groups && !sameSetting(plan,read('plans',[]).find(p => p.id === plan.id))) {
+                    showPage('presets',{plans:true});
+                    return notify('方案已变更，请重新核对');
+                }
                 if (snapshot() !== before) {
                     preview(plan);
                     return notify('其他页面已修改配置，请重新核对');
@@ -321,8 +369,13 @@
         }
         for (const plan of plans) {
             const btn = button(plan.name,plan.icon,() => preview(plan),'page');
+            btn.replaceChildren(icon(plan.icon),el('span','grow crop',plan.name));
+            if (plan.groups) btn.append(el('small','','我的'));
+            btn.title = plan.name+' · '+plan.category;
             btn.dataset.plan = plan.id;
             menu.append(btn);
         }
-        preview(plans[0]);
+        const active = plans.find(p => p.id === selected) || plans[0];
+        preview(active);
+        menu.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
     }

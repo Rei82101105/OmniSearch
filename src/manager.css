@@ -236,7 +236,7 @@ section[data-page=presets] {display:flex; flex-direction:column; padding-bottom:
 .bundle-list .page svg {width:17px; height:17px}
 .bundle-detail {background:var(--panel); border-radius:14px; padding:18px; display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:6px}
 .bundle-title {justify-content:space-between; flex-wrap:wrap; gap:7px}
-.bundle-detail h3 {font-size:18px}
+.bundle-detail h3 {font-size:18px; overflow-wrap:anywhere}
 .bundle-detail > strong {margin:7px 0 1px; font-size:13px}
 .bundle-detail label {cursor:pointer}
 .bundle-detail label:not(:has(:disabled)):hover {color:var(--accent)}
@@ -250,11 +250,9 @@ section[data-page=presets] {display:flex; flex-direction:column; padding-bottom:
 .bundle-group strong {font-weight:600}
 .bundle-group small {line-height:1.4}
 .recommendations {margin-top:6px; background:var(--paper); border-radius:9px}
-.recommendations summary {cursor:pointer; padding:11px; font-size:13px; gap:7px; border-radius:inherit}
-.recommendations summary:hover {color:var(--accent)}
-.recommendations summary svg {width:16px; height:16px; color:var(--accent)}
-.recommendations summary span {font-size:12px; color:var(--sub); text-align:right}
-.recommendations[open] summary svg:last-child {transform:rotate(180deg)}
+.recommendation-heading { padding:11px; font-size:13px; gap:7px; border-radius:inherit}
+.recommendation-heading svg {width:16px; height:16px; color:var(--accent)}
+.recommendation-heading span {font-size:12px; color:var(--sub); text-align:right}
 .recommendations .samples {padding:0 10px 10px; gap:6px}
 .recommendations label {padding:5px 8px; background:var(--panel); border-radius:7px}
 .bundle-footer {padding-top:10px}
@@ -320,7 +318,6 @@ section[data-page=preferences] .page-head {margin-bottom:10px}
     #planSelect {display:block; height:38px; color:var(--accent); background:var(--soft); font-weight:600}
     .themes {gap:3px}
     .mini-paper {padding:6px}
-    .bundle-title h3 {display:none}
     .setting {flex-wrap:wrap; gap:6px; padding:9px}
     .subtabs .filter {padding:5px 7px; gap:4px}
     .bundle-modes .line {padding:5px 6px; gap:4px; font-size:12px}

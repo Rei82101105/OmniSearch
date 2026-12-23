@@ -47,9 +47,9 @@ bundle('worker.js',[routes,'    const catalog = '+JSON.stringify(platforms.map((
 bundle('gate.js',[routes,'    const templates = '+JSON.stringify(templates)+';',ext('gate')]);
 
 function buildUI(manager) {
-    const css = manager ? ['base','manager','groups','backup'] : ['base'];
+    const css = manager ? ['base','manager','groups','plans','backup'] : ['base'];
     const styles = css.map(name => read('src/'+name+'.css')).join('\n');
-    const pages = ['helpers','manager','group-history','filters','library','presets','groups','preferences','backup'];
+    const pages = ['helpers','manager','group-history','filters','library','presets','plans','groups','preferences','backup'];
     const parts = [
         manager ? '' : '    if (globalThis.omniSidebar || window !== top) return;\n    globalThis.omniSidebar = true;',
         '    const hasManagementTools = '+manager+';',

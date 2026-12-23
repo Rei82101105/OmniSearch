@@ -214,7 +214,6 @@ def run(browser):
     btn('极简模式').click()
     f('input[name=mode]').last.check()
     assert btn('应用方案').is_disabled()
-    f('.recommendations summary').click()
     btn('全选可用平台').click()
     btn('应用方案').click()
     btn('确认替换').click()
@@ -311,7 +310,6 @@ def run(browser):
     btn('观鸟与博物').click()
     assert f('.bundle-group').count() == 4
     assert not f('.bundle-detail .samples input:checked').count()
-    f('.recommendations summary').click()
     f('.bundle-detail .samples label').filter(has_text='xeno-canto').locator('input').check()
     f('.bundle-group input[aria-label="植物分类与分布"]').uncheck()
     f('#presetSearch').fill('')
@@ -328,7 +326,6 @@ def run(browser):
     f('#presetSearch').fill('知网 维普')
     btn('中文文献检索').click()
     f('input[name=mode]').last.check()
-    f('.recommendations summary').click()
     for checkbox in f('.samples input').all():
         checkbox.uncheck()
     assert btn('应用方案').is_enabled()

@@ -1,0 +1,97 @@
+/* 整套方案 */
+.preset-toolbar {justify-content:space-between; flex-wrap:wrap; gap:8px}
+.plan-tools,.plan-actions {gap:6px; flex:none}
+.plan-tools [aria-pressed=true] {background:var(--tint); color:var(--accent)}
+.plan-actions .tool {width:28px}
+.plan-actions .tool:last-child:hover {color:var(--error)}
+.bundle-title small {overflow-wrap:anywhere}
+.bundle-list .page small {font-size:11px; margin:0; color:var(--accent)}
+#presetCategory {max-width:40%}
+#presetCategory span {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+#presetCategoryPanel .category-choice {overflow-wrap:anywhere}
+#presetCategoryPanel .muted {flex:none}
+#presetCategoryPanel .category-grid > :nth-child(5) {grid-column:1 / -1; display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+#presetCategoryPanel .category-grid > :nth-child(5) strong {grid-column:1 / -1}
+section[data-page=presets]:has(.g-panes) {display:block}
+.plan-editor {display:flex; flex-direction:column; flex:1; min-height:490px; gap:16px; padding-bottom:4px}
+.plan-head .tool {margin-left:-6px}
+.plan-info {display:grid; grid-template-columns:auto minmax(0,1.4fr) minmax(0,1fr); align-items:end; gap:12px}
+.plan-field {position:relative; min-width:0}
+.plan-field label {display:block; color:var(--sub); margin-bottom:6px; font-size:13px}
+.plan-field input.field {border:none; height:39px; font-size:14px; padding:0 12px; background:var(--panel); border-radius:9px}
+.plan-field input.field:focus {background:var(--paper); box-shadow:0 0 0 2px var(--accent)}
+.plan-field #plan-category {padding-right:40px}
+#planDomain {position:absolute; right:2px; bottom:2px; height:35px; background:none}
+#planIcon {height:39px; background:var(--tint); gap:4px}
+#planIcon svg {color:var(--accent)}
+#planIcon svg:first-child {display:block; width:20px; height:20px}
+#planDomainPanel,#planIconPanel {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:10px; max-height:245px; overflow:auto}
+#planDomainPanel {left:auto; width:min(300px,76vw)}
+#planDomainPanel button {overflow-wrap:anywhere}
+#planIconPanel {width:171px; grid-template-columns:repeat(4,1fr)}
+#planIconPanel [aria-pressed=true] {background:var(--tint); color:var(--accent)}
+.plan-panes {display:grid; grid-template-columns:minmax(0,45fr) minmax(0,55fr); gap:12px; flex:1; min-height:0}
+.plan-pane {background:var(--panel); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px; min-height:0}
+.plan-pane .subtabs {align-self:stretch; padding:0; flex-wrap:nowrap}
+.plan-pane .filter {flex:1; white-space:nowrap; padding:6px 2px}
+.plan-search {gap:7px}
+.plan-search .findbox {background:var(--paper); height:36px; flex:1; font-size:13px; gap:6px; padding:0 9px}
+.plan-search .library-select {height:36px; background:var(--paper); max-width:42%}
+.plan-search .findbox svg {width:16px; height:16px}
+.plan-options,.plan-selected {overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; flex:1; min-height:0}
+.plan-options .g-option {padding:7px 9px}
+.plan-options .g-option:disabled {opacity:1; color:var(--sub); background:none}
+.plan-options .g-option:disabled > svg {color:var(--quiet)}
+.plan-count {min-height:32px; padding:0 3px; gap:4px}
+.plan-count .tool {width:26px; height:26px}
+.plan-count .text {margin-left:5px}
+.plan-field label .muted {font-size:12px; font-weight:400}
+.plan-item {gap:5px; padding:9px 6px; background:var(--paper); border-radius:9px; margin-bottom:6px}
+.plan-item:hover {background:var(--soft)}
+.plan-item > svg {color:var(--accent)}
+.plan-item .grow {margin-left:4px}
+.plan-item .grow > * {display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.plan-item .tool {width:25px; height:30px}
+.plan-item .g-grip {width:15px}
+.plan-item .tool:last-child:hover {color:var(--error)}
+.plan-placeholder {display:grid; justify-items:center; text-align:center; gap:6px; color:var(--sub); padding:45px 0}
+.plan-placeholder svg {color:var(--accent); width:32px; height:32px; margin-bottom:6px}
+.plan-footer {flex-wrap:wrap}
+.plan-editor .error:empty {display:none}
+@media(hover:hover) {
+    .plan-item:not(:hover,:focus-within) .g-move {opacity:0}
+}
+@media(max-width:950px) {
+    .plan-pane {padding:9px}
+    .plan-panes {gap:8px}
+    .plan-item {gap:2px}
+    .plan-item .tool {width:22px}
+    .plan-pane .filter {font-size:12px}
+}
+@media(max-width:650px) {
+    .plan-editor {gap:10px; min-height:650px}
+    .plan-panes {grid-template-columns:minmax(0,1fr); grid-template-rows:245px minmax(210px,1fr)}
+    .plan-head h2 {font-size:18px}
+    .plan-footer {position:sticky; bottom:0; background:var(--paper); padding-block:6px; gap:5px}
+    .plan-footer .muted {font-size:12px}
+    .plan-info {grid-template-columns:54px minmax(0,1fr); gap:6px}
+    .plan-field:last-child {grid-column:1/-1}
+    .plan-field label {margin-bottom:2px}
+    #planIcon {padding-inline:8px}
+    .plan-pane {gap:6px}
+    .plan-placeholder {padding:16px 0}
+    .plan-tools .btn {padding-inline:9px}
+}
+@media(max-width:550px) {
+    .plan-tools {width:100%; justify-content:space-between}
+    .plan-tools .btn {min-height:30px; padding-block:4px}
+    .bundle-title {align-items:flex-start}
+    .bundle-title h3 {font-size:15px}
+    .bundle-title .btn {padding-inline:8px}
+    .plan-actions {gap:1px}
+    .plan-actions .tool {width:24px}
+    .plan-head .btn {padding-inline:8px}
+    .plan-head .btn svg {display:none}
+    .plan-count {gap:2px; font-size:13px}
+    .plan-count .text {margin:0}
+}

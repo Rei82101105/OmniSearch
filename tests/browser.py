@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 import bilibili_search
 import group_workflows
 import management
+import plans
 import preview
 
 if __name__ == "__main__":
@@ -16,6 +17,7 @@ if __name__ == "__main__":
             try:
                 management.run(browser)
                 group_workflows.run(browser)
+                plans.run(browser)
                 bilibili_search.run(browser)
                 preview.inspect(browser, None, False)
             finally:

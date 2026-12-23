@@ -31,6 +31,7 @@ assert.equal(old.version, '4.0');
 assert.equal(old.groups.length, 0);
 assert.equal(old.limit, '5');
 assert.equal(old.pinRecommendations, false);
+assert.equal(old.plans.length, 0);
 assert.deepEqual([...old.order], ['ec_1']);
 assert.equal(old.engines[0].icon, custom.icon);
 const external = backupConfig({version:'3.3', engines:[{...custom,icon:'https://icons.example.com/x.png'}]});
@@ -42,11 +43,14 @@ const renamed = backupConfig({ version:'3.3', engines:[{...custom,id:'github'}],
 assert.notEqual(renamed.engines[0].id, 'github');
 assert.equal(renamed.order[0], renamed.engines[0].id);
 assert.equal(renamed.hidden[0], renamed.engines[0].id);
+const plan = { id:'plan_demo', name:'调研', category:'专题', icon:'book', ids:['ec_1'],
+    groups:[{name:'资料库', icon:'layers', ids:['google','ec_1']}] };
 const full = backupConfig({
-    version: '4.0', engines: [custom], groups: [group], position: { side: 'left', center: .4 },
+    version: '4.0', engines: [custom], groups: [group], plans: [plan], position: { side: 'left', center: .4 },
     theme: 'dark', scope: 'all', rightGap: 'gap8', newTab: true, pinRecommendations: true, limit: 'off', backups: ['never']
 });
 assert.equal(full.groups[0].shortcut, 'Alt+G');
+assert.deepEqual(structuredClone(full.plans), [plan]);
 assert.equal(full.position.center, .4);
 assert(!('backups' in full));
 assert.deepEqual(backupConfig(full), full);
@@ -56,6 +60,10 @@ for (const fields of [
     ...['javascript:alert(%s)', 'https://user:password@example.com/?s=%s', 'https://%s.com/', 'https://*.example.com/?q=%s']
         .map(url => ({ engines: [{ ...custom, url }] })),
     { hidden: ['ec_1', 'baidu', 'google', 'bing', 'bilibili'] }, { order: ['unknown'] }, { hidden: [{}] },
+    { plans:null }, { plans:[plan,plan] },
+    ...[{name:' '},{category:'全部'},{id:'daily'},{icon:'invalid'},{ids:['missing']},
+        {ids:[],groups:[]},{groups:[...plan.groups,...plan.groups]},
+        {groups:[{...plan.groups[0],ids:['missing']}]}].map(change => ({plans:[{...plan,...change}]})),
     { pinRecommendations: 'false' }, { quickOrder: 'invalid' }, { theme: '__proto__' }, { limit: 5 }, { newTab: 'yes' }, { position: { side: 'left', center: 9 } },
     { groups: [group, group] }, { groups: [group, { ...group, id: 'g_other' }] },
     ...[{ onRail: 'true' }, { thumbnail:'https://example.org/icon.png' }, { ids: [] }, { ids: ['a'] }, { ids: ['baidu', 'baidu'] }, { name: ' ' },
@@ -68,6 +76,7 @@ const other = { id: 'ec_2', name: '私用', url: 'https://private.test/?q=%s' };
 const outgoing = sharedBackup({ ...full, engines: [custom, other],
     groups: [...full.groups, { ...group, id: 'g_private', ids: ['ec_2'] }] }, new Set(['g_shop']));
 assert.equal(outgoing.groups.length, 1);
+assert(!('plans' in outgoing));
 assert(!JSON.stringify(outgoing).includes('private'));
 assert(!('shortcut' in outgoing.groups[0] || 'icon' in outgoing.engines[0] || 'theme' in outgoing));
 assert.throws(() => backupConfig({ ...outgoing, engines: [custom, other] }));

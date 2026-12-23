@@ -75,7 +75,7 @@ def run(browser):
     click('电商购物')
     f('input[name=mode]').last.check()
     assert not f('.bundle-detail .samples input:checked').count()
-    expect(f('.recommendations .samples')).to_be_hidden()
+    expect(f('.recommendations .samples')).to_be_visible()
     click('应用方案')
     expect(f('.bundle-detail')).to_contain_text('搜索组 10')
     expect(f('.bundle-detail')).to_contain_text('保留当前常用引擎')

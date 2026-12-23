@@ -83,7 +83,7 @@ def check_recommendations(options):
         options.locator('nav [data-page=presets]').click()
         options.get_by_role('button', name='整套方案', exact=True).click()
         options.get_by_role('button', name='学位论文写作', exact=True).click()
-        assert options.locator('.recommendations').evaluate('node => node.open') == enabled
+        expect(options.locator('.recommendations .samples')).to_be_visible()
         assert bool(options.locator('.recommendations input:checked').count()) == enabled
         options.locator('nav [data-page=preferences]').click()
     print('PASS opt-in bundle recommendations persist across reloads')
@@ -201,6 +201,14 @@ def check_concurrent_edits(context, options):
 
 
 def check_backup(options, profile):
+    options.locator('nav [data-page="presets"]').click()
+    options.get_by_role('button', name='整套方案', exact=True).click()
+    options.get_by_role('button', name='新建方案', exact=True).click()
+    options.get_by_role('button', name='导入当前配置', exact=True).click()
+    options.locator('#plan-name').fill('个人工作台')
+    options.locator('#plan-category').fill('工作室')
+    options.get_by_role('button', name='保存方案', exact=True).click()
+    expect(options.locator('.bundle-title h3')).to_have_text('个人工作台')
     options.locator('nav [data-page="data"]').click()
     oversized = Path(profile) / 'oversized.json'
     with oversized.open('wb') as test_file:
@@ -219,7 +227,9 @@ def check_backup(options, profile):
     assert exported['groups'][1]['onRail'] and exported['groups'][1]['thumbnail'].startswith('data:image/png;base64,')
     assert exported['engines'][0]['name'] == '另一页的修改'
     assert exported['engines'][0]['url'] == BACKUP['engines'][0]['url']
-    options.evaluate("chrome.storage.local.set({omnisearch_groups: []})")
+    assert exported['plans'][0]['groups'][1]['ids'] == ['taobao','jd','xianyu']
+    assert exported['plans'][0]['category'] == '工作室'
+    options.evaluate("chrome.storage.local.set({omnisearch_groups: [],omnisearch_plans: []})")
     options.locator('input[type=file]').set_input_files(str(file))
     options.get_by_role('button', name='确认导入', exact=True).click()
     options.wait_for_function("""async groups => {
@@ -438,6 +448,7 @@ def run(playwright, profile):
     with browser(playwright, profile) as context:
         options = settings(context, options_url)
         stored = options.evaluate('chrome.storage.local.get(null)')
+        assert stored['omnisearch_plans'][0]['name'] == '个人工作台'
         groups = stored['omnisearch_groups']
         assert len(groups) == 2 and groups[0] == BACKUP['groups'][0], groups
         assert groups[1]['presetId'] == 'shopping' and groups[1]['ids'] == ['taobao', 'jd', 'xianyu']

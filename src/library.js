@@ -290,6 +290,8 @@
     }
 
     function removeEngine(engine) {
+        const used = read('plans',[]).find(p => p.ids.includes(engine.id) || p.groups.some(g => g.ids.includes(engine.id)));
+        if (used) return notify('请先从个人方案「'+used.name+'」移除这个平台');
         const groups = getGroups().filter(g => g.ids.includes(engine.id));
         if (groups.some(g => g.ids.length === 1)) return notify('请先为仅含该平台的搜索组添加成员，或删除该组');
         const favorites = visibleEngines();
