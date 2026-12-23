@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "OmniSearch",
-  "version": "5.4.0",
+  "version": "5.4.1",
   "author": "Rei82101105",
   "description": "在搜索页切换引擎、编辑关键词，用自定义搜索组同时检索多个平台。",
   "minimum_chrome_version": "116",

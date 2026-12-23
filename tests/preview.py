@@ -67,6 +67,19 @@ def inspect(browser, output, docs):
                         f('[data-plan="field"]').click()
                 else:
                     f('nav [data-page="'+key+'"]').click()
+                if key == 'groups':
+                    samples = f('.g-samples .logo')
+                    assert samples.count() == 8
+                    assert samples.evaluate_all("""logos => logos.every(logo => {
+                        const icon = logo.getBoundingClientRect();
+                        const name = logo.nextElementSibling.getBoundingClientRect();
+                        return icon.width >= 15 && icon.width <= 16 && icon.height === icon.width &&
+                            Math.abs(icon.y + icon.height/2 - name.y - name.height/2) < 1 &&
+                            !logo.style.backgroundColor;
+                    })"""), (theme, width)
+                    for platform in ('scholar', 'pubmed'):
+                        color = f(f'.g-samples [data-id="{platform}"]').evaluate('el => getComputedStyle(el).backgroundColor')
+                        assert (color != 'rgba(0, 0, 0, 0)') == (theme == 'dark' and platform == 'pubmed')
                 if key == 'library':
                     f('#platformCategory').click()
                     f('.category-choice[aria-label="购物"]').click()
@@ -74,7 +87,7 @@ def inspect(browser, output, docs):
                 overflow = f('section').evaluate('s => s.scrollWidth-s.clientWidth')
                 if overflow > 2:
                     errors.append((theme,key,width,overflow))
-                if width == 1160 and docs and key in ['preferences','presets','editor','library','plans','categories','tags','favorites']:
+                if width == 1160 and docs and key in ['preferences','presets','groups','editor','library','plans','categories','tags','favorites']:
                     page.screenshot(path=ROOT/'docs'/f'{key}{tag}.png',caret='hide')
                 if output and width in [1160,390]:
                     f('dialog').screenshot(path=output/f'{theme}-{width}-{key}.png',caret='hide')

@@ -40,7 +40,8 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
   <img src="./docs/presets.png" width="49%" alt="浅色预设中心">
   <img src="./docs/editor.png" width="49%" alt="浅色搜索组编辑器">
   <br>
-  <img src="./docs/plans.png" width="88%" alt="浅色整套方案，按需勾选常用引擎和搜索组">
+  <img src="./docs/groups.png" width="49%" alt="浅色搜索组与平台列表">
+  <img src="./docs/plans.png" width="49%" alt="浅色整套方案，按需勾选常用引擎和搜索组">
 </p>
 </details>
 
@@ -63,15 +64,16 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
   <img src="./docs/presets-dark.png" width="49%" alt="深色预设中心">
   <img src="./docs/editor-dark.png" width="49%" alt="深色搜索组编辑器">
   <br>
-  <img src="./docs/plans-dark.png" width="88%" alt="深色整套方案，按需勾选常用引擎和搜索组">
+  <img src="./docs/groups-dark.png" width="49%" alt="深色搜索组与平台列表">
+  <img src="./docs/plans-dark.png" width="49%" alt="深色整套方案，按需勾选常用引擎和搜索组">
 </p>
 </details>
 
 ## 安装
 
-**[5.4.0 更新说明](./docs/releases/v5.4.0.md)**　安装时请选 Release 附件中的扩展 ZIP。GitHub 自动生成的 Source code 是源码，需先构建。
+**[5.4.1 更新说明](./docs/releases/v5.4.1.md)**　安装时请选 Release 附件中的扩展 ZIP。GitHub 自动生成的 Source code 是源码，需先构建。
 
-1. 将 `OmniSearch-5.4.0.zip` 解压到固定目录。如果你下载的是仓库源码，在仓库根目录执行一次 `node build.cjs`，生成 `dist/OmniSearch`。
+1. 将 `OmniSearch-5.4.1.zip` 解压到固定目录。如果你下载的是仓库源码，在仓库根目录执行一次 `node build.cjs`，生成 `dist/OmniSearch`。
 2. 在地址栏输入 `edge://extensions` 或 `chrome://extensions`，打开 **开发人员模式**，点击 **加载解压缩的扩展**。不同浏览器的按钮名称略有差别。
 3. 选择直接包含 `manifest.json` 的文件夹。源码构建后应选择 `dist/OmniSearch`，请保留该文件夹。
 4. 打开 [Bing 搜索示例](https://www.bing.com/search?q=CSS%20Grid)，将鼠标移到网页左侧中间的蓝色把手上即可展开侧栏。点击侧栏的 **设置** 或浏览器工具栏的 OmniSearch 图标，管理中心会在当前网页上弹出。

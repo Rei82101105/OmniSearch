@@ -55,6 +55,9 @@ test('平台、组合和方案均有唯一的 ID 和名称，保留旧版 ID', (
 
 test('每个平台都有分类、别名和本地图标信息', () => {
     const logos = require('../assets/sites.json');
+    const backplates = require('../assets/dark-theme-backplates.json');
+    assert.equal(new Set(backplates).size,backplates.length);
+    for (const id of backplates) assert.ok(Object.hasOwn(logos,id),id);
     const files = fs.readdirSync(path.join(__dirname,'../assets/sites'));
     assert.deepEqual(Object.keys(logos).sort(),catalog.map(e => e.id).sort());
     assert.deepEqual(files.sort(),Object.values(logos).map(s => s.file).sort());

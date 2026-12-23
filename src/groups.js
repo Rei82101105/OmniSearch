@@ -51,16 +51,20 @@
 
     function groupsPage() {
         const head = el('div', 'page-head g-head');
-        const actions = el('div', 'line');
-        actions.append(button('浏览预设', 'search', () => showPage('presets'), 'btn'),
+        const groups = getGroups();
+        const heading = el('h2', '', '搜索组');
+        if (groups.length) heading.append(el('span', 'library-total', String(groups.length)));
+        const actions = el('div', 'line g-actions');
+        actions.append(button('浏览预设', 'compass', () => showPage('presets'), 'btn'),
             button('新建搜索组', 'plus', () => editGroup(), 'btn primary'));
-        head.append(el('h2', '', '搜索组'), actions,
-            el('div', 'muted', '拖动排序，打开开关后显示在快搜面板中'));
+        head.append(heading, actions);
         const labels = el('div', 'g-grid g-labels');
-        labels.append(el('span', '', '搜索组'), el('span', '', '在快搜中显示'), el('span', '', '操作'));
+        const hint = el('span', 'g-hint', '拖动整行排序');
+        const column = el('span', 'line', '名称与平台');
+        column.append(hint);
+        labels.append(column, el('span', '', '在快搜中显示'), el('span', '', '操作'));
         const list = el('div', 'g-list');
         section.replaceChildren(head, labels, list);
-        const groups = getGroups();
         if (!groups.length) {
             labels.hidden = true;
             list.append(el('div', 'g-empty muted', '还没有搜索组。浏览预设，或新建一个搜索组。'));
@@ -84,8 +88,7 @@
                     if (!row.hidden) found++;
                 });
                 empty.hidden = found > 0;
-                head.querySelector('.muted').textContent = words[0] ? '匹配 '+found+' 个组，清空搜索后可排序' :
-                    '拖动排序，打开开关后显示在快搜面板中';
+                hint.textContent = words[0] ? '匹配 '+found+' 个组，清空搜索后可排序' : '拖动整行排序';
             };
         }
         groups.forEach((group, index) => {
@@ -94,7 +97,8 @@
             const symbol = el('span', 'g-symbol');
             symbol.append(icon(group.icon));
             const info = el('div', 'grow');
-            const title = el('div', 'line');
+            const title = el('div', 'line g-name-row');
+            title.title = group.name;
             title.append(el('strong', 'crop', group.name));
             const preset = groupPresets.find(item => item.id === group.presetId);
             if (!preset) title.append(el('span', 'g-badge', '自定义'));
@@ -111,7 +115,7 @@
                 item.append(logo(engine), el('span', 'crop', engine.name));
                 members.append(item);
             }
-            if (platforms.length > 3) members.append('+' + (platforms.length - 3));
+            if (platforms.length > 3) members.append(el('span', 'g-extra', '+' + (platforms.length - 3)));
             if (!platforms.length) members.append('暂无平台');
             info.append(title, members);
             const visibility = toggle('', group.visible, visible => {

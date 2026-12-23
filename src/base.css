@@ -34,12 +34,13 @@ small { display:block; margin-top:2px }
 .brand { gap:8px; font-size:16px; letter-spacing:-.25px; font-weight:600 }
 .mark { color:var(--accent); display:grid; place-items:center }
 .mark svg { width:22px; height:22px }
-.logo { display:grid; place-items:center; flex:none; width:20px; height:20px; border-radius:5px;
-    font-size:13px; font-weight:700; background:var(--tint); color:var(--accent) }
-.logo svg,.logo img { width:100%; height:100%; object-fit:contain }
+.logo { --size:20px; display:grid; place-items:center; flex:none; width:var(--size); height:var(--size);
+    border-radius:24%; overflow:hidden; line-height:1; font-size:calc(var(--size) * .62);
+    font-weight:700; background:var(--tint); color:var(--accent) }
+.logo svg,.logo img { min-width:0; min-height:0; width:100%; height:100%; object-fit:contain }
 .logo.art { background:transparent }
 .logo.site.art[data-id=igdb] {background:#39276c; padding:2px}
-#omni.dark .logo.site.art:not([data-id=igdb]) {background:#fff; padding:2px}
+#omni.dark .logo.art.backplate {background:#eef2f8; padding:clamp(1px,calc(var(--size) * .07),2px)}
 kbd { font:12px/20px "Segoe UI",sans-serif; color:var(--sub); white-space:nowrap }
 /* 外层只定位。把手和工具栏共用一个中心点，折叠不改变布局或命中区域。 */
 #dock { position:absolute; width:calc(var(--rail-width) + var(--edge-gap)); user-select:none; --out:-120%; --offset:var(--edge-gap) }
@@ -141,7 +142,7 @@ form input { margin-top:6px }
     .row { padding:10px 6px; gap:6px }
     .row kbd { display:none }
     .row .tool { width:24px }
-    .row .logo { width:20px; height:20px }
+    .row .logo { --size:20px }
     .row .grip { width:14px }
     .query input, form input.field { font-size:16px }
 }
@@ -159,9 +160,12 @@ form input { margin-top:6px }
 .pick-item input {appearance:auto; width:16px; height:16px; flex:none; cursor:pointer; accent-color:var(--accent)}
 .quick-label {font-size:12px; color:var(--sub); padding:3px 6px; margin-top:3px}
 .batch {gap:1px}
-.batch .choice {gap:6px; padding:9px 6px}
-.batch .choice svg {color:var(--accent); width:17px}
-.batch .choice .logo {width:17px; height:17px; font-size:11px}
+.batch .choice {gap:6px; padding:9px 10px}
+.batch .choice .grow {margin-left:8px}
+.batch .choice svg {color:var(--accent); width:18px; height:18px}
+.batch .choice .logo {--size:16px}
+.batch .choice svg:last-child {width:15px; height:15px; color:var(--sub)}
+.pick-item .logo {--size:18px}
 .batch .choice:hover svg {color:var(--strong)}
 .batch-more {justify-self:center}
 .quick-label .text {padding-block:1px}

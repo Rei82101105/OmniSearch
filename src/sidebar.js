@@ -52,7 +52,7 @@
         svg.setAttribute('stroke', 'currentColor');
         svg.setAttribute('stroke-linecap', 'round');
         svg.setAttribute('stroke-linejoin', 'round');
-        svg.setAttribute('stroke-width', key === 'grip' ? '3.2' : '1.9');
+        svg.setAttribute('stroke-width', key === 'grip' || key === 'more' ? '3.2' : '1.9');
         svg.setAttribute('aria-hidden', 'true');
         path.setAttribute('d', paths[key]);
         svg.append(path);
@@ -78,7 +78,6 @@
                 if (box.textContent.length > 1) box.style.fontSize = '10px';
             }
         };
-        fallback();
         const asset = engine.builtin && engine.logoFile && chrome.runtime.getURL('sites/'+engine.logoFile);
         if (asset || engine.icon) {
             const img = el('img');
@@ -92,8 +91,9 @@
                 ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(engine.icon) : engine.icon);
             box.classList.add('art');
             if (asset) box.classList.add('site');
-            box.replaceChildren(img);
-        }
+            if (asset && engine.backplate) box.classList.add('backplate');
+            box.append(img);
+        } else fallback();
         return box;
     }
 

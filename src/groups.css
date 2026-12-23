@@ -1,30 +1,42 @@
 /* 排序手柄与放置位置 */
 .g-sortable { position:relative; cursor:grab; user-select:none }
-.g-grip { display:grid; place-items:center; width:20px; height:36px; flex:none; color:var(--sub); touch-action:none }
+.g-grip { display:grid; place-items:center; width:20px; height:36px; flex:none; color:var(--quiet); touch-action:none }
+.g-grip svg { width:16px; height:16px }
+.g-sortable:hover .g-grip { color:var(--sub) }
 .g-dragging { cursor:grabbing; opacity:.6; background:var(--tint) }
 .g-before::after,.g-after::after { content:""; position:absolute; left:0; right:0; height:3px; background:var(--accent); border-radius:4px }
 .g-before::after { top:0 }
 .g-after::after { bottom:0 }
 
 /* 搜索组 */
-.page-head.g-head { align-items:center; flex-wrap:wrap; gap:8px }
-.g-head .muted { width:100%; font-size:13px }
-.g-grid { display:grid; grid-template-columns:20px 44px minmax(0,1fr) 110px 88px; gap:10px; align-items:center; padding:0 6px }
-.g-labels { height:42px; text-align:center; border-top:1px solid var(--line); font-size:13px; font-weight:600 }
-.g-labels span:first-child { grid-column:span 3; text-align:left }
-.g-list { border-bottom:1px solid var(--line) }
-.g-row { min-height:74px; border-top:1px solid var(--line); padding-block:10px }
-.g-row:hover,.g-row.g-saved,.g-member:hover,.g-option:hover { background:var(--tint) }
-.g-symbol { display:grid; place-items:center; height:44px; background:var(--tint); border-radius:10px; color:var(--accent) }
-.g-symbol svg { width:27px; height:27px }
-.g-row strong { font-size:16px }
-.g-badge { flex:none; border:1px solid var(--quiet); color:var(--sub); border-radius:5px; padding:0 6px; font-size:11px }
-.g-samples { margin-top:5px; gap:12px; font-size:13px }
-.g-samples .line { gap:5px }
+.page-head.g-head { flex-wrap:wrap; gap:12px; margin-bottom:16px }
+.g-head h2 { margin-right:auto }
+.g-head .findbox { flex:1; max-width:272px; height:36px; font-size:13px }
+.g-head .findbox svg { width:17px; height:17px }
+.g-head .btn { min-height:36px }
+.g-grid { display:grid; grid-template-columns:20px 36px minmax(0,1fr) 110px 88px; gap:12px; align-items:center; padding:0 8px }
+.g-labels { min-height:38px; text-align:center; background:var(--panel); color:var(--sub);
+    border-radius:8px; font-size:12px; font-weight:500 }
+.g-labels > span:first-child { grid-column:span 3; padding-left:32px; text-align:left }
+.g-hint { color:var(--sub); font-weight:400; border-left:1px solid var(--line); padding-left:10px; line-height:1.15 }
+.g-row { min-height:72px; padding-block:11px }
+.g-row + .g-row { border-top:1px solid color-mix(in srgb,var(--line) 72%,transparent) }
+.g-row:hover,.g-member:hover,.g-option:hover { background:var(--soft) }
+.g-row.g-saved { background:var(--tint) }
+.g-symbol { display:grid; place-items:center; width:100%; aspect-ratio:1; background:var(--soft); border-radius:10px; color:var(--accent) }
+.g-row:hover .g-symbol { background:var(--tint) }
+.g-symbol svg { width:20px; height:20px }
+.g-name-row { gap:8px }
+.g-row strong { font-size:15px; line-height:22px }
+.g-badge,.g-extra { flex:none; background:var(--wash); color:var(--sub); border-radius:5px; padding:0 6px; font-size:11px; line-height:18px }
+.g-samples { margin-top:4px; gap:4px 14px; flex-wrap:wrap }
+.g-samples .line { gap:5px; max-width:100% }
 .g-row .toggle { justify-self:center }
 .g-tools,.g-menu { justify-content:center }
 .g-menu { grid-column:1 / -1; flex-wrap:wrap; justify-content:flex-end; gap:6px }
-.g-row .text,.g-success .text { font-size:14px; font-weight:600 }
+.g-row .text,.g-success .text { font-size:13px; font-weight:500; min-height:32px }
+.g-tools { gap:6px }
+.g-tools .text { padding-inline:7px }
 .g-success { position:sticky; bottom:0; width:min(100%,500px); margin:26px auto 0; border:1px solid var(--accent);
     padding:5px 8px 5px 14px; color:var(--ink); background:var(--tint); border-radius:8px }
 .g-check { border:2px solid currentColor; border-radius:50%; width:21px; height:21px; color:var(--accent);
@@ -35,7 +47,7 @@
 .text.g-back { padding:0; font-size:14px; color:var(--sub) }
 .g-title { padding:13px 0 10px; gap:5px; border-bottom:1px solid var(--line) }
 .g-icon.tool { color:var(--accent); width:36px; height:36px }
-.g-icon.tool svg { width:32px; height:32px }
+.g-icon.tool svg { width:24px; height:24px }
 .g-icons { padding:8px 0; flex-wrap:wrap; gap:4px }
 .g-icons [aria-pressed=true],.btn.g-reset {
     color:var(--accent); background:var(--tint); border-color:transparent; font-weight:600 }
@@ -55,7 +67,7 @@
 .g-option,.g-member { width:100%; border-radius:0; text-align:left; min-height:41px; padding:4px; gap:10px; font-weight:500 }
 .g-option + .g-option,.g-member + .g-member { border-top:1px solid var(--line) }
 .g-option:focus-visible { outline-offset:-2px }
-.g-pane .logo { width:25px; height:25px }
+.g-member .logo { --size:20px }
 .g-option > svg { color:var(--accent); margin-right:5px }
 .g-option .grow strong,.g-option .grow small {display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .g-option .grow strong {font-size:14px; font-weight:500}
@@ -64,7 +76,6 @@
 .g-list.searching .g-row,.g-list.searching .g-grip {cursor:default}
 .g-list.searching .g-grip {opacity:.25}
 .g-list.searching .g-menu .text:nth-child(-n+2) {display:none}
-.g-head .findbox {flex:1; max-width:300px}
 .g-member { min-height:46px; gap:5px; padding-inline:1px }
 .g-member .logo { margin:0 6px }
 .g-member .tool { width:25px }
@@ -76,20 +87,33 @@
 @media(hover:hover) and (pointer:fine) {
     .g-member:not(:hover,:focus-within) .g-move { opacity:0 }
 }
+@media(max-width:960px) {
+    .g-head .findbox { padding-inline:9px; gap:6px }
+    .g-labels > span:first-child { padding-left:26px }
+    .g-grid { grid-template-columns:18px 34px minmax(0,1fr) 94px 78px; gap:8px; padding-inline:4px }
+    .g-samples { column-gap:10px }
+    .g-tools { gap:2px }
+}
 @media(max-width:760px) {
     .g-grid { grid-template-columns:19px 36px minmax(0,1fr) 88px 74px; padding-inline:1px; gap:6px }
-    .g-tools { gap:2px }
-    .g-symbol { height:36px }
-    .g-symbol svg { width:24px; height:24px }
+    .g-labels > span:first-child { padding-left:25px }
+    .g-symbol svg { width:19px; height:19px }
     .g-pane { padding-inline:10px }
 }
 @media(max-width:580px) {
+    .page-head.g-head { gap:10px 4px; margin-bottom:10px }
+    .g-head .findbox { order:1; flex-basis:100%; max-width:none }
+    .g-actions { gap:6px }
     .g-head .btn,.g-footer .btn,.g-reset.btn { padding-inline:10px }
     .g-labels { display:none }
-    .g-row { grid-template-columns:19px 33px minmax(0,1fr) auto auto }
+    .g-row { grid-template-columns:16px 32px minmax(0,1fr) auto auto; padding-block:8px; row-gap:1px }
+    .g-row .g-grip { width:16px }
+    .g-tools .text { padding-inline:4px }
     .g-row .grow { display:contents }
     .g-row .g-grip,.g-row .g-symbol { grid-row:span 2 }
-    .g-samples { grid-column:3 / -1; grid-row:2; margin-top:0; gap:6px; font-size:12px }
+    .g-samples { grid-column:3 / -1; grid-row:2; margin-top:0; gap:9px; font-size:12px }
+    .g-samples .line { gap:4px }
+    .g-samples .logo { --size:15px }
     .g-row strong { font-size:14px }
     .g-badge { display:none }
     .g-success { padding:4px; gap:4px }
@@ -102,4 +126,10 @@
     .g-pane { height:290px }
     .g-pane + .g-pane { height:230px; border:0; border-top:1px solid var(--line) }
     .g-footer { position:sticky; bottom:0; background:var(--paper); padding:8px 0; gap:6px }
+}
+@media(max-width:400px) {
+    .g-head .btn { padding-inline:8px }
+    .g-actions .btn:first-child svg { display:none }
+    .g-head .library-total { display:none }
+    .g-samples { gap:4px 7px }
 }

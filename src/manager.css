@@ -39,7 +39,7 @@ section .muted {font-size:13px}
 section .soft {background:var(--tint); color:var(--accent); border-color:transparent}
 section .soft:hover {background:var(--strong); color:white}
 section .confirm {margin-bottom:12px; border:1px solid var(--line)}
-section .logo {width:24px; height:24px; border-radius:6px}
+section .logo {--size:22px}
 section form {margin-top:24px}
 dialog input[type=checkbox]:not(.switch),dialog input[type=radio] {appearance:auto; width:16px; height:16px; flex:none; cursor:pointer; accent-color:var(--accent)}
 .findbox {height:38px; border:1px solid var(--line); color:var(--sub); padding:0 12px; border-radius:8px; background:var(--paper)}
@@ -69,7 +69,8 @@ dialog input[type=checkbox]:not(.switch),dialog input[type=radio] {appearance:au
 .sample-rail .tool {width:36px; height:34px}
 .sample-rail .located {background:var(--tint); box-shadow:inset 2px 0 var(--accent)}
 .sample-rail svg:first-child {color:var(--accent)}
-.sample-rail .logo {width:20px; height:20px}
+.sample-rail .logo {--size:20px}
+.fav-name small {font-weight:400}
 .sample-rail .divider {margin:0}
 section:has(.library-layout) {display:flex; flex-direction:column; padding-bottom:12px}
 .library-total {font-size:13px; font-weight:500; vertical-align:middle; color:var(--sub); background:var(--wash); border-radius:10px; padding:2px 9px; margin-left:10px}
@@ -148,9 +149,9 @@ section:has(.library-layout) {display:flex; flex-direction:column; padding-botto
 .platform {position:relative; display:grid; align-items:center; grid-template-columns:minmax(0,1.12fr) minmax(0,1.4fr) minmax(0,.65fr) auto; gap:10px; min-height:68px; padding:10px 7px}
 .platform + .platform {border-top:1px solid color-mix(in srgb,var(--line) 72%,transparent)}
 .platform:hover,.platform:focus-within {background:var(--soft)}
-.platform .logo {width:30px; height:30px}
-.platform-info {gap:13px}
-.platform-info small {margin-top:3px}
+.platform .logo {--size:24px}
+.platform-info {gap:12px}
+.platform-info small {margin-top:2px}
 .platform-actions .favorite {color:var(--quiet)}
 .platform-actions .favorite[aria-pressed=true] {color:var(--accent)}
 .platform strong,.platform small {display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
@@ -182,7 +183,7 @@ section:has(.library-layout) {display:flex; flex-direction:column; padding-botto
     .platform .tags {grid-row:3}
     .platform-meta {grid-row:2; grid-column:1/-1; display:flex; align-items:center; flex-wrap:wrap}
     .platform .tool {width:24px}
-    .platform .logo {width:23px; height:23px}
+    .platform .logo {--size:20px}
     .platform-actions {gap:1px}
     .platform-info {gap:6px}
 }
@@ -209,7 +210,7 @@ section[data-page=presets] {display:flex; flex-direction:column; padding-bottom:
 .preset-card:has(.btn.soft:hover) {background:var(--soft)}
 .preset-card > .line:first-child svg {width:32px; height:32px; color:var(--accent); background:var(--soft); border-radius:9px; padding:6px}
 .preset-card .samples {padding-block:2px; gap:8px 14px}
-.preset-card .samples .line {gap:6px}
+.preset-card .samples .line {gap:5px}
 .preset-card h3 {font-size:15px}
 .preset-card > .line:last-child {min-height:44px}
 .preset-card .line small {margin-top:0}
@@ -219,7 +220,8 @@ section[data-page=presets] .subtabs .filter {gap:8px}
 .filter[aria-pressed=true] .preset-count {background:var(--tint)}
 .samples {flex-wrap:wrap; row-gap:5px; font-size:13px}
 .samples .line {gap:5px; overflow-wrap:anywhere}
-.samples .logo {height:19px; width:19px; font-size:12px}
+.samples .logo,.g-samples .logo {--size:16px}
+.preset-card .samples,.g-samples {color:var(--sub); line-height:20px; font-size:13px}
 .preset-card > .line:last-child {margin-top:auto; border-top:1px solid var(--line); padding-top:9px}
 .preset-card .text {padding-left:0}
 .bundle {display:grid; gap:16px; grid-template-columns:min(33%,220px) minmax(0,1fr); min-height:0; flex:1}
@@ -255,7 +257,7 @@ section[data-page=presets] .subtabs .filter {gap:8px}
 .theme-mini.auto .mini-paper {background:linear-gradient(90deg,#fff 50%,#31363d 50%)}
 .mini-paper::before {content:''; display:block; border:1px solid #2289ef; height:10px; border-radius:6px; margin-bottom:6px}
 .mini-paper .line {margin-bottom:4px}
-.mini-paper .logo {width:11px; height:11px; border-radius:2px; font-size:7px!important}
+.mini-paper .logo {--size:11px; border-radius:2px; font-size:7px!important}
 .mini-text {background:#969fb2; opacity:.6; width:70%; height:4px; border-radius:4px}
 .setting,.setting + .setting {padding:10px 0; min-height:54px}
 .setting .field {width:160px; min-width:0}

@@ -30,14 +30,15 @@ for (const file of Object.values(manifest.icons)) emit(file,readFileSync(join(__
 
 const routes = src('routes');
 const logos = require('./assets/sites.json');
+const backplates = new Set(require('./assets/dark-theme-backplates.json'));
 const platforms = require('./tools/platforms.cjs').map(item => {
     const file = logos[item.id]?.file;
     if (!file || !/^[\w-]+\.(png|jpg|ico)$/.test(file)) throw Error('缺少站点图标 '+item.id);
     emit('sites/'+file,readFileSync(join(__dirname,'assets/sites',file)));
-    return {...item,logoFile:file};
+    return {...item,logoFile:file,backplate:backplates.has(item.id) || undefined};
 });
 const templates = Object.fromEntries(platforms.map(({id,url}) => [id,url]));
-const sidebarPlatforms = platforms.map(({id,name,url,color,mark,ink,logoFile}) => ({id,name,url,color,mark,ink,logoFile}));
+const sidebarPlatforms = platforms.map(({id,name,url,color,mark,ink,logoFile,backplate}) => ({id,name,url,color,mark,ink,logoFile,backplate}));
 function bundle(file, parts, async = false) {
     emit(file, [async ? '(async () => {' : '(() => {', "    'use strict';", ...parts, '})();',''].join('\n'));
 }
