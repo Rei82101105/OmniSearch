@@ -20,6 +20,7 @@
     }
 
     function onKeyDown(e) {
+        if (!hasManagementTools && globalThis.omniManager) return;
         if (!e.isTrusted || dialog.open || e.defaultPrevented || e.isComposing || dragging) return;
         if (e.key === 'Escape') {
             if (!quick.hidden) closeQuick(true);
@@ -70,6 +71,15 @@
 
     // 滚动条可在异步内容加载后出现，此时 window 不一定触发 resize。
     const boundsObserver = new ResizeObserver(() => { hideTip(); place(); });
+    function detachUI() {
+        boundsObserver.disconnect();
+        document.removeEventListener('keydown',onKeyDown);
+        document.removeEventListener('keyup',onKeyUp);
+        document.removeEventListener('pointerdown',onPointerDown,true);
+        window.removeEventListener('blur',onBlur);
+        darkMedia.removeEventListener('change',applyTheme);
+        host.remove();
+    }
     function syncVisibility(refresh = false) {
         const here = new URL(location.href);
         const active = isManager || read('scope','matched') === 'all' || matchesPreset(here) || !!currentEngine(here);
@@ -80,13 +90,7 @@
             onBlur();
             // 在普通页面切回「仅生效网址」时允许用户先完成其他设置。
             if (dialog.open) return;
-            boundsObserver.disconnect();
-            document.removeEventListener('keydown',onKeyDown);
-            document.removeEventListener('keyup',onKeyUp);
-            document.removeEventListener('pointerdown',onPointerDown,true);
-            window.removeEventListener('blur',onBlur);
-            darkMedia.removeEventListener('change',applyTheme);
-            host.remove();
+            detachUI();
             return;
         }
         if (!host.isConnected) {
@@ -128,4 +132,5 @@
         if (isManager) refreshManager(changed);
     });
     syncVisibility();
-    if (isManager) openSettings(location.hash.slice(1));
+    if (isManager) openSettings(initialPage);
+    return true;

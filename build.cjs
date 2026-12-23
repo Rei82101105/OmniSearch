@@ -43,17 +43,22 @@ function buildUI(manager) {
     const css = manager ? ['base','manager','groups','backup'] : ['base'];
     const styles = css.map(name => read('src/'+name+'.css')).join('\n');
     const pages = ['helpers','manager','library','presets','groups','preferences','backup'];
-    bundle(manager ? 'options.js' : 'content.js', [
+    const parts = [
         manager ? '' : '    if (globalThis.omniSidebar || window !== top) return;\n    globalThis.omniSidebar = true;',
         '    const hasManagementTools = '+manager+';',
-        "    const isManager = hasManagementTools && location.protocol === 'chrome-extension:';",
+        ...(manager ? [] : ['    const initialPage = null;']),
+        '    const isManager = !!initialPage;',
+        "    const overlay = isManager && location.protocol !== 'chrome-extension:';",
         routes, ext('storage'), ext('client'), src('builtins'),
         manager ? src('catalog') : '    const catalog = '+JSON.stringify(sidebarPlatforms)+';',
         src('engines'), src('model'), '    const styles = '+JSON.stringify(styles)+';',
         src('sidebar'), src('quick'),
         ...(manager ? [src('recommendations'),...pages.map(src)] : [ext('content')]),
         src('events')
-    ],true);
+    ];
+    if (manager) {
+        bundle('options.js', ['    async function startManager(initialPage) {', ...parts, '    }', ext('manager')]);
+    } else bundle('content.js',parts,true);
 }
 buildUI(false);
 buildUI(true);

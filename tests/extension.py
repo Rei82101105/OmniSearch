@@ -13,6 +13,7 @@ EXTENSION = Path(__file__).resolve().parents[1] / 'dist' / 'OmniSearch'
 HOST = '#search-switcher-container'
 TERM = '索尼耳机 + C++ & CSS'
 BAIDU = 'https://www.baidu.com/s?wd=' + quote(TERM)
+GOOGLE = 'https://www.google.com/search?q=' + quote(TERM)
 ORDINARY = 'https://example.org/article?q=private'
 CUSTOM = 'https://docs.example.org/find?q=notes'
 BILI = 'https://www.bilibili.com/'
@@ -39,7 +40,7 @@ def browser(playwright, profile):
         request = route.request
         url = urlsplit(request.url)
         if request.method != 'GET' or request.resource_type != 'document' or (
-                request.url not in (BAIDU, BILI, ORDINARY, CUSTOM) and url.hostname not in TARGETS):
+                request.url not in (BAIDU, GOOGLE, BILI, ORDINARY, CUSTOM) and url.hostname not in TARGETS):
             errors.append(f'Unexpected HTTP request: {request.method} {request.url}')
             route.abort()
             return
@@ -192,17 +193,50 @@ def check_search(context, options):
     google = urlsplit(options.evaluate('targets[6]'))
     assert google.hostname == 'www.google.com' and parse_qs(google.query)['q'] == [TERM]
     print('PASS native group and single-engine keyboard shortcuts')
+    source.bring_to_front()
     source.locator('#rail .mark').click()
-    with context.expect_page() as manager:
-        source.locator('#quick [aria-label="管理"]').click()
-    expect(manager.value.locator('section[data-page=groups]')).to_be_visible()
-    assert manager.value.url.endswith('/options.html#groups')
-    manager.value.close()
-    print('PASS quick search opens the group editor in extension settings')
+    pages = set(context.pages)
+    panel = source.locator('#omnisearch-manager')
+    def inspect_panel(selector=None):
+        return options.evaluate("""async ([url, selector]) => {
+            const [tab] = await chrome.tabs.query({url});
+            const [state] = await chrome.scripting.executeScript({
+                target:{tabId:tab.id}, args:[selector], func:selector => {
+                    const host = document.getElementById('omnisearch-manager');
+                    const root = chrome.dom.openOrClosedShadowRoot(host);
+                    if (selector) {
+                        const box = root.querySelector(selector).getBoundingClientRect();
+                        return [box.x + box.width/2, box.y + box.height/2];
+                    }
+                    return root.querySelector('dialog:modal section')?.dataset.page;
+                }
+            });
+            return state.result;
+        }""", [source.url, selector])
+    source.locator('#queryBox input').fill('还没搜的型号 123')
+    source.locator('#quick [aria-label="管理"]').click()
+    expect(panel).to_have_count(1)
+    assert inspect_panel() == 'groups'
+    assert source.evaluate("document.querySelector('#omnisearch-manager').shadowRoot === null")
+    source.keyboard.press('Escape')
+    expect(panel).to_have_count(0)
+    expect(source.locator('#queryBox input')).to_have_value('还没搜的型号 123')
+    expect(source.locator('#queryBox input')).to_be_focused()
+    source.keyboard.press('Escape')
     source.locator('#rail [aria-label="设置"]').click()
-    options.wait_for_function('() => document.visibilityState === "visible"')
-    expect(options.locator('dialog nav')).to_be_visible()
-    print('PASS settings button reuses the options tab')
+    expect(panel).to_have_count(1)
+    assert inspect_panel() == 'favorites'
+    source.mouse.click(*inspect_panel('nav [data-page="preferences"]'))
+    source.mouse.click(*inspect_panel('[aria-label="深色"]'))
+    expect(source.locator('#omni.dark')).to_have_count(1)
+    source.mouse.click(10,10)
+    expect(panel).to_have_count(0)
+    source.locator('#rail [aria-label="设置"]').click()
+    expect(panel).to_have_count(1)
+    source.mouse.click(*inspect_panel('[aria-label="关闭设置"]'))
+    expect(panel).to_have_count(0)
+    assert set(context.pages) == pages and source.url == BAIDU
+    print('PASS same-page settings, groups deep link, draft restore, Escape and backdrop')
 
 
 def check_spa(context):

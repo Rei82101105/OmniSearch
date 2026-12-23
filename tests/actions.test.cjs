@@ -13,8 +13,11 @@ function worker() {
     let listen;
     const chrome = {
         runtime:{id:sender.id,onMessage:{addListener:fn => listen=fn}},
-        action:{onClicked:{addListener() {}}},
-        scripting:{executeScript:code => calls.push(structuredClone(code))},
+        action:{onClicked:{addListener(fn) { this.click = fn; }}},
+        scripting:{executeScript:code => {
+            calls.push({...code,target:structuredClone(code.target), files:code.files && structuredClone(code.files)});
+            return [{documentId:'doc',result:true}];
+        }},
         tabs:{create:async tab => {
             if (tab.url === 'https://unavailable.example/') throw Error('tab closed');
             calls.push(structuredClone(tab));
@@ -26,8 +29,19 @@ function worker() {
             if (!listen(message,{...sender,...overrides},resolve)) resolve(null);
         });
     }
-    return {send,calls};
+    return {send,calls,action:chrome.action.onClicked};
 }
+
+test('快搜与工具栏只加载当前文档内的管理中心',async () => {
+    const {send,calls,action} = worker();
+    assert.equal((await send({type:'settings',page:'groups'})).ok,true);
+    await action.click(sender.tab);
+    assert.deepEqual(calls[0].files,['options.js']);
+    assert.equal(calls[1].args[0],'groups');
+    assert.deepEqual(calls[2].files,['options.js']);
+    assert.equal(calls[3].args[0],'favorites');
+    assert.deepEqual(calls[3].target,{tabId:12,documentIds:['doc']});
+});
 
 test('只允许本扩展顶层网页请求加载固定侧栏，导航后不能误注入其他文档',async () => {
     const {send,calls} = worker();

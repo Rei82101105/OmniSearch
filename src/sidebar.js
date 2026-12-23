@@ -112,10 +112,11 @@
     }
 
     const host = el('div');
-    host.id = 'search-switcher-container';
-    const root = host.attachShadow({mode:'open'});
+    host.id = overlay ? 'omnisearch-manager' : 'search-switcher-container';
+    const root = host.attachShadow({mode:overlay ? 'closed' : 'open'});
     const app = el('div');
     app.id = 'omni';
+    if (isManager && !overlay) app.classList.add('standalone');
     app.lang = 'zh-CN';
     root.append(el('style', '', styles), app);
 

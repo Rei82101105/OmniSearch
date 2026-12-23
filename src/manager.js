@@ -1,7 +1,8 @@
     const header = el('header','line');
     const heading = brand();
     heading.append(el('span','manager-label','管理中心'));
-    header.append(heading,button('关闭设置','close',() => requestClose()));
+    header.append(heading);
+    if (overlay || !isManager || window === top) header.append(button('关闭设置','close',requestClose));
     const nav = el('nav');
     nav.setAttribute('aria-label','管理中心导航');
     const section = el('section');
@@ -17,6 +18,19 @@
     };
 
     let leaveCheck = null;
+    const resumeQuick = overlay ? globalThis.omniSuspend?.() : null;
+    let previewGroup;
+    function openGroupPreview(id) {
+        dialog.close();
+        if (resumeQuick) previewGroup = id;
+        else openQuick(id);
+    }
+    // 输入名称、录制快捷键时，不把按键继续传给网页的快捷键处理器。
+    if (overlay) {
+        for (const type of ['keydown','keyup','keypress']) {
+            dialog.addEventListener(type, event => event.stopPropagation());
+        }
+    }
     function refreshManager(changed) {
         if (!dialog.open || leaveCheck || section.querySelector('form')) return;
         if (section.dataset.page === 'preferences' ||
@@ -30,21 +44,29 @@
     }
     function requestClose() {
         if (!canLeave()) return;
-        if (isManager) window.close();
+        if (isManager && !overlay) window.close();
         else dialog.close();
     }
     dialog.oncancel = e => {
-        if (isManager || !canLeave()) e.preventDefault();
+        if ((isManager && !overlay) || !canLeave()) e.preventDefault();
     };
     dialog.onclick = e => {
-        if (isManager || e.target !== dialog) return;
+        if ((isManager && !overlay) || e.target !== dialog) return;
         const r = dialog.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) requestClose();
     };
     dialog.onclose = () => {
+        if (dialog.open) return;
         toast.hidden = true;
         leaveCheck = null;
         section.replaceChildren();
+        if (overlay && quick.hidden) {
+            chrome.storage.onChanged.removeListener(receiveSettings);
+            detachUI();
+            delete globalThis.omniManager;
+            resumeQuick?.(previewGroup);
+            return;
+        }
         deferHide();
         syncVisibility();
     };

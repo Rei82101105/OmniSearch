@@ -56,11 +56,6 @@
         items[selected].scrollIntoView({block:'nearest'});
     }
 
-    function openGroupPreview(id) {
-        dialog.close();
-        openQuick(id);
-    }
-
     function searchGroup(group, event, subset, confirmed = false) {
         if (!event.isTrusted) return;
         const members = new Map(allEngines().map(e => [e.id,e]));

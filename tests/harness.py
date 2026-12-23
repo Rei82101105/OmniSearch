@@ -26,3 +26,4 @@ def load_ui(page):
         };
     }""")
     page.evaluate(UI)
+    page.evaluate('() => globalThis.omniOpenManager()')
