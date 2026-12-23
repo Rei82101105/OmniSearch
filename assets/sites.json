@@ -9,9 +9,49 @@
     "origin": "https://dl.acm.org/pb-assets/head-metadata/apple-touch-icon-1574252172393.png",
     "via": "Google favicon cache"
   },
+  "acspubs": {
+    "file": "acspubs.png",
+    "origin": "https://acs.silverchair-cdn.com/Themes/Client/app/img/favicons/v-639302080613679067/favicon-96x96.png",
+    "via": "Google favicon cache"
+  },
+  "adafruit": {
+    "file": "adafruit.png",
+    "origin": "https://cdn-shop.adafruit.com/static/apple-touch-icon-72x72.png",
+    "via": "Google favicon cache"
+  },
+  "adafruitlearn": {
+    "file": "adafruitlearn.png",
+    "origin": "https://learn.adafruit.com/assets/favicon-5362a6c7.ico",
+    "via": "Google favicon cache"
+  },
+  "adobefonts": {
+    "file": "adobefonts.png",
+    "origin": "https://afwebcdn.fonts.adobe.com/assets/apple-touch-icon-6bb8816ebcdf01e54fa23f0cff07714f8296cd5d31ce185fdc3c1d643a253670.png",
+    "via": "Google favicon cache"
+  },
+  "aiaa": {
+    "file": "aiaa.png",
+    "origin": "https://arc.aiaa.org/products/aiaa/releasedAssets/images/favicon/favicon-7d176373eb3515879671c0f1160988dd.ico",
+    "via": "Google favicon cache"
+  },
   "airbnb": {
     "file": "airbnb.png",
     "origin": "https://a0.muscache.com/airbnb/static/icons/apple-touch-icon-76x76-3b313d93b1b5823293524b9764352ac9.png",
+    "via": "Google favicon cache"
+  },
+  "airliners": {
+    "file": "airliners.png",
+    "origin": "https://www.airliners.net/build/images/logo/favicon-194x194.png?v=v4",
+    "via": "Google favicon cache"
+  },
+  "akc": {
+    "file": "akc.png",
+    "origin": "https://www.akc.org/wp-content/uploads/2024/09/favicon-32x32-1.png",
+    "via": "Google favicon cache"
+  },
+  "alldatasheet": {
+    "file": "alldatasheet.jpg",
+    "origin": "https://www.alldatasheet.com/img/favicon.ico",
     "via": "Google favicon cache"
   },
   "allegro": {
@@ -49,6 +89,16 @@
     "origin": "https://anilist.co/img/icons/apple-touch-icon.png",
     "via": "Google favicon cache"
   },
+  "animationforadults": {
+    "file": "animationforadults.png",
+    "origin": "https://www.animationforadults.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "apa": {
+    "file": "apa.png",
+    "origin": "https://www.apa.org/Content/Images/launcher-apa-114.png",
+    "via": "Google favicon cache"
+  },
   "apnews": {
     "file": "apnews.png",
     "origin": "https://apnews.com/apple-touch-icon.png",
@@ -69,9 +119,29 @@
     "origin": "https://podcasts.apple.com/assets/favicon/favicon-180.png",
     "via": "Google favicon cache"
   },
+  "arcgis": {
+    "file": "arcgis.png",
+    "origin": "https://www.arcgis.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "archdaily": {
+    "file": "archdaily.png",
+    "origin": "https://assets.adsttc.com/doodles/flat/favicons/square/Favicon72x72.png",
+    "via": "Google favicon cache"
+  },
+  "archdigest": {
+    "file": "archdigest.png",
+    "origin": "https://www.architecturaldigest.com/verso/static/architecturaldigest-global/assets/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "archpkg": {
     "file": "archpkg.png",
     "origin": "https://archlinux.org/static/archlinux_common_style/apple-touch-icon-72x72.png",
+    "via": "Google favicon cache"
+  },
+  "arduinoforum": {
+    "file": "arduinoforum.png",
+    "origin": "https://europe1.discourse-cdn.com/arduino/optimized/3X/1/f/1f6eb1c9b79d9518d1688c15fe9a4b7cdd5636ae_2_180x180.svg",
     "via": "Google favicon cache"
   },
   "argos": {
@@ -79,9 +149,24 @@
     "origin": "https://www.argos.co.uk/favicon.ico",
     "via": "Google favicon cache"
   },
+  "artstation": {
+    "file": "artstation.png",
+    "origin": "https://www.artstation.com/assets/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "arxiv": {
     "file": "arxiv.png",
     "origin": "https://arxiv.org/static/browse/0.3.4/images/icons/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "askubuntu": {
+    "file": "askubuntu.png",
+    "origin": "https://askubuntu.com/Content/Sites/askubuntu/Img/apple-touch-icon.png?v=e16e1315edd6",
+    "via": "Google favicon cache"
+  },
+  "astronomyse": {
+    "file": "astronomyse.png",
+    "origin": "https://astronomy.stackexchange.com/Content/Sites/astronomy/Img/apple-touch-icon.png?v=9bf016175aaa",
     "via": "Google favicon cache"
   },
   "baiduai": {
@@ -149,6 +234,21 @@
     "origin": "https://www.bestbuy.com/favicon.ico",
     "via": "Google favicon cache"
   },
+  "bicycles": {
+    "file": "bicycles.png",
+    "origin": "https://bicycles.stackexchange.com/Content/Sites/bicycles/Img/apple-touch-icon.png?v=fdfbcdb5a85c",
+    "via": "Google favicon cache"
+  },
+  "bikepacking": {
+    "file": "bikepacking.png",
+    "origin": "https://bikepacking.com/apple-touch-icon.png?v=2",
+    "via": "Google favicon cache"
+  },
+  "bikeradar": {
+    "file": "bikeradar.png",
+    "origin": "https://d2rj6cu2ik1biv.cloudfront.net/thumbnails/32337f2f-7841-4ef6-a233-d1f001580530/web_kiosk_favicon_1.png?appId=32337f2f-7841-4ef6-a233-d1f001580530",
+    "via": "Google favicon cache"
+  },
   "bilimanga": {
     "file": "bilimanga.png",
     "origin": "https://www.bilibili.com/favicon.ico",
@@ -179,6 +279,31 @@
     "origin": "https://www.biorxiv.org/sites/default/files/images/favicon.ico",
     "via": "Google favicon cache"
   },
+  "birdwatching": {
+    "file": "birdwatching.png",
+    "origin": "https://www.birdwatchingdaily.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "blenderartists": {
+    "file": "blenderartists.png",
+    "origin": "https://blenderartists.org/uploads/default/optimized/4X/4/1/1/4118e510bdd20a6de9184915747bbb92df70e5e1_2_180x180.png",
+    "via": "Google favicon cache"
+  },
+  "blenderdocs": {
+    "file": "blenderdocs.png",
+    "origin": "https://docs.blender.org/assets/icons/favicon.svg",
+    "via": "Google favicon cache"
+  },
+  "blendernation": {
+    "file": "blendernation.png",
+    "origin": "https://www.blendernation.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "blenderse": {
+    "file": "blenderse.png",
+    "origin": "https://blender.stackexchange.com/Content/Sites/blender/Img/apple-touch-icon.png?v=2bba687a240f",
+    "via": "Google favicon cache"
+  },
   "bluesky": {
     "file": "bluesky.png",
     "origin": "https://web-cdn.bsky.app/static/apple-touch-icon.png",
@@ -187,6 +312,11 @@
   "boardgamegeek": {
     "file": "boardgamegeek.png",
     "origin": "https://cf.geekdo-static.com/icons/touch-icon180.png",
+    "via": "Google favicon cache"
+  },
+  "boardgameprices": {
+    "file": "boardgameprices.png",
+    "origin": "http://boardgameprices.co.uk/favicon.ico",
     "via": "Google favicon cache"
   },
   "bol": {
@@ -214,10 +344,30 @@
     "origin": "https://cdn.search.brave.com/serp/v3/_app/immutable/assets/favicon-96x96.whEolsYu.png",
     "via": "Google favicon cache"
   },
+  "bricklink": {
+    "file": "bricklink.png",
+    "origin": "https://static.bricklink.com/renovate/img/favicon/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "brickset": {
+    "file": "brickset.png",
+    "origin": "https://brickset.com/assets/images/icons/apple-icon-72x72.png",
+    "via": "Google favicon cache"
+  },
+  "caferacers": {
+    "file": "caferacers.jpg",
+    "origin": "https://www.returnofthecaferacers.com/wp-content/uploads/2018/06/cropped-rocr-emblem-180x180.jpg",
+    "via": "Google favicon cache"
+  },
   "cambridge": {
     "file": "cambridge.jpg",
     "origin": "https://dictionary.cambridge.org/external/images/apple-touch-icon-precomposed.png?version=6.0.84",
     "via": "Google favicon cache"
+  },
+  "camerawiki": {
+    "file": "camerawiki.png",
+    "origin": "https://camera-wiki.org/skins/camera/fork-alpha.png",
+    "via": "direct"
   },
   "canadiantire": {
     "file": "canadiantire.png",
@@ -234,9 +384,39 @@
     "origin": "https://static.canva.com/domain-assets/canva/static/images/apple-touch-120x120-1.png",
     "via": "Google favicon cache"
   },
+  "cartoonbrew": {
+    "file": "cartoonbrew.png",
+    "origin": "https://www.cartoonbrew.com/wp-content/uploads/2018/03/cropped-cropped-favicon-3-150x150.png",
+    "via": "Google favicon cache"
+  },
+  "cartoonresearch": {
+    "file": "cartoonresearch.jpg",
+    "origin": "https://cartoonresearch.com/wp-content/themes/wp-trustme/img/icons/apple-touch-icon-72-precomposed.png",
+    "via": "Google favicon cache"
+  },
+  "casualphotophile": {
+    "file": "casualphotophile.png",
+    "origin": "https://i0.wp.com/casualphotophile.com/wp-content/uploads/2026/01/cropped-CP-Favicon-scaled-1.png?fit=180%2C180&ssl=1",
+    "via": "Google favicon cache"
+  },
   "cctv": {
     "file": "cctv.png",
     "origin": "https://search.cctv.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "cgchannel": {
+    "file": "cgchannel.png",
+    "origin": "http://www.cgchannel.com/wp-content/themes/bebop3/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "chessdom": {
+    "file": "chessdom.png",
+    "origin": "https://www.chessdom.com/wp-content/uploads/2021/04/Chessdomchess2021.png",
+    "via": "Google favicon cache"
+  },
+  "chessgames": {
+    "file": "chessgames.png",
+    "origin": "https://www.chessgames.com/favicon.ico",
     "via": "Google favicon cache"
   },
   "chromewebstore": {
@@ -247,6 +427,26 @@
   "classcentral": {
     "file": "classcentral.png",
     "origin": "https://www.classcentral.com/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "clinicaltrials": {
+    "file": "clinicaltrials.png",
+    "origin": "https://clinicaltrials.gov/assets/favicons/favicon.svg?v=2",
+    "via": "Google favicon cache"
+  },
+  "clipstudiotips": {
+    "file": "clipstudiotips.ico",
+    "origin": "https://tips.clip-studio.com/favicon.ico",
+    "via": "direct"
+  },
+  "closetcore": {
+    "file": "closetcore.png",
+    "origin": "https://blog.closetcorepatterns.com/wp-content/uploads/2021/11/cropped-favicon-180x180.png",
+    "via": "Google favicon cache"
+  },
+  "cmake": {
+    "file": "cmake.png",
+    "origin": "https://cmake.org/favicon.ico",
     "via": "Google favicon cache"
   },
   "cnatw": {
@@ -269,6 +469,21 @@
     "origin": "https://www.cnki.net/favicon.ico",
     "via": "direct"
   },
+  "cnrtl": {
+    "file": "cnrtl.jpg",
+    "origin": "https://www.cnrtl.fr/images/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "codewars": {
+    "file": "codewars.jpg",
+    "origin": "https://cdn.prod.website-files.com/62e3ee10882dc50bcae8d07a/64fdcefd8c5ca2fdb2978b80_Codewars%20256.png",
+    "via": "Google favicon cache"
+  },
+  "coffeese": {
+    "file": "coffeese.png",
+    "origin": "https://coffee.stackexchange.com/Content/Sites/coffee/Img/apple-touch-icon.png?v=3cf53c41be6b",
+    "via": "Google favicon cache"
+  },
   "collins": {
     "file": "collins.png",
     "origin": "https://www.collinsdictionary.com/image/apple-touch-icon.png",
@@ -277,6 +492,11 @@
   "commons": {
     "file": "commons.png",
     "origin": "https://commons.wikimedia.org/static/apple-touch/commons.png",
+    "via": "Google favicon cache"
+  },
+  "cookingse": {
+    "file": "cookingse.png",
+    "origin": "https://cooking.stackexchange.com/Content/Sites/cooking/Img/apple-touch-icon.png?v=3969c75f6e57",
     "via": "Google favicon cache"
   },
   "cookpad": {
@@ -299,6 +519,26 @@
     "origin": "https://d3njjcbhbojbot.cloudfront.net/web/images/favicons/apple-touch-icon-v2-72x72.png",
     "via": "Google favicon cache"
   },
+  "courtlistener": {
+    "file": "courtlistener.png",
+    "origin": "https://storage.courtlistener.com/static/png/apple-touch-icon.bd1491b64e6d.png",
+    "via": "Google favicon cache"
+  },
+  "cplusplus": {
+    "file": "cplusplus.png",
+    "origin": "https://cplusplus.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "cqvip": {
+    "file": "cqvip.ico",
+    "origin": "https://www.cqvip.com/favicon.ico",
+    "via": "direct"
+  },
+  "craftpassion": {
+    "file": "craftpassion.png",
+    "origin": "https://www.craftpassion.com/wp-content/uploads/cropped-favicon-180x180.png",
+    "via": "Google favicon cache"
+  },
   "crates": {
     "file": "crates.png",
     "origin": "https://crates.io/favicon.ico",
@@ -312,6 +552,16 @@
   "csdn": {
     "file": "csdn.png",
     "origin": "https://g.csdnimg.cn/static/logo/favicon32.ico",
+    "via": "Google favicon cache"
+  },
+  "ctext": {
+    "file": "ctext.png",
+    "origin": "https://ctext.org/static/apple-touch-icon-114.png",
+    "via": "Google favicon cache"
+  },
+  "dafont": {
+    "file": "dafont.png",
+    "origin": "https://www.dafont.com/favicon.png",
     "via": "Google favicon cache"
   },
   "dailymotion": {
@@ -359,9 +609,29 @@
     "origin": "https://www.deepl.com/icon?29370e53abcc4a3b",
     "via": "Google favicon cache"
   },
+  "designboom": {
+    "file": "designboom.png",
+    "origin": "https://www.designboom.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "deviantart": {
+    "file": "deviantart.png",
+    "origin": "https://st.deviantart.net/eclipse/icons/pwa/ios-76.png",
+    "via": "Google favicon cache"
+  },
   "devto": {
     "file": "devto.png",
     "origin": "https://media2.dev.to/dynamic/image/width=128,height=,fit=scale-down,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2F8j7kvp660rqzt99zui8e.png",
+    "via": "Google favicon cache"
+  },
+  "dezeen": {
+    "file": "dezeen.png",
+    "origin": "https://www.dezeen.com/app/mu-plugins/dezeen-2026/assets/favicons/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "dicetower": {
+    "file": "dicetower.png",
+    "origin": "https://dicetower.com/sites/default/files/favicon.ico",
     "via": "Google favicon cache"
   },
   "dictcn": {
@@ -369,9 +639,19 @@
     "origin": "http://i1.haidii.com/favicon.ico",
     "via": "Google favicon cache"
   },
+  "digikey": {
+    "file": "digikey.png",
+    "origin": "https://www.digikey.com/-/media/Images/Favicons/FAV32",
+    "via": "Google favicon cache"
+  },
   "discogs": {
     "file": "discogs.png",
     "origin": "https://st.discogs.com/db6f1e86ff9ffe302938882b06fbbb56ca84b201/images/favicon-96x96.png",
+    "via": "Google favicon cache"
+  },
+  "dlmf": {
+    "file": "dlmf.png",
+    "origin": "https://dlmf.nist.gov/style/DLMF-16.png",
     "via": "Google favicon cache"
   },
   "docker": {
@@ -424,6 +704,26 @@
     "origin": "http://duckduckgo.com/static-assets/favicons/DDG-iOS-icon_76x76.png",
     "via": "Google favicon cache"
   },
+  "duden": {
+    "file": "duden.png",
+    "origin": "https://www.duden.de/sites/default/res/apple-touch-icon/72x72.png",
+    "via": "Google favicon cache"
+  },
+  "dwds": {
+    "file": "dwds.png",
+    "origin": "https://www.dwds.de/apple-touch-icon.png?v=QEJw5qWp5M",
+    "via": "Google favicon cache"
+  },
+  "dxengineering": {
+    "file": "dxengineering.png",
+    "origin": "https://www.dxengineering.com/DXE-icon-128.png",
+    "via": "Google favicon cache"
+  },
+  "earthdata": {
+    "file": "earthdata.png",
+    "origin": "https://search.earthdata.nasa.gov/favicon.ico?v=1.1",
+    "via": "Google favicon cache"
+  },
   "eastmoney": {
     "file": "eastmoney.png",
     "origin": "https://so.eastmoney.com/favicon.ico",
@@ -432,6 +732,11 @@
   "ebay": {
     "file": "ebay.png",
     "origin": "https://www.ebay.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "econpapers": {
+    "file": "econpapers.png",
+    "origin": "https://econpapers.repec.org/favicon.ico",
     "via": "Google favicon cache"
   },
   "ecosia": {
@@ -449,14 +754,39 @@
     "origin": "https://www.edx.org/favicon.ico?favicon.1vh56a8iegvde.ico?dpl=v0-295-0-66376ae",
     "via": "Google favicon cache"
   },
+  "electronicsse": {
+    "file": "electronicsse.png",
+    "origin": "https://electronics.stackexchange.com/Content/Sites/electronics/Img/apple-touch-icon.png?v=8ab405a669c4",
+    "via": "Google favicon cache"
+  },
+  "emulsive": {
+    "file": "emulsive.png",
+    "origin": "https://i0.wp.com/emulsive.org/wp-content/uploads/2017/03/favicon.png?fit=180%2C180&ssl=1",
+    "via": "Google favicon cache"
+  },
+  "engineeringse": {
+    "file": "engineeringse.ico",
+    "origin": "https://engineering.stackexchange.com/Content/Sites/engineering/Img/favicon.ico?v=9968a7430b85",
+    "via": "direct"
+  },
   "epicgames": {
     "file": "epicgames.png",
     "origin": "https://store.epicgames.com/favicon.ico",
     "via": "Google favicon cache"
   },
+  "epsg": {
+    "file": "epsg.png",
+    "origin": "https://epsg.io/static/favicon.ico?t=1791885328",
+    "via": "Google favicon cache"
+  },
   "eric": {
     "file": "eric.png",
     "origin": "https://eric.ed.gov/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "espidf": {
+    "file": "espidf.png",
+    "origin": "https://www.espressif.com/sites/all/themes/espressif/favicon.ico",
     "via": "Google favicon cache"
   },
   "espn": {
@@ -474,14 +804,34 @@
     "origin": "https://www.etymonline.com/favicon.ico",
     "via": "Google favicon cache"
   },
+  "euctr": {
+    "file": "euctr.png",
+    "origin": "https://www.ema.europa.eu/themes/custom/ema_theme/favicon.ico",
+    "via": "direct"
+  },
+  "europeana": {
+    "file": "europeana.png",
+    "origin": "https://www.europeana.eu/_nuxt/cf61259352b5abdaf73759aae8e8a819.ico",
+    "via": "Google favicon cache"
+  },
   "europepmc": {
     "file": "europepmc.png",
     "origin": "https://europepmc.org/images/favicon.ico",
     "via": "Google favicon cache"
   },
+  "fab": {
+    "file": "fab.png",
+    "origin": "https://static.fab.com/static/builds/web/dist/frontend/assets/images/common/favicon/70338913b74a889c53cc8105f5e8f9ad-v1.png",
+    "via": "Google favicon cache"
+  },
   "facebook": {
     "file": "facebook.png",
     "origin": "https://z-m-static.xx.fbcdn.net/rsrc.php/yj/r/rvjuhHLwc7B.ico",
+    "via": "Google favicon cache"
+  },
+  "factorio": {
+    "file": "factorio.png",
+    "origin": "https://mods.factorio.com/static/favicon.ico",
     "via": "Google favicon cache"
   },
   "fanqie": {
@@ -494,14 +844,39 @@
     "origin": "https://fbref.com/favicon.ico",
     "via": "Google favicon cache"
   },
+  "fcpeuro": {
+    "file": "fcpeuro.png",
+    "origin": "https://www.fcpeuro.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "fdc": {
+    "file": "fdc.png",
+    "origin": "https://fdc.nal.usda.gov/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "felo": {
     "file": "felo.jpg",
     "origin": "https://felo.ai/icon-square.png",
     "via": "Google favicon cache"
   },
+  "fideratings": {
+    "file": "fideratings.png",
+    "origin": "http://ratings.fide.com/manifest/apple-touch-icon-ipad-76x76.png",
+    "via": "Google favicon cache"
+  },
+  "film35mmc": {
+    "file": "film35mmc.png",
+    "origin": "https://www.35mmc.com/wp-content/themes/35mmc/library/images/favicons/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
   "firefoxaddons": {
     "file": "firefoxaddons.png",
     "origin": "https://addons.mozilla.org/favicon.ico?v=3",
+    "via": "Google favicon cache"
+  },
+  "fitnessse": {
+    "file": "fitnessse.png",
+    "origin": "https://fitness.stackexchange.com/Content/Sites/fitness/Img/apple-touch-icon.png?v=984c3d5a75b9",
     "via": "Google favicon cache"
   },
   "fiverr": {
@@ -519,14 +894,34 @@
     "origin": "https://combo.staticflickr.com/66a031f9fc343c5e42d965ca/67167dd041b0982f0f230dab_flickr-webclip.png",
     "via": "Google favicon cache"
   },
+  "flightgearwiki": {
+    "file": "flightgearwiki.png",
+    "origin": "https://wiki.flightgear.org/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "flightsimto": {
+    "file": "flightsimto.png",
+    "origin": "https://flightsim.to/assets/images/favicon/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
   "flipkart": {
     "file": "flipkart.png",
     "origin": "https://static-assets-web.flixcart.com/batman-returns/batman-returns/p/images/logo_lite-cbb357.png",
     "via": "Google favicon cache"
   },
+  "fluentcpp": {
+    "file": "fluentcpp.png",
+    "origin": "https://www.fluentcpp.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "fnac": {
     "file": "fnac.png",
     "origin": "https://www.fnac.com/Assets/dist/nav/_c10e9f0939c644b9.png",
+    "via": "Google favicon cache"
+  },
+  "fontsinuse": {
+    "file": "fontsinuse.png",
+    "origin": "https://assets.fontsinuse.com/images/icons/apple-touch-icon-76x76.png",
     "via": "Google favicon cache"
   },
   "fontspace": {
@@ -544,9 +939,19 @@
     "origin": "https://fred.stlouisfed.org/favicon.ico",
     "via": "Google favicon cache"
   },
+  "freecadforum": {
+    "file": "freecadforum.png",
+    "origin": "https://forum.freecad.org/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "freecodecamp": {
     "file": "freecodecamp.png",
     "origin": "https://www.freecodecamp.org/icons/icon-72x72.png",
+    "via": "Google favicon cache"
+  },
+  "fstoppers": {
+    "file": "fstoppers.png",
+    "origin": "https://fstoppers.com/favicon/favicon-96x96.png",
     "via": "Google favicon cache"
   },
   "gamefaqs": {
@@ -559,14 +964,44 @@
     "origin": "https://so.gamersky.com/favicon.ico",
     "via": "Google favicon cache"
   },
+  "gardenersworld": {
+    "file": "gardenersworld.png",
+    "origin": "https://www.gardenersworld.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "gardeningse": {
+    "file": "gardeningse.png",
+    "origin": "https://gardening.stackexchange.com/Content/Sites/gardening/Img/apple-touch-icon.png?v=c3ff4009f245",
+    "via": "Google favicon cache"
+  },
+  "gbif": {
+    "file": "gbif.png",
+    "origin": "https://www.gbif.org/favicons/apple-touch-icon-72x72.png",
+    "via": "Google favicon cache"
+  },
+  "gearnews": {
+    "file": "gearnews.png",
+    "origin": "https://www.gearnews.com/app/themes/gearnews/assets/favicons/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
   "genius": {
     "file": "genius.png",
     "origin": "https://assets.genius.com/images/apple-touch-icon.png",
     "via": "Google favicon cache"
   },
+  "geogebra": {
+    "file": "geogebra.png",
+    "origin": "https://www.geogebra.org/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "getyourguide": {
     "file": "getyourguide.png",
     "origin": "https://cdn.getyourguide.com/tf/assets/static/favicons/2026/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "gisstack": {
+    "file": "gisstack.png",
+    "origin": "https://gis.stackexchange.com/Content/Sites/gis/Img/apple-touch-icon.png?v=5bbd8af2ce1b",
     "via": "Google favicon cache"
   },
   "gitee": {
@@ -582,6 +1017,16 @@
   "gitlab": {
     "file": "gitlab.png",
     "origin": "https://about.gitlab.com/images/ico/favicon-192x192.png",
+    "via": "Google favicon cache"
+  },
+  "globalcomix": {
+    "file": "globalcomix.png",
+    "origin": "https://assets.globalcomix.com/static/images/header/homescreen-blaze-f82aeb.png",
+    "via": "Google favicon cache"
+  },
+  "godotdocs": {
+    "file": "godotdocs.png",
+    "origin": "https://docs.godotengine.org/favicon.ico",
     "via": "Google favicon cache"
   },
   "gog": {
@@ -634,6 +1079,21 @@
     "origin": "https://www.gstatic.com/android/market_images/web/favicon_v3.ico",
     "via": "Google favicon cache"
   },
+  "gouletpens": {
+    "file": "gouletpens.png",
+    "origin": "https://www.gouletpens.com/cdn/shop/files/favicon_32x32.png?v=1613184350",
+    "via": "Google favicon cache"
+  },
+  "govuk": {
+    "file": "govuk.png",
+    "origin": "https://www.gov.uk/assets/frontend/govuk-icon-180-be61c7a71ccf37f253ddaf9fc1d6853246b36cd8a1307c9261f0c7229bb6d145.png",
+    "via": "Google favicon cache"
+  },
+  "grabcad": {
+    "file": "grabcad.png",
+    "origin": "https://grabcad.com/static/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "gradleplugins": {
     "file": "gradleplugins.png",
     "origin": "https://plugins.gradle.org/assets/images/31b6e3c2756b1d0d9a4438e79f304707-elephant.ico",
@@ -649,9 +1109,29 @@
     "origin": "https://www.gutenberg.org/gutenberg/favicon.ico",
     "via": "Google favicon cache"
   },
+  "hackaday": {
+    "file": "hackaday.png",
+    "origin": "https://hackaday.com/wp-content/themes/hackaday-2/favicon.ico?v=3",
+    "via": "Google favicon cache"
+  },
   "hackernews": {
     "file": "hackernews.png",
     "origin": "https://news.ycombinator.com/y18.svg",
+    "via": "Google favicon cache"
+  },
+  "hamstack": {
+    "file": "hamstack.png",
+    "origin": "https://ham.stackexchange.com/Content/Sites/ham/Img/apple-touch-icon.png?v=9c25300e5c6d",
+    "via": "Google favicon cache"
+  },
+  "hardcoregaming": {
+    "file": "hardcoregaming.png",
+    "origin": "https://hardcoregaming101.net/wp-content/uploads/2019/06/hg101vertical-120x120.png",
+    "via": "Google favicon cache"
+  },
+  "headphones": {
+    "file": "headphones.png",
+    "origin": "https://headphones.com/cdn/shop/t/233/assets/favicon.ico?v=212996",
     "via": "Google favicon cache"
   },
   "hepsiburada": {
@@ -678,6 +1158,16 @@
     "file": "hfspaces.png",
     "origin": "https://huggingface.co/favicon.ico",
     "via": "Google favicon cache"
+  },
+  "hikingproject": {
+    "file": "hikingproject.png",
+    "origin": "https://www.hikingproject.com/img/hike/favicons/favicon-152.png",
+    "via": "Google favicon cache"
+  },
+  "hodinkee": {
+    "file": "hodinkee.ico",
+    "origin": "https://www.hodinkee.com/favicon.ico",
+    "via": "direct"
   },
   "huggingface": {
     "file": "huggingface.png",
@@ -749,10 +1239,20 @@
     "origin": "https://m.media-amazon.com/images/G/01/imdb/images-ANDW73HA/favicon_iPhone_retina_180x180._CB1582158069_UX76_.png",
     "via": "Google favicon cache"
   },
+  "inaturalist": {
+    "file": "inaturalist.png",
+    "origin": "https://static.inaturalist.org/sites/1-favicon.png?1573071870",
+    "via": "Google favicon cache"
+  },
   "indeed": {
     "file": "indeed.png",
     "origin": "https://www.indeed.com/favicon.png",
     "via": "Google favicon cache"
+  },
+  "inspirehep": {
+    "file": "inspirehep.ico",
+    "origin": "https://inspirehep.net/favicon.ico",
+    "via": "direct"
   },
   "instagram": {
     "file": "instagram.png",
@@ -762,6 +1262,16 @@
   "instructables": {
     "file": "instructables.png",
     "origin": "https://www.instructables.com/assets/img/siteassets/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "internetarchive": {
+    "file": "internetarchive.png",
+    "origin": "http://archive.org/offshoot_assets/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "iplant": {
+    "file": "iplant.png",
+    "origin": "https://www.iplant.cn/images/favicon.ico",
     "via": "Google favicon cache"
   },
   "iqiyi": {
@@ -778,6 +1288,11 @@
     "file": "jd.ico",
     "origin": "https://www.jd.com/favicon.ico",
     "via": "direct"
+  },
+  "jetpens": {
+    "file": "jetpens.png",
+    "origin": "https://static2.jetpens.com/images/a/000/143/143053.png?s=b2bdf6ad4bab6aad3f9e45d053bdd8ac",
+    "via": "Google favicon cache"
   },
   "jisho": {
     "file": "jisho.png",
@@ -819,9 +1334,54 @@
     "origin": "https://kakuyomu.jp/images/brand/favicons/ios-76.png",
     "via": "Google favicon cache"
   },
+  "kanjipedia": {
+    "file": "kanjipedia.png",
+    "origin": "https://www.kanjipedia.jp/common/images/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "kbdfans": {
+    "file": "kbdfans.png",
+    "origin": "https://kbdfans.com/cdn/shop/files/logo_adb01c82-3317-4f63-8388-37bd5db7217c.png?crop=center&height=48&v=1631160647&width=48",
+    "via": "Google favicon cache"
+  },
+  "kdenlivedocs": {
+    "file": "kdenlivedocs.png",
+    "origin": "https://docs.kdenlive.org/en/_static/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "keebtalk": {
+    "file": "keebtalk.png",
+    "origin": "https://www.keebtalk.com/uploads/db8059/optimized/2X/e/e5b59db8d728a5ff22a31e475f6eb6449a3b6cb7_2_180x180.png",
+    "via": "Google favicon cache"
+  },
+  "kewpowo": {
+    "file": "kewpowo.png",
+    "origin": "https://powo.science.kew.org/img/powo-favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "keychron": {
+    "file": "keychron.png",
+    "origin": "https://www.keychron.com/cdn/shop/files/Keychron-logo_cd411b38-300d-493c-b3ef-918c81b20742.png?crop=center&height=180&v=1695261465&width=180",
+    "via": "Google favicon cache"
+  },
   "khan": {
     "file": "khan.png",
     "origin": "https://cdn.kastatic.org/images/apple-touch-icon-72x72-precomposed.new.png",
+    "via": "Google favicon cache"
+  },
+  "kicadforum": {
+    "file": "kicadforum.png",
+    "origin": "https://forum.kicad.info/uploads/default/optimized/1X/b152902ba0cf251be4885741279832757878ebf7_2_180x180.png",
+    "via": "Google favicon cache"
+  },
+  "kingarthur": {
+    "file": "kingarthur.png",
+    "origin": "http://www.kingarthurbaking.com/themes/custom/kaf_nextgenweb/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "knitpicks": {
+    "file": "knitpicks.png",
+    "origin": "https://d2q9kw5vp0we94.cloudfront.net/structure/kp-favicon.ico",
     "via": "Google favicon cache"
   },
   "kogan": {
@@ -833,6 +1393,16 @@
     "file": "kongfz.ico",
     "origin": "https://www.kongfz.com/favicon.ico",
     "via": "direct"
+  },
+  "kotobank": {
+    "file": "kotobank.png",
+    "origin": "https://kotobank.jp/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "kritadocs": {
+    "file": "kritadocs.png",
+    "origin": "https://docs.krita.org/en/_static/favicon.ico",
+    "via": "Google favicon cache"
   },
   "kuaishou": {
     "file": "kuaishou.png",
@@ -859,14 +1429,49 @@
     "origin": "https://www.lazada.co.th/favicon.ico",
     "via": "Google favicon cache"
   },
+  "lcsc": {
+    "file": "lcsc.png",
+    "origin": "https://static.lcsc.com/feassets/pc/images/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "learncpp": {
+    "file": "learncpp.jpg",
+    "origin": "https://www.learncpp.com/blog/wp-content/uploads/learncpp.png",
+    "via": "Google favicon cache"
+  },
+  "leetcode": {
+    "file": "leetcode.png",
+    "origin": "https://leetcode.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "leetcodecn": {
+    "file": "leetcodecn.png",
+    "origin": "https://leetcode.cn/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "legislation": {
+    "file": "legislation.jpg",
+    "origin": "https://www.legislation.gov.uk/images/chrome/apple-touch-icons/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
   "letterboxd": {
     "file": "letterboxd.png",
     "origin": "https://letterboxd.com/favicon.ico",
     "via": "Google favicon cache"
   },
+  "libretro": {
+    "file": "libretro.png",
+    "origin": "https://forums.libretro.com/uploads/default/optimized/2X/0/0d06e7f14bfd63f42f648130a5dc821920a5a243_2_180x180.png",
+    "via": "Google favicon cache"
+  },
   "liepin": {
     "file": "liepin.png",
     "origin": "https://mconcat.lietou-static.com/fe-mobile-h5/v5/static/images/favicon.94f29072.ico",
+    "via": "Google favicon cache"
+  },
+  "linguisticsse": {
+    "file": "linguisticsse.png",
+    "origin": "https://linguistics.stackexchange.com/Content/Sites/linguistics/Img/apple-touch-icon.png?v=e73d3c3a0e44",
     "via": "Google favicon cache"
   },
   "linkedin": {
@@ -879,6 +1484,26 @@
     "origin": "https://www.listennotes.com/static/v4/img/logo/apple-touch-icon.png",
     "via": "Google favicon cache"
   },
+  "loc": {
+    "file": "loc.png",
+    "origin": "https://www.loc.gov/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "lottiefiles": {
+    "file": "lottiefiles.png",
+    "origin": "https://lottiefiles.com/icons/icon-128.png",
+    "via": "Google favicon cache"
+  },
+  "luanti": {
+    "file": "luanti.png",
+    "origin": "https://content.luanti.org/favicon-128.png",
+    "via": "Google favicon cache"
+  },
+  "luogu": {
+    "file": "luogu.png",
+    "origin": "https://fecdn.luogu.com.cn/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "mafengwo": {
     "file": "mafengwo.png",
     "origin": "https://www.mafengwo.cn/favicon.ico",
@@ -887,6 +1512,31 @@
   "magalu": {
     "file": "magalu.png",
     "origin": "https://site-content.magazineluiza.com.br/static/img/default/favicon-cc4cf323.png",
+    "via": "Google favicon cache"
+  },
+  "makerworld": {
+    "file": "makerworld.png",
+    "origin": "https://makerworld.com/favicon_new.png",
+    "via": "Google favicon cache"
+  },
+  "mamainastitch": {
+    "file": "mamainastitch.jpg",
+    "origin": "https://www.mamainastitch.com/wp-content/uploads/2016/08/Etsy-Icon-180x180.jpg",
+    "via": "Google favicon cache"
+  },
+  "mathoverflow": {
+    "file": "mathoverflow.png",
+    "origin": "https://mathoverflow.net/Content/Sites/mathoverflow/Img/apple-touch-icon.png?v=8c5ff8612fb4",
+    "via": "Google favicon cache"
+  },
+  "mathse": {
+    "file": "mathse.png",
+    "origin": "https://math.stackexchange.com/Content/Sites/math/Img/apple-touch-icon.png?v=0ae50baa40ed",
+    "via": "Google favicon cache"
+  },
+  "mathworld": {
+    "file": "mathworld.png",
+    "origin": "https://mathworld.wolfram.com/favicon.ico",
     "via": "Google favicon cache"
   },
   "mdbg": {
@@ -899,6 +1549,11 @@
     "origin": "https://developer.mozilla.org/apple-touch-icon.png",
     "via": "Google favicon cache"
   },
+  "mechanics": {
+    "file": "mechanics.png",
+    "origin": "https://mechanics.stackexchange.com/Content/Sites/mechanics/Img/apple-touch-icon.png?v=7c50290e31da",
+    "via": "Google favicon cache"
+  },
   "medium": {
     "file": "medium.png",
     "origin": "https://miro.medium.com/v2/resize:fill:76:76/10fd5c419ac61637245384e7099e131627900034828f4f386bdaa47a74eae156",
@@ -908,6 +1563,11 @@
     "file": "medlineplus.png",
     "origin": "https://medlineplus.gov/images/touch-icon.png",
     "via": "direct"
+  },
+  "meeplemountain": {
+    "file": "meeplemountain.png",
+    "origin": "https://b1803394.assetcdn.net/2.0/1803394/wp-content/uploads/2018/06/cropped-logo_full-color_512x512-100x100.png?lossy=1&strip=1&webp=1",
+    "via": "Google favicon cache"
   },
   "mercadolibremx": {
     "file": "mercadolibremx.png",
@@ -927,6 +1587,11 @@
   "merriam": {
     "file": "merriam.png",
     "origin": "https://www.merriam-webster.com/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "metmuseum": {
+    "file": "metmuseum.png",
+    "origin": "https://www.metmuseum.org/apple-icon.png?apple-icon.37ak3j96jutub.png",
     "via": "Google favicon cache"
   },
   "mgtv": {
@@ -949,6 +1614,11 @@
     "origin": "https://modrinth.com/favicon-32x32.png",
     "via": "Google favicon cache"
   },
+  "modulargrid": {
+    "file": "modulargrid.png",
+    "origin": "https://modulargrid.net/favicon.png",
+    "via": "Google favicon cache"
+  },
   "moedict": {
     "file": "moedict.png",
     "origin": "https://www.moedict.tw/favicon.ico",
@@ -964,9 +1634,19 @@
     "origin": "https://edu-image.nosdn.127.net/32a8dd2a-b9aa-4ec9-abd5-66cd8751befb.png?imageView&quality=100",
     "via": "Google favicon cache"
   },
+  "mouser": {
+    "file": "mouser.png",
+    "origin": "https://www.mouser.com/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
   "msdmanuals": {
     "file": "msdmanuals.png",
     "origin": "https://www.msdmanuals.cn/_next/static/media/favicon.f7343459.ico",
+    "via": "Google favicon cache"
+  },
+  "msfsforum": {
+    "file": "msfsforum.png",
+    "origin": "https://flightsimulator-forums-cdn.azureedge.net/uploads/default/optimized/4X/c/b/8/cb87e9f32afe55dc06d4e92f70e256ae1d6c9f0c_2_180x180.png",
     "via": "Google favicon cache"
   },
   "musicbrainz": {
@@ -984,6 +1664,16 @@
     "origin": "https://cdn.myanimelist.net/img/sp/icon/apple-touch-icon.png",
     "via": "Google favicon cache"
   },
+  "nasa": {
+    "file": "nasa.png",
+    "origin": "https://www.nasa.gov/wp-content/plugins/nasa-hds-core-setup/assets/favicons/apple-touch-icon-72x72.png",
+    "via": "Google favicon cache"
+  },
+  "nasaads": {
+    "file": "nasaads.png",
+    "origin": "https://scixplorer.org/dark/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
   "nature": {
     "file": "nature.png",
     "origin": "https://www.nature.com/static/images/favicons/nature/apple-touch-icon-f39cb19454.png",
@@ -997,6 +1687,21 @@
   "navermap": {
     "file": "navermap.png",
     "origin": "https://ssl.pstatic.net/static/maps/assets/icons/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "nber": {
+    "file": "nber.png",
+    "origin": "https://www.nber.org/themes/custom/nber/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "ncbigene": {
+    "file": "ncbigene.png",
+    "origin": "https://www.ncbi.nlm.nih.gov/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "ncbiprotein": {
+    "file": "ncbiprotein.png",
+    "origin": "https://www.ncbi.nlm.nih.gov/favicon.ico",
     "via": "Google favicon cache"
   },
   "netease": {
@@ -1019,9 +1724,24 @@
     "origin": "https://www.nhs.uk/static/nhsuk/img/favicons/apple-touch-icon-180x180.15a5044def06.png",
     "via": "Google favicon cache"
   },
+  "nice": {
+    "file": "nice.png",
+    "origin": "https://www.nice.org.uk/icons/icon-120x120.png",
+    "via": "Google favicon cache"
+  },
   "niconico": {
     "file": "niconico.png",
     "origin": "https://resource.video.nimg.jp/web/images/favicon_uni/96.png?re",
+    "via": "Google favicon cache"
+  },
+  "nistwebbook": {
+    "file": "nistwebbook.png",
+    "origin": "https://webbook.nist.gov/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "nofilmschool": {
+    "file": "nofilmschool.png",
+    "origin": "https://assets.rebelmouse.io/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpbWFnZSI6Imh0dHBzOi8vbm9maWxtc2Nob29sLmNvbS9tZWRpYS1saWJyYXJ5L2Zhdmljb24tMTkyeDE5Mi5wbmc_aWQ9MzM2ODYyNjgiLCJleHBpcmVzX2F0IjoxODQ4NDMwMzYyfQ.GwPYOt29Sn7FsJEl2VjuI_TbHAPtGh-i4HUoHXbBVoo/img.jpg?width=192&height=192",
     "via": "Google favicon cache"
   },
   "noon": {
@@ -1039,9 +1759,24 @@
     "origin": "https://www.notion.com/front-static/shared/logos/block-sticker.svg",
     "via": "Google favicon cache"
   },
+  "novelkeys": {
+    "file": "novelkeys.png",
+    "origin": "https://novelkeys.com/cdn/shop/files/Compact_Logo_32x32.png?v=1614288258",
+    "via": "Google favicon cache"
+  },
+  "nowcoder": {
+    "file": "nowcoder.png",
+    "origin": "https://m.nowcoder.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "npm": {
     "file": "npm.png",
     "origin": "https://static-production.npmjs.com/f1786e9b7cba9753ca7b9c40e8b98f67.png",
+    "via": "Google favicon cache"
+  },
+  "ntrs": {
+    "file": "ntrs.png",
+    "origin": "https://ntrs.nasa.gov/favicon.ico",
     "via": "Google favicon cache"
   },
   "nuget": {
@@ -1054,9 +1789,19 @@
     "origin": "https://static01.nyt.com/vi-assets/static-assets/assets/ios-iphone-114x144-PTTpqXor.png",
     "via": "Google favicon cache"
   },
+  "oercommons": {
+    "file": "oercommons.png",
+    "origin": "https://oercommons.org/static/images/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "ollama": {
     "file": "ollama.png",
     "origin": "https://ollama.com/public/icon-64x64.png",
+    "via": "Google favicon cache"
+  },
+  "opengameart": {
+    "file": "opengameart.png",
+    "origin": "https://opengameart.org/sites/all/themes/oga/opengameart2_favicon.ico",
     "via": "Google favicon cache"
   },
   "openlibrary": {
@@ -1074,6 +1819,21 @@
     "origin": "https://www.openrice.com/public/apple-touch-icon-ipad.png",
     "via": "Google favicon cache"
   },
+  "opentoonzdocs": {
+    "file": "opentoonzdocs.png",
+    "origin": "https://opentoonz.readthedocs.io/en/latest/_static/toonz.ico",
+    "via": "Google favicon cache"
+  },
+  "origamime": {
+    "file": "origamime.png",
+    "origin": "https://origami.me/wp-content/uploads/2025/11/cropped-favicon-180x180.png",
+    "via": "Google favicon cache"
+  },
+  "origamirc": {
+    "file": "origamirc.jpg",
+    "origin": "https://origami-resource-center.com/wp-content/uploads/2021/08/cropped-Screenshot-1-180x180.png",
+    "via": "Google favicon cache"
+  },
   "osm": {
     "file": "osm.jpg",
     "origin": "https://www.openstreetmap.org/assets/apple-touch-icon-72x72-63c6fdf3ddf65feebac1c0441bf6a378d1e4bde7107f598ae86733c402895eae.png",
@@ -1089,6 +1849,11 @@
     "origin": "https://ourworldindata.org/apple-touch-icon.png",
     "via": "Google favicon cache"
   },
+  "outdoorsse": {
+    "file": "outdoorsse.png",
+    "origin": "https://outdoors.stackexchange.com/Content/Sites/outdoors/Img/apple-touch-icon.png?v=689a74bb7484",
+    "via": "Google favicon cache"
+  },
   "ozon": {
     "file": "ozon.png",
     "origin": "https://st.ozone.ru/assets/touch-icon-ipad-retina.png",
@@ -1097,6 +1862,11 @@
   "packagist": {
     "file": "packagist.png",
     "origin": "http://packagist.org/favicon.ico?v=1796907310",
+    "via": "Google favicon cache"
+  },
+  "pangaea": {
+    "file": "pangaea.png",
+    "origin": "https://www.pangaea.de/assets/v.2821205aca145ba748c22f5bce847e5f/favicon.ico",
     "via": "Google favicon cache"
   },
   "patents": {
@@ -1109,6 +1879,11 @@
     "origin": "https://fs-a.ecimg.tw/img/icon/24-64x64.ico",
     "via": "Google favicon cache"
   },
+  "perfectdailygrind": {
+    "file": "perfectdailygrind.png",
+    "origin": "https://perfectdailygrind.com/wp-content/uploads/2020/02/cropped-pdg-icon-180x180.png",
+    "via": "Google favicon cache"
+  },
   "perplexity": {
     "file": "perplexity.png",
     "origin": "https://www.perplexity.ai/apple-touch-icon.png",
@@ -1119,9 +1894,34 @@
     "origin": "https://www.petmd.com/favicon.ico",
     "via": "Google favicon cache"
   },
+  "petsse": {
+    "file": "petsse.png",
+    "origin": "https://pets.stackexchange.com/Content/Sites/pets/Img/apple-touch-icon.png?v=f8727af71e0e",
+    "via": "Google favicon cache"
+  },
   "pexels": {
     "file": "pexels.png",
     "origin": "https://static.pexels.com/1/images/meta/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "pexelsvideos": {
+    "file": "pexelsvideos.png",
+    "origin": "https://static.pexels.com/1/images/meta/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "philosophyse": {
+    "file": "philosophyse.png",
+    "origin": "https://philosophy.stackexchange.com/Content/Sites/philosophy/Img/apple-touch-icon.png?v=0f68f488f361",
+    "via": "Google favicon cache"
+  },
+  "philpapers": {
+    "file": "philpapers.png",
+    "origin": "https://philpapers.org/assets/raw/icons/favicon-ppl.gif?",
+    "via": "Google favicon cache"
+  },
+  "physicsse": {
+    "file": "physicsse.png",
+    "origin": "https://physics.stackexchange.com/Content/Sites/physics/Img/apple-touch-icon.png?v=12bcbe40b6e0",
     "via": "Google favicon cache"
   },
   "pinterest": {
@@ -1134,9 +1934,44 @@
     "origin": "https://pixabay.com/apple-touch-icon.png",
     "via": "Google favicon cache"
   },
+  "pixabayvideos": {
+    "file": "pixabayvideos.png",
+    "origin": "https://pixabay.com/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "pixiv": {
+    "file": "pixiv.png",
+    "origin": "https://s.pximg.net/common/images/apple-touch-icon.png?20250206",
+    "via": "Google favicon cache"
+  },
+  "pkmncards": {
+    "file": "pkmncards.jpg",
+    "origin": "https://pkmncards.com/wp-content/uploads/cropped-clefairy-expedition-512-1-180x180.png",
+    "via": "Google favicon cache"
+  },
+  "pmc": {
+    "file": "pmc.png",
+    "origin": "https://cdn.ncbi.nlm.nih.gov/pmc/pd-medc-pmc-cloudpmc-viewer/production/9b1d9d87/var/data/static/img/favicons/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
   "pricehk": {
     "file": "pricehk.png",
     "origin": "https://www.price.com.hk/apple-icon.png?d2f333fdece9907f",
+    "via": "Google favicon cache"
+  },
+  "printables": {
+    "file": "printables.png",
+    "origin": "https://www.printables.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "psychologyse": {
+    "file": "psychologyse.png",
+    "origin": "https://psychology.stackexchange.com/Content/Sites/psychology/Img/apple-touch-icon.png?v=6d44724380ea",
+    "via": "Google favicon cache"
+  },
+  "pubchem": {
+    "file": "pubchem.png",
+    "origin": "https://pubchem.ncbi.nlm.nih.gov/pcfe/favicon/apple-touch-icon.png",
     "via": "Google favicon cache"
   },
   "pubdev": {
@@ -1164,6 +1999,11 @@
     "origin": "https://docs.python.org/3/_static/py.svg",
     "via": "Google favicon cache"
   },
+  "qgisdocs": {
+    "file": "qgisdocs.png",
+    "origin": "https://www.qgis.org/img/favicon/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
   "qidian": {
     "file": "qidian.png",
     "origin": "https://qdfepccdn.qidian.com/www.qidian.com/favicon/qd_icon.ico",
@@ -1173,6 +2013,11 @@
     "file": "qqmusic.png",
     "origin": "https://y.qq.com/favicon.ico?max_age=2592000",
     "via": "Google favicon cache"
+  },
+  "qtdocs": {
+    "file": "qtdocs.png",
+    "origin": "https://d33sqmjvzgs8hq.cloudfront.net/wp-content/themes/oneqt/assets/images/favicon-32x32.png",
+    "via": "direct"
   },
   "quora": {
     "file": "quora.png",
@@ -1184,9 +2029,19 @@
     "origin": "https://www.qwant.com/favicon-64.8128b16d1a5487d88013f871a83e90c4.png",
     "via": "Google favicon cache"
   },
+  "rae": {
+    "file": "rae.png",
+    "origin": "https://dle.rae.es/apple-icon-72x72.png",
+    "via": "Google favicon cache"
+  },
   "rakuten": {
     "file": "rakuten.png",
     "origin": "https://r.r10s.jp/com/img/home/logo/touch_google.png",
+    "via": "Google favicon cache"
+  },
+  "rebrickable": {
+    "file": "rebrickable.jpg",
+    "origin": "https://rebrickable.com/static/img/apple-touch-icon.png?v2",
     "via": "Google favicon cache"
   },
   "reddit": {
@@ -1204,6 +2059,11 @@
     "origin": "https://www.researchgate.net/_next-assets/images/favicon.ico",
     "via": "Google favicon cache"
   },
+  "retrorgb": {
+    "file": "retrorgb.png",
+    "origin": "https://cdn.retrorgb.com/wp-content/uploads/2025/11/06143910/cropped-RetroRGB512-180x180.png",
+    "via": "Google favicon cache"
+  },
   "reuters": {
     "file": "reuters.png",
     "origin": "https://www.reuters.com/pf/resources/images/reuters/favicon/tr_fvcn_kinesis_180x180_v2.png?d=396&mxId=00000000",
@@ -1214,14 +2074,44 @@
     "origin": "https://cdn.reverso.net/context/v83800/images/reverso180.png",
     "via": "Google favicon cache"
   },
+  "rijks": {
+    "file": "rijks.png",
+    "origin": "https://www.rijksmuseum.nl/apple-touch-icon-72x72.png",
+    "via": "Google favicon cache"
+  },
+  "roboticsse": {
+    "file": "roboticsse.png",
+    "origin": "https://robotics.stackexchange.com/Content/Sites/robotics/Img/apple-touch-icon.png?v=2b4dee09af5b",
+    "via": "Google favicon cache"
+  },
+  "rockauto": {
+    "file": "rockauto.png",
+    "origin": "https://www.rockauto.com/Images/mobile/webClip.png",
+    "via": "Google favicon cache"
+  },
+  "rosdocs": {
+    "file": "rosdocs.png",
+    "origin": "https://www.ros.org/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "rottentomatoes": {
     "file": "rottentomatoes.png",
     "origin": "https://www.rottentomatoes.com/assets/pizza-pie/images/favicon.ico",
     "via": "Google favicon cache"
   },
+  "rscpubs": {
+    "file": "rscpubs.png",
+    "origin": "https://rscj.silverchair-cdn.com/Themes/Client/app/img/favicons/v-639302284121589710/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
   "rtings": {
     "file": "rtings.png",
     "origin": "https://i.rtings.com/assets/favicon/current/apple-icon-72x72-7a13be278671e00c595f74e5a241ad69b3f5195d2c3cbdefef6395b589712ae6.png",
+    "via": "Google favicon cache"
+  },
+  "rtlsdr": {
+    "file": "rtlsdr.png",
+    "origin": "https://www.rtl-sdr.com/favicon.ico",
     "via": "Google favicon cache"
   },
   "rubygems": {
@@ -1234,6 +2124,31 @@
     "origin": "https://www.runnersworld.com/_assets/design-tokens/runnersworld/static/images/favicon.7c41e8e.ico",
     "via": "Google favicon cache"
   },
+  "runoob": {
+    "file": "runoob.png",
+    "origin": "https://www.runoob.com/pwa/icon-192.png",
+    "via": "Google favicon cache"
+  },
+  "runrepeat": {
+    "file": "runrepeat.png",
+    "origin": "https://assets.runrepeat.com/img/icons/favicon-96x96.png",
+    "via": "Google favicon cache"
+  },
+  "sakugabooru": {
+    "file": "sakugabooru.png",
+    "origin": "https://www.sakugabooru.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "sarahmaker": {
+    "file": "sarahmaker.png",
+    "origin": "https://sarahmaker.com/wp-content/uploads/2024/07/favicon-150x150.png",
+    "via": "Google favicon cache"
+  },
+  "scalemates": {
+    "file": "scalemates.png",
+    "origin": "https://www.scalemates.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "scholar": {
     "file": "scholar.png",
     "origin": "https://scholar.google.com/favicon.ico",
@@ -1242,6 +2157,21 @@
   "sciencedirect": {
     "file": "sciencedirect.png",
     "origin": "https://www.sciencedirect.com/shared-assets/103/images/favSD.ico",
+    "via": "Google favicon cache"
+  },
+  "scryfall": {
+    "file": "scryfall.jpg",
+    "origin": "https://scryfall.com/apple-touch-icon.png?v=741ac0ed29ea",
+    "via": "Google favicon cache"
+  },
+  "seamwork": {
+    "file": "seamwork.png",
+    "origin": "https://www.seamwork.com/assets/mobile-home-icon-180-e6a1eee85ff4dda7f651e1b81b12d06d11f80f53231a26fcb9238db2f784e14b.png",
+    "via": "Google favicon cache"
+  },
+  "seeedstudio": {
+    "file": "seeedstudio.png",
+    "origin": "https://www.seeedstudio.com/_pub/images/favicon.ico",
     "via": "Google favicon cache"
   },
   "seekau": {
@@ -1264,9 +2194,19 @@
     "origin": "https://www.sephora.com/img/ufe/favicon.ico",
     "via": "Google favicon cache"
   },
+  "serverfault": {
+    "file": "serverfault.png",
+    "origin": "https://serverfault.com/Content/Sites/serverfault/Img/apple-touch-icon.png?v=6c3100d858bb",
+    "via": "Google favicon cache"
+  },
   "seznam": {
     "file": "seznam.png",
     "origin": "https://d32-a.sdn.cz/d_32/c_static_qI_A/oO2vAwAnTpCpx1yETIIlcakR/6179/media/img/seznam-icons/favicon-96x96.png",
+    "via": "Google favicon cache"
+  },
+  "shidian": {
+    "file": "shidian.png",
+    "origin": "https://lf3-static.bytednsdoc.com/obj/eden-cn/ipsaulpjuh_yzj_zlp/ljhwZthlaukjlkulzlp/logo/logo.ico",
     "via": "Google favicon cache"
   },
   "shopeeph": {
@@ -1284,9 +2224,19 @@
     "origin": "https://shopee.tw/favicon.ico",
     "via": "Google favicon cache"
   },
+  "sigidwiki": {
+    "file": "sigidwiki.png",
+    "origin": "https://www.sigidwiki.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "sinanews": {
     "file": "sinanews.png",
     "origin": "http://www.sina.com.cn/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "sketchfab": {
+    "file": "sketchfab.png",
+    "origin": "https://static.sketchfab.com/static/builds/web/dist/static/assets/images/favicon/e59d7f2ff579bbf9d20771b3d4d8c6a7-v2.png",
     "via": "Google favicon cache"
   },
   "smzdm": {
@@ -1314,6 +2264,21 @@
     "origin": "https://a.fsdn.com/con/img/sandiego/logo-180x180.png",
     "via": "Google favicon cache"
   },
+  "spacecom": {
+    "file": "spacecom.png",
+    "origin": "https://vanilla.futurecdn.net/space/1846071/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "spanishdict": {
+    "file": "spanishdict.png",
+    "origin": "https://neodarwin-prod.sdcdns.com/img/common/apple-touch-icons/apple-touch-icon-production.png",
+    "via": "Google favicon cache"
+  },
+  "sparkfun": {
+    "file": "sparkfun.jpg",
+    "origin": "https://www.sparkfun.com/media/favicon/stores/1/favicon.jpg",
+    "via": "Google favicon cache"
+  },
   "spotify": {
     "file": "spotify.png",
     "origin": "https://open.spotifycdn.com/cdn/images/favicon.0f31d2ea.ico",
@@ -1324,6 +2289,11 @@
     "origin": "https://link.springer.com/oscar-static/img/favicons/darwin/apple-touch-icon-6ef0829b9c.png",
     "via": "Google favicon cache"
   },
+  "sprudge": {
+    "file": "sprudge.png",
+    "origin": "https://sprudge.com/wp-content/uploads/2024/02/cropped-sprudge-logo-180x180.png",
+    "via": "Google favicon cache"
+  },
   "sspai": {
     "file": "sspai.png",
     "origin": "https://cdn-static.sspai.com/favicon/sspai.ico",
@@ -1332,6 +2302,11 @@
   "stackoverflow": {
     "file": "stackoverflow.png",
     "origin": "https://stackoverflow.com/Content/Sites/stackoverflow/Img/favicon.svg?v=916c1b91e14c",
+    "via": "Google favicon cache"
+  },
+  "stanfordsep": {
+    "file": "stanfordsep.png",
+    "origin": "https://plato.stanford.edu/favicon.ico",
     "via": "Google favicon cache"
   },
   "startpage": {
@@ -1349,9 +2324,24 @@
     "origin": "https://steamdb.info/static/logos/vector_prefers_schema.svg",
     "via": "Google favicon cache"
   },
+  "steepster": {
+    "file": "steepster.png",
+    "origin": "http://steepster.com/assets/legacy/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "stepstone": {
     "file": "stepstone.png",
     "origin": "https://www.stepstone.de/sharedassets/favicon/core/favicon.png",
+    "via": "Google favicon cache"
+  },
+  "studiobinder": {
+    "file": "studiobinder.png",
+    "origin": "https://www.studiobinder.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "summitracing": {
+    "file": "summitracing.png",
+    "origin": "https://www.summitracing.com/SRE-icon-128.png",
     "via": "Google favicon cache"
   },
   "suning": {
@@ -1364,9 +2354,34 @@
     "origin": "https://superuser.com/Content/Sites/superuser/Img/apple-touch-icon.png?v=0ad5b7a83e49",
     "via": "Google favicon cache"
   },
+  "susd": {
+    "file": "susd.png",
+    "origin": "https://www.shutupandsitdown.com/wp-content/uploads/2019/07/favicon-150.png",
+    "via": "Google favicon cache"
+  },
   "svgrepo": {
     "file": "svgrepo.png",
     "origin": "https://www.svgrepo.com/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "swling": {
+    "file": "swling.png",
+    "origin": "https://swling.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "synthanatomy": {
+    "file": "synthanatomy.png",
+    "origin": "https://synthanatomy.com/wp-content/uploads/2017/06/Synth_Anatomy_Icon_1.png",
+    "via": "Google favicon cache"
+  },
+  "synthtopia": {
+    "file": "synthtopia.png",
+    "origin": "https://www.synthtopia.com/wp-content/uploads/2026/11/synthtopia-favicon-150x150.png",
+    "via": "Google favicon cache"
+  },
+  "szlcsc": {
+    "file": "szlcsc.png",
+    "origin": "https://static.szlcsc.com/ecp/assets/web/static/images/favicon.ico",
     "via": "Google favicon cache"
   },
   "takealot": {
@@ -1379,6 +2394,11 @@
     "origin": "https://img.alicdn.com/tps/i3/T1OjaVFl4dXXa.JOZB-114-114.png",
     "via": "Google favicon cache"
   },
+  "tapas": {
+    "file": "tapas.png",
+    "origin": "https://tapas.io/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "taptap": {
     "file": "taptap.png",
     "origin": "https://www.taptap.cn/favicon.ico",
@@ -1389,14 +2409,39 @@
     "origin": "https://assets.targetimg1.com/static/images/favicon-96x96.png",
     "via": "Google favicon cache"
   },
+  "tatoeba": {
+    "file": "tatoeba.png",
+    "origin": "https://tatoeba.org/favicon.ico?1795848015",
+    "via": "Google favicon cache"
+  },
+  "tcgplayer": {
+    "file": "tcgplayer.png",
+    "origin": "https://www.tcgplayer.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "tencentvideo": {
     "file": "tencentvideo.jpg",
     "origin": "https://media-img.puui.qpic.cn/media_img/0/lena/PIC6lalgv_170_170/0",
     "via": "Google favicon cache"
   },
+  "tesresources": {
+    "file": "tesresources.png",
+    "origin": "https://www.tes.com/themes/custom/tes_marketing/tes-180x180.png",
+    "via": "Google favicon cache"
+  },
   "thesaurus": {
     "file": "thesaurus.png",
     "origin": "https://cdn.thesaurus.com/tcom-favicon-96-wAtSZWOe.png",
+    "via": "Google favicon cache"
+  },
+  "thingiverse": {
+    "file": "thingiverse.png",
+    "origin": "https://cdn.thingiverse.com/site/img/favicons/apple-touch-icon-72x72.png",
+    "via": "Google favicon cache"
+  },
+  "thomann": {
+    "file": "thomann.png",
+    "origin": "https://www.thomann.de/apple-touch-icon-72x72-precomposed.png",
     "via": "Google favicon cache"
   },
   "threads": {
@@ -1444,6 +2489,16 @@
     "origin": "https://static1.teacherspayteachers.com/tpt-frontend/releases/production/current/822a28616093afa2ba8d.png",
     "via": "Google favicon cache"
   },
+  "traceparts": {
+    "file": "traceparts.jpg",
+    "origin": "https://cdn3.traceparts.com/favicon-64x64.png",
+    "via": "Google favicon cache"
+  },
+  "trailrun": {
+    "file": "trailrun.png",
+    "origin": "https://www.trailrunproject.com/img/trailrun/favicons/favicon-152.png",
+    "via": "Google favicon cache"
+  },
   "transfermarkt": {
     "file": "transfermarkt.jpg",
     "origin": "https://www.transfermarkt.com/favicon.ico",
@@ -1479,6 +2534,11 @@
     "origin": "https://abs.twimg.com/responsive-web/client-web/icon-ios.77d25eba.png",
     "via": "Google favicon cache"
   },
+  "ubuntupkg": {
+    "file": "ubuntupkg.png",
+    "origin": "https://packages.ubuntu.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
   "udemy": {
     "file": "udemy.png",
     "origin": "https://www.udemy.com/frontends-logged-out-homepage/favicon.ico",
@@ -1489,9 +2549,29 @@
     "origin": "https://www.ulta.com/favicon.ico",
     "via": "Google favicon cache"
   },
+  "ultimatemoto": {
+    "file": "ultimatemoto.png",
+    "origin": "https://837d4d1a.delivery.rocketcdn.me/wp-content/uploads/2023/12/UltimateMoto_Circle-76x76-1.png",
+    "via": "Google favicon cache"
+  },
   "undata": {
     "file": "undata.png",
     "origin": "https://data.un.org/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "uniprot": {
+    "file": "uniprot.png",
+    "origin": "https://www.uniprot.org/mstile-144x144.png",
+    "via": "Google favicon cache"
+  },
+  "unityassets": {
+    "file": "unityassets.png",
+    "origin": "http://assetstore.unity.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "unixstack": {
+    "file": "unixstack.png",
+    "origin": "https://unix.stackexchange.com/Content/Sites/unix/Img/apple-touch-icon.png?v=5cf7fe716a89",
     "via": "Google favicon cache"
   },
   "unsplash": {
@@ -1509,9 +2589,39 @@
     "origin": "https://www.usajobs.gov/favicon.ico",
     "via": "Google favicon cache"
   },
+  "usgs": {
+    "file": "usgs.png",
+    "origin": "https://www.usgs.gov/themes/custom/usgs_tantalum/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "vam": {
+    "file": "vam.png",
+    "origin": "https://www.vam.ac.uk/assets/favicon/apple-touch-icon-72x72-3c656864b90f9568cd9e2bf78ac86c853ecc0765c3931cfd2c585848f37d0046.png",
+    "via": "Google favicon cache"
+  },
+  "vcpkg": {
+    "file": "vcpkg.png",
+    "origin": "https://vcpkg.io/assets/mark/mark.svg",
+    "via": "Google favicon cache"
+  },
+  "videomaker": {
+    "file": "videomaker.png",
+    "origin": "https://assets.videomaker.com/2019/05/sTmyEDOp-ORQAjEUu-cropped-Videomaker-Favicon-512-x512.jpg",
+    "via": "Google favicon cache"
+  },
   "vimeo": {
     "file": "vimeo.png",
     "origin": "https://f.vimeocdn.com/cms/images/apple-icon.png",
+    "via": "Google favicon cache"
+  },
+  "vlexlaw": {
+    "file": "vlexlaw.png",
+    "origin": "https://case-law.vlex.com/facade-img/clio-glyph.png?t=1793865563569",
+    "via": "Google favicon cache"
+  },
+  "vogons": {
+    "file": "vogons.png",
+    "origin": "http://www.vogons.org/images/apple-touch-icon.png",
     "via": "Google favicon cache"
   },
   "vscode": {
@@ -1529,9 +2639,24 @@
     "origin": "https://s.wanfangdata.com.cn/favicon.ico",
     "via": "direct"
   },
+  "watchuseek": {
+    "file": "watchuseek.jpg",
+    "origin": "https://images.platforum.cloud/logos/watchuseek_com_profile.png?auto=webp&dpr=2&fit=cover&format=png&height=180&optimize=high&width=180",
+    "via": "Google favicon cache"
+  },
   "wattpad": {
     "file": "wattpad.png",
     "origin": "https://www.wattpad.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "webbikeworld": {
+    "file": "webbikeworld.png",
+    "origin": "https://www.webbikeworld.com/wp-content/uploads/2026/12/cropped-wbw-site-icon-512-180x180.png",
+    "via": "Google favicon cache"
+  },
+  "weblio": {
+    "file": "weblio.png",
+    "origin": "https://cdn.weblio.jp/e7/img/favicon/www.png",
     "via": "Google favicon cache"
   },
   "webtoon": {
@@ -1569,6 +2694,11 @@
     "origin": "https://en.wikipedia.org/static/apple-touch/wikipedia.png",
     "via": "Google favicon cache"
   },
+  "wikisourcezh": {
+    "file": "wikisourcezh.png",
+    "origin": "https://zh.wikisource.org/static/favicon/wikisource.ico",
+    "via": "Google favicon cache"
+  },
   "wiktionary": {
     "file": "wiktionary.png",
     "origin": "https://zh.wiktionary.org/static/apple-touch/wiktionary.png",
@@ -1577,6 +2707,11 @@
   "wolfram": {
     "file": "wolfram.png",
     "origin": "https://www.wolframalpha.com/_next/static/images/favicon_b48d893b991ff67016124a4d51822e63.ico",
+    "via": "Google favicon cache"
+  },
+  "wordreference": {
+    "file": "wordreference.jpg",
+    "origin": "http://www.wordreference.com/icon.svg",
     "via": "Google favicon cache"
   },
   "workspace": {
@@ -1592,6 +2727,16 @@
   "worldcat": {
     "file": "worldcat.png",
     "origin": "https://search.worldcat.org/favicons/apple-touch-icon.png",
+    "via": "Google favicon cache"
+  },
+  "wpilib": {
+    "file": "wpilib.png",
+    "origin": "https://docs.wpilib.org/en/stable/_static/FIRSTicon_RGB_withTM.ico",
+    "via": "Google favicon cache"
+  },
+  "xenocanto": {
+    "file": "xenocanto.png",
+    "origin": "https://xeno-canto.org/static/img/favicon-76.png",
     "via": "Google favicon cache"
   },
   "xiachufang": {
@@ -1612,6 +2757,16 @@
   "ximalaya": {
     "file": "ximalaya.png",
     "origin": "https://www.ximalaya.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "xmol": {
+    "file": "xmol.png",
+    "origin": "https://m.x-mol.com/favicon.ico",
+    "via": "Google favicon cache"
+  },
+  "xplane": {
+    "file": "xplane.png",
+    "origin": "https://www.x-plane.com/wp-content/uploads/2022/09/cropped-SocialXP3-1-192x192.png",
     "via": "Google favicon cache"
   },
   "xuetangx": {
@@ -1649,6 +2804,11 @@
     "origin": "https://maps.yastatic.net/s3/front-maps-static/maps-front-maps/static/v57/icons/favicon/apple-touch-icon-180x180.png",
     "via": "Google favicon cache"
   },
+  "yankodesign": {
+    "file": "yankodesign.png",
+    "origin": "https://www.yankodesign.com/images/design_news/2015/07/favicon144.png",
+    "via": "Google favicon cache"
+  },
   "yelp": {
     "file": "yelp.png",
     "origin": "https://s3-media0.fl.yelpcdn.com/assets/srv0/yelp_large_assets/594b78d06612/assets/img/logos/favicon_2025.ico",
@@ -1674,6 +2834,11 @@
     "origin": "https://music.youtube.com/img/favicon_96.png",
     "via": "Google favicon cache"
   },
+  "zbmath": {
+    "file": "zbmath.ico",
+    "origin": "https://www.zentralblatt-math.org/favicon.ico",
+    "via": "direct"
+  },
   "zcool": {
     "file": "zcool.png",
     "origin": "https://m.zcool.com.cn/favicon.ico",
@@ -1688,6 +2853,11 @@
     "file": "zenodo.jpg",
     "origin": "https://zenodo.org/static/apple-touch-icon-120.png",
     "via": "Google favicon cache"
+  },
+  "zephyr": {
+    "file": "zephyr.png",
+    "origin": "https://docs.zephyrproject.org/latest/_static/favicon.png",
+    "via": "direct"
   },
   "zhihu": {
     "file": "zhihu.png",

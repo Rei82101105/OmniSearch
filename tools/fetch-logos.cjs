@@ -16,9 +16,16 @@ const domains = {
     googlemaps:'maps.google.com', yandexmaps:'maps.yandex.com', bingmaps:'maps.bing.com',
     kongfz:'www.kongfz.com', suning:'www.suning.com', rakuten:'www.rakuten.co.jp',
     dangdang:'www.dangdang.com', daum:'www.daum.net', seznam:'www.seznam.cz', naver:'www.naver.com',
-    ieee:'www.ieee.org'
+    ieee:'www.ieee.org', rosdocs:'www.ros.org'
 };
 const official = {
+    camerawiki:'https://camera-wiki.org/skins/camera/fork-alpha.png',
+    zbmath:'https://www.zentralblatt-math.org/favicon.ico',
+    euctr:'https://www.ema.europa.eu/themes/custom/ema_theme/favicon.ico',
+    zephyr:'https://docs.zephyrproject.org/latest/_static/favicon.png',
+    rosdocs:'https://docs.ros.org/en/rolling/_static/favicon.ico',
+    qtdocs:'https://d33sqmjvzgs8hq.cloudfront.net/wp-content/themes/oneqt/assets/images/favicon-32x32.png',
+    engineeringse:'https://engineering.stackexchange.com/Content/Sites/engineering/Img/favicon.ico?v=9968a7430b85',
     dongchedi:'https://p6-dcd.byteimg.com/img/tos-cn-i-dcdx/4fbb15493036489f950935fa4d86dd8e~tplv-dcdx-default:0:0.png',
     bangumi:'https://bgm.tv/img/favicon.ico',
     medlineplus:'https://medlineplus.gov/images/touch-icon.png',
@@ -33,7 +40,7 @@ function format(bytes) {
 }
 async function getIcon(id, domain, cached) {
     const url = cached
-        ? 'https://www.google.com/s2/favicons?domain='+domain+'&sz=64'
+        ? 'https://www.google.com/s2/favicons?'+(id==='iplant'?'domain_url=https://':'domain=')+domain+'&sz=64'
         : official[id] || 'https://'+domain+'/favicon.ico';
     const r = await fetch(url,{signal:AbortSignal.timeout(8000),redirect:cached?'follow':'error'});
     const origin = cached ? r.headers.get('content-location') : url;

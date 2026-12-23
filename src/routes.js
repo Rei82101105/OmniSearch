@@ -30,10 +30,15 @@
         if (template.host !== here.host) return null;
         const path = template.pathname.replace(/\/$/, '');
         const actual = here.pathname.replace(/\/$/, '');
+        if (engine.id === 'shidian' && actual.startsWith('/search/')) {
+            return decodePath(actual.slice('/search/'.length));
+        }
         let query = null;
         if (path.includes('%s')) {
             const raw = templateValue(path, actual);
             if (raw === null) return null;
+            // Pexels 的视频结果也在 /search/ 下，不能将 videos/ 当成图片关键词。
+            if (engine.id === 'pexels' && raw.startsWith('videos/')) return null;
             query = decodePath(raw);
         } else if (path !== actual) return null;
 

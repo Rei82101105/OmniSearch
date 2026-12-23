@@ -7,16 +7,16 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 // 模拟点击快搜，然后让脚本从目标地址识别平台、读回关键词，全程不访问网络。
-const source = ['routes.js', 'builtins.js', 'recommendations.js', 'engines.js', 'model.js']
+const source = ['routes.js', 'builtins.js', 'recommendations.js', 'engines.js', 'model.js', 'presets.js']
     .map(file => fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8')).join('\n');
 const location = { assign(url) { this.href = url; } };
 const quickInput = { value: '' };
 const settings = new Map();
-const { catalog, groupPresets, bundles, original, groupIcons, search, currentEngine, getQuery, matchesEngine, builtins, inCategory } =
+const { catalog, groupPresets, bundles, original, groupIcons, search, currentEngine, getQuery, matchesEngine, builtins, inCategory, presetIndex } =
     vm.runInNewContext(source + `
         const read = (key,fallback) => settings.get(keys[key]) ?? fallback;
         ({ catalog, groupPresets, bundles, original: Object.keys(BUILTIN_ENGINES),
-           groupIcons, search, currentEngine, getQuery, matchesEngine, builtins, inCategory })
+           groupIcons, search, currentEngine, getQuery, matchesEngine, builtins, inCategory, presetIndex })
     `, {
         URL, URLSearchParams, location, queryInput: quickInput, queryEdited: true, quick: { hidden: false },
         settings, isManager:false, catalog:require('../tools/platforms.cjs')
@@ -158,10 +158,14 @@ test('片段内的搜索参数不混入筛选条件，路径式片段仍可读�
 });
 
 test('组合和方案只引用现有平台和组合', () => {
+    const categories = new Set(groupPresets.map(p => p.category));
+    assert.deepEqual(categories,new Set(bundles.map(p => p.category)));
+    assert.deepEqual(groups,new Set(bundles.flatMap(p => p.presets)));
+    assert.equal(new Set(groupPresets.map(p => [...p.ids].sort().join(','))).size,groupPresets.length);
     for (const group of groupPresets) {
-        assert.ok(['日常', '工作', '学习', '娱乐'].includes(group.category), group.id);
+        assert.match(group.category,/^\S{2,4}$/, group.id);
         assert.ok(Object.hasOwn(groupIcons, group.icon), group.id);
-        assert.ok(group.ids.length >= 2, group.id);
+        assert.ok(group.ids.length >= 2 && group.ids.length <= 4, group.id);
         checkReferences(group.id, group.ids, engines);
     }
     assert.equal(groupPresets[0].id, 'shopping');
@@ -171,8 +175,43 @@ test('组合和方案只引用现有平台和组合', () => {
     checkReferences('常用方案', ['minimal', 'daily', 'research', 'developer', 'shopping'],
         new Set(bundles.map(item => item.id)));
     for (const bundle of bundles) {
-        assert.ok(bundle.ids.length > 0, bundle.id);
+        assert.ok(Object.hasOwn(groupIcons, bundle.icon), bundle.id);
+        assert.ok(bundle.ids.length > 0 && bundle.ids.length <= 9, bundle.id);
         checkReferences(bundle.id, bundle.ids, engines);
         checkReferences(bundle.id, bundle.presets, groups);
     }
+});
+
+test('按领域、组名与不同成员的别名找到单组和方案', () => {
+    const {find} = presetIndex(new Map(builtins.map(e => [e.id,e])));
+    for (const [text,category,group,plan] of [
+        ['知网 万方 维普','学术科研','papers','chinese'],
+        ['Ｃ＋＋','软件开发','cplusplus','cpp'],
+        ['鸟鸣','自然户外','birds','field'],
+        ['折纸','收藏手作','origami','craft'],
+        ['无线电','收藏手作','radio','radio'],
+        ['博物馆','人文社科','artifacts','humanities'],
+        ['blender','创意设计','blender','blender']
+    ]) {
+        assert.ok(find(groupPresets,category,text).some(p => p.id === group),text);
+        assert.ok(find(bundles,'全部',text).some(p => p.id === plan),text);
+    }
+    assert.equal(find(groupPresets,'软件开发','折纸').length,0);
+});
+
+test('识典古籍支持搜索框与书名链接，忽略无效的 query 参数', () => {
+    settings.set('omnisearch_enabled_optional',['shidian']);
+    const url = 'https://www.shidianguji.com/search';
+    checkPage(url+'?queryText=孟子','shidian','孟子');
+    checkPage(url+'/%E5%AD%9F%E5%AD%90','shidian','孟子');
+    checkPage(url+'?query=孟子',undefined,'');
+});
+
+test('Pexels 视频与图片可共存，视频未开启时不误读为图片关键词', () => {
+    settings.set('omnisearch_enabled_optional',['pexels']);
+    const url = 'https://www.pexels.com/search/videos/red%20fox/';
+    checkPage(url,undefined,'');
+    settings.set('omnisearch_enabled_optional',['pexels','pexelsvideos']);
+    checkPage(url,'pexelsvideos','red fox');
+    checkPage('https://www.pexels.com/search/videos%2Ffox/','pexels','videos/fox');
 });

@@ -252,6 +252,43 @@ def run(browser):
     close()
     assert page.evaluate('saved.omnisearch_right_gap') == 'gap16'
     print('PASS expanding quick groups, resetting preset, dark theme and right gap')
+    visit()
+    settings()
+    nav('预设中心')
+    assert f('[data-preset]').count() == 12
+    btn('加载更多').click()
+    assert f('[data-preset]').count() == 24
+    btn('自然户外').click()
+    f('#presetSearch').fill('鸟鸣')
+    assert f('[data-preset="birds"]').count() == 1
+    btn('整套方案').click()
+    assert f('#presetSearch').input_value() == '鸟鸣'
+    btn('观鸟与博物').click()
+    assert f('.bundle-group').count() == 4
+    f('.bundle-detail .samples input').first.uncheck()
+    f('.bundle-group input[aria-label="植物分类与分布"]').uncheck()
+    btn('应用方案').click()
+    assert ids()[:4] == ['baidu','google','bing','bilibili']
+    assert 'xenocanto' in ids() and 'inaturalist' not in ids()
+    assert [g['presetId'] for g in groups()] == ['birds','biodiversity','photography']
+    nav('预设中心')
+    btn('整套方案').click()
+    f('#presetSearch').fill('知网 维普')
+    btn('中文文献检索').click()
+    f('input[name=mode]').last.check()
+    for checkbox in f('.samples input').all():
+        checkbox.uncheck()
+    assert btn('应用方案').is_disabled()
+    f('.samples input').first.check()
+    btn('应用方案').click()
+    btn('确认替换').click()
+    assert ids() == ['cnki']
+    assert groups()[0]['ids'] == ['cnki','wanfang','cqvip','baiduxueshu']
+    nav('数据与备份')
+    btn('预览并恢复').first.click()
+    btn('确认恢复').click()
+    assert [g['presetId'] for g in groups()] == ['birds','biodiversity','photography']
+    print('PASS vertical search, selective merge and replace, automatic backup')
     assert not errors, errors
     assert not errors, errors
     print('PASS optional platform matching and exclusions')
