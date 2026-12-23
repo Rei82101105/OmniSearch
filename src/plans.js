@@ -10,7 +10,7 @@
         });
     }
 
-    function planEditor(source,copy,category,domains,byId,back) {
+    function planEditor(source,copy,category,domains,byId,back,fromCurrent) {
         const editing = source?.groups && !copy;
         const engines = allEngines();
         const platforms = new Map(engines.map(e => [e.id,e]));
@@ -103,11 +103,31 @@
         const create = button('新建组','plus',() => editMember(-1),'text');
         row.append(count,create);
         const hint = el('small','');
-        const tabs = filters(['预设组','我的组','推荐引擎'],switchTab,'subtabs');
         const queries = new Map();
-        let tab = '预设组', limit = 30;
+        let tab = '预设组', lastGroup = tab, limit = 30;
         const isEngine = () => tab === '推荐引擎';
-        library.append(tabs,search,choices);
+        const modes = filters(['编辑搜索组','推荐引擎'],value => {
+            switchTab(value === '推荐引擎' ? value : lastGroup);
+        },'subtabs plan-modes');
+        const counters = [...modes.children].map((btn,i) => {
+            const total = el('span','preset-count');
+            btn.prepend(icon(i ? 'pin' : 'layers'));
+            btn.append(total);
+            return total;
+        });
+        const tabs = filters(['预设组','我的组'],switchTab,'subtabs');
+        const sourceHead = el('div','line plan-source');
+        const sourceTitle = el('strong','grow');
+        sourceHead.append(sourceTitle,tabs);
+        const modeRow = el('div','line plan-mode-row');
+        modeRow.append(modes,el('div','grow'));
+        const reset = button('清空筛选','reset',() => {
+            input.value = '';
+            (isEngine() ? engineFilter : groupFilter).value = '全部';
+            input.oninput();
+            input.focus();
+        },'text');
+        library.append(sourceHead,search,choices);
         selection.append(row,list,hint);
         panes.append(library,selection);
         const footer = el('div','line plan-footer');
@@ -116,14 +136,13 @@
         error.setAttribute('role','alert');
         const saveBtn = button('保存方案',null,save,'btn primary');
         footer.append(status,button('取消',null,back,'btn'),saveBtn);
-        root.append(header,info,panes,error,footer);
+        root.append(header,info,modeRow,panes,error,footer);
 
         // 组和引擎仅用增删、替换和排序，保留数组即可。文本字段沿用浏览器的撤销。
         const undo = [], redo = [];
         const undoBtn = button('撤销方案修改','history',() => restore(undo,redo));
         const redoBtn = button('重做方案修改','history',() => restore(redo,undo),'tool g-redo');
-        row.insertBefore(undoBtn,create);
-        row.insertBefore(redoBtn,create);
+        modeRow.append(undoBtn,redoBtn);
         function state() {
             return {ids:[...draft.ids],groups:[...draft.groups],tab};
         }
@@ -138,7 +157,7 @@
             const saved = from.pop();
             draft.ids = saved.ids;
             draft.groups = saved.groups;
-            [...tabs.children].find(btn => btn.getAttribute('aria-label') === saved.tab).click();
+            switchTab(saved.tab);
         }
         function mount() {
             section.replaceChildren(root);
@@ -167,15 +186,19 @@
             }});
         }
         function switchTab(value) {
-            queries.set(tab,input.value);
+            if (value === tab) return render();
+            queries.set(tab,{query:input.value,top:choices.scrollTop,limit});
+            const engineBefore = isEngine();
             tab = value;
-            input.value = queries.get(tab) || '';
+            if (!isEngine()) lastGroup = tab;
+            const previous = queries.get(tab);
+            input.value = previous?.query || '';
             input.placeholder = isEngine() ? '搜索平台、标签或地区' : '搜索组名或平台';
             input.setAttribute('aria-label',input.placeholder);
-            choices.scrollTop = 0;
-            limit = 30;
+            limit = previous?.limit || 30;
             render();
-            list.scrollTop = 0;
+            choices.scrollTop = previous?.top || 0;
+            if (engineBefore !== isEngine()) list.scrollTop = 0;
         }
         input.oninput = groupFilter.onchange = engineFilter.onchange = () => {
             choices.scrollTop = 0;
@@ -200,41 +223,61 @@
                     rows.push(button('加载更多','down',() => { limit += 30; renderOptions(); },'text'));
                     break;
                 }
-                const used = isEngine() ? draft.ids.includes(item.id) : draft.groups.some(g => g.name === item.name);
-                const add = button('添加'+item.name,null,() => {
+                const at = isEngine() ? draft.ids.indexOf(item.id) : draft.groups.findIndex(g => g.name === item.name);
+                const used = at >= 0;
+                const add = button((used ? '定位' : '添加')+item.name,null,() => {
+                    if (used) {
+                        list.children[at].focus({preventScroll:true});
+                        list.children[at].scrollIntoView({block:'nearest'});
+                        return;
+                    }
                     checkpoint();
                     if (isEngine()) draft.ids.push(item.id);
                     else draft.groups.push(snapshot(item));
                     const index = [...choices.children].indexOf(add);
                     render();
                     list.scrollTop = list.scrollHeight;
-                    (choices.children[index+1] || input).focus({preventScroll:true});
+                    choices.children[index]?.focus({preventScroll:true});
                 },'line g-option');
                 const note = isEngine() ? domain(item.url) : members(item);
                 add.replaceChildren(isEngine() ? logo(item) : icon(item.icon || 'layers'),
                     caption(item.name,note),icon(used ? 'check' : 'plus'));
-                add.title = used ? '已在方案中' : item.name+' · '+note;
-                add.disabled = used;
+                add.title = used ? '定位到方案中的「'+item.name+'」' : item.name+' · '+note;
+                if (used) add.classList.add('included');
                 rows.push(add);
             }
-            if (!rows.length) rows.push(el('div','empty',!current.length && tab === '我的组' ?
-                '还没有搜索组，可直接点「新建组」' : '没有匹配项'));
+            if (!rows.length) {
+                const empty = el('div','empty');
+                if (!current.length && tab === '我的组') {
+                    empty.append('还没有自己的搜索组',button('浏览预设组',null,() => switchTab('预设组'),'text'));
+                } else empty.append('没有匹配项',reset);
+                rows.push(empty);
+            }
             choices.replaceChildren(...rows);
         }
         let useCurrent;
         function render() {
             undoBtn.disabled = !undo.length;
             redoBtn.disabled = !redo.length;
-            if (useCurrent) useCurrent.disabled = !!(draft.groups.length || draft.ids.length);
+            if (useCurrent) useCurrent.hidden = !!(draft.groups.length || draft.ids.length);
+            modes.children[0].setAttribute('aria-pressed',String(!isEngine()));
+            modes.children[1].setAttribute('aria-pressed',String(isEngine()));
+            counters[0].textContent = draft.groups.length;
+            counters[1].textContent = draft.ids.length;
+            tabs.hidden = isEngine();
+            sourceTitle.textContent = isEngine() ? '可选平台' : '添加搜索组';
+            for (const btn of tabs.children) btn.setAttribute('aria-pressed',String(btn.getAttribute('aria-label') === tab));
             error.textContent = '';
             renderOptions();
             const items = isEngine() ? draft.ids : draft.groups;
-            count.textContent = (isEngine() ? '推荐引擎' : '方案内的搜索组')+' · '+items.length;
+            count.textContent = isEngine() ? '已选推荐引擎' : '已选搜索组';
             create.hidden = isEngine();
-            hint.textContent = isEngine() ? '应用方案时可逐项勾选，保存不会改变侧栏。' : '拖动调整顺序。编辑只影响这套方案。';
-            status.textContent = draft.groups.length+' 个搜索组 · '+draft.ids.length+' 个推荐引擎';
+            hint.textContent = isEngine() ? '应用时勾选的引擎才会加入侧栏。' : '拖动整行排序，点「编辑」调整组内平台。';
+            hint.hidden = !items.length;
+            status.textContent = '保存到「我的方案」，应用后才会生效';
             const rows = items.map((item,i) => {
                 const row = el('div','line plan-item');
+                row.tabIndex = -1;
                 const data = isEngine() ? platforms.get(item) : item;
                 const detail = isEngine() ? domain(data.url) : members(item);
                 const text = caption(data.name,detail);
@@ -244,11 +287,21 @@
                     checkpoint();
                     items.splice(to,0,...items.splice(i,1));
                     render();
+                    list.children[to].focus({preventScroll:true});
                     list.children[to].scrollIntoView({block:'nearest'});
                 }
                 row.append(...groupMoves(i,items.length,move,'tool g-move'));
-                if (!isEngine()) row.append(button('编辑'+item.name,'edit',() => editMember(i)));
-                row.append(button('移除'+data.name,'close',() => { checkpoint(); items.splice(i,1); render(); }));
+                if (!isEngine()) {
+                    const edit = button('编辑',null,() => editMember(i),'text');
+                    edit.setAttribute('aria-label','编辑'+item.name);
+                    row.append(edit);
+                }
+                row.append(button('移除'+data.name,'close',() => {
+                    checkpoint();
+                    items.splice(i,1);
+                    render();
+                    (items.length ? list.children[Math.min(i,items.length-1)] : input).focus({preventScroll:true});
+                }));
                 bindGroupSort(row,i,move,list);
                 return row;
             });
@@ -256,7 +309,7 @@
                 const empty = el('div','plan-placeholder');
                 empty.append(icon(isEngine() ? 'pin' : 'layers'),
                     el('strong','',isEngine() ? '还没有推荐引擎' : '添加第一个搜索组'),
-                    el('small','',isEngine() ? '选择常用平台，或留空只使用搜索组' : '选择预设组、已有组，或新建一个组'));
+                    el('small','',isEngine() ? '点平台旁的加号添加，也可以留空' : '点加号添加搜索组，或自己新建'));
                 rows.push(empty);
             }
             list.replaceChildren(...rows);
@@ -297,10 +350,11 @@
             }
             if (!root.isConnected) return;
             onLeave(null);
-            showPage('presets',{plans:true,selected:draft.id});
+            showPage('presets',{plans:true,mine:true,selected:draft.id});
             notify('已保存「'+title+'」，应用后生效');
         }
         mount();
+        if (fromCurrent) useCurrent.click();
         name.focus();
         name.select();
     }

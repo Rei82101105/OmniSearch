@@ -213,9 +213,9 @@ def run(browser):
     btn('整套方案').click()
     btn('极简模式').click()
     f('input[name=mode]').last.check()
-    assert btn('应用方案').is_disabled()
+    assert btn('核对替换内容').is_disabled()
     btn('全选可用平台').click()
-    btn('应用方案').click()
+    btn('核对替换内容').click()
     btn('确认替换').click()
     assert not groups() and ids() == ['baidu','google','bing']
     nav('数据与备份')
@@ -328,9 +328,9 @@ def run(browser):
     f('input[name=mode]').last.check()
     for checkbox in f('.samples input').all():
         checkbox.uncheck()
-    assert btn('应用方案').is_enabled()
+    assert btn('核对替换内容').is_enabled()
     f('.samples input').first.check()
-    btn('应用方案').click()
+    btn('核对替换内容').click()
     btn('确认替换').click()
     assert ids() == ['cnki']
     assert groups()[0]['ids'] == ['cnki','wanfang','cqvip','baiduxueshu']

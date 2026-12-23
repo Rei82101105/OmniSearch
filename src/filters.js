@@ -86,12 +86,16 @@
         const title = trigger.querySelector('span');
         const compact = el('span','compact-category');
         title.after(compact);
-        for (const name of shortcuts) {
-            const btn = button(name,null,() => select(current === name ? '全部' : name),'browse-shortcut');
-            quick.append(btn);
-        }
         bar.append(quick);
-        function update(active,counts) {
+        function update(active,counts,options = shortcuts) {
+            if (!quick.childElementCount || options !== shortcuts) {
+                shortcuts = options;
+                quick.replaceChildren(...options.map(name => {
+                    const btn = button(name,null,() => select(current === name ? '全部' : name),'browse-shortcut');
+                    btn.title = name;
+                    return btn;
+                }));
+            }
             current = active;
             totals = counts;
             title.textContent = active === '全部' || shortcuts.includes(active) ? label : active;

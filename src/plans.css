@@ -1,7 +1,27 @@
 /* 整套方案 */
 .preset-toolbar {justify-content:space-between; flex-wrap:wrap; gap:8px}
-.plan-tools,.plan-actions {gap:6px; flex:none}
-.plan-tools [aria-pressed=true] {background:var(--tint); color:var(--accent)}
+.plan-actions {gap:6px; flex:none}
+.plan-welcome {margin-top:14px; display:grid; justify-items:center; gap:11px; padding:44px 16px; background:var(--panel); border-radius:14px; text-align:center}
+.plan-welcome > svg {color:var(--accent); width:32px; height:32px}
+.plan-starters {margin-top:6px; flex-wrap:wrap; justify-content:center}
+.my-domains .browse-shortcut {overflow:hidden; text-overflow:ellipsis}
+@media(min-width:581px) {
+    .my-domains .browse-shortcut {display:block}
+}
+.my-domains #presetCategoryPanel .category-grid {grid-template-columns:1fr}
+.my-domains #presetCategoryPanel .category-grid > div {display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.my-domains #presetCategoryPanel strong {grid-column:1/-1}
+.bundle-method {flex-wrap:wrap; gap:6px 12px; margin-top:4px}
+.bundle-method > small {flex:1 1 190px; margin:0}
+.bundle-group-head {margin:8px 0 2px; padding-inline:10px; font-size:13px; gap:7px}
+.bundle-group-head svg,.bundle-group.present svg {width:16px; height:16px; color:var(--accent)}
+.bundle-group-head .muted,.bundle-group-head .text {font-size:12px}
+.bundle-group-head .text {padding:1px 4px}
+.bundle-group .copy-hint {color:var(--accent); margin-top:4px}
+.bundle-detail label.present {color:var(--sub); cursor:default}
+.bundle-detail label.present:hover {color:var(--sub)}
+.recommendations label.present small {margin:0}
+.bundle-list {position:relative}
 .plan-actions .tool {width:28px}
 .plan-actions .tool:last-child:hover {color:var(--error)}
 .bundle-title small {overflow-wrap:anywhere}
@@ -32,16 +52,27 @@ section[data-page=presets]:has(.g-panes) {display:block}
 #planIconPanel [aria-pressed=true] {background:var(--tint); color:var(--accent)}
 .plan-panes {display:grid; grid-template-columns:minmax(0,45fr) minmax(0,55fr); gap:12px; flex:1; min-height:0}
 .plan-pane {background:var(--panel); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px; min-height:0}
-.plan-pane .subtabs {align-self:stretch; padding:0; flex-wrap:nowrap}
-.plan-pane .filter {flex:1; white-space:nowrap; padding:6px 2px}
+.plan-mode-row {gap:5px}
+.plan-modes .filter {font-weight:550; padding:6px 14px}
+.plan-modes .filter svg {width:16px; height:16px}
+.plan-source {min-height:32px; gap:5px}
+.plan-source .subtabs {align-self:center; padding:0; flex-wrap:nowrap}
+.plan-source .filter {padding:5px 10px}
+.plan-source strong,.plan-count strong {font-size:14px}
+.plan-source .filter[aria-pressed=true] {box-shadow:none}
+.plan-options .g-option.included {background:transparent; color:var(--sub)}
+.plan-options .g-option.included:hover {background:var(--tint)}
+.plan-options .empty {display:grid; justify-items:center}
+.plan-item:focus {outline:2px solid var(--accent); outline-offset:-2px; background:var(--soft)}
+.plan-item .text {padding:4px 6px}
+.plan-mode-row .tool {color:var(--accent)}
 .plan-search {gap:7px}
+.plan-source .filter {white-space:nowrap}
 .plan-search .findbox {background:var(--paper); height:36px; flex:1; font-size:13px; gap:6px; padding:0 9px}
 .plan-search .library-select {height:36px; background:var(--paper); max-width:42%}
 .plan-search .findbox svg {width:16px; height:16px}
 .plan-options,.plan-selected {overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; flex:1; min-height:0}
 .plan-options .g-option {padding:7px 9px}
-.plan-options .g-option:disabled {opacity:1; color:var(--sub); background:none}
-.plan-options .g-option:disabled > svg {color:var(--quiet)}
 .plan-count {min-height:32px; padding:0 3px; gap:4px}
 .plan-count .tool {width:26px; height:26px}
 .plan-count .text {margin-left:5px}
@@ -66,10 +97,11 @@ section[data-page=presets]:has(.g-panes) {display:block}
     .plan-panes {gap:8px}
     .plan-item {gap:2px}
     .plan-item .tool {width:22px}
-    .plan-pane .filter {font-size:12px}
+    .plan-source .filter {padding:4px 6px; font-size:12px}
+    .plan-source strong {font-size:13px}
 }
 @media(max-width:650px) {
-    .plan-editor {gap:10px; min-height:650px}
+    .plan-editor {gap:10px; min-height:690px}
     .plan-panes {grid-template-columns:minmax(0,1fr); grid-template-rows:245px minmax(210px,1fr)}
     .plan-head h2 {font-size:18px}
     .plan-footer {position:sticky; bottom:0; background:var(--paper); padding-block:6px; gap:5px}
@@ -80,11 +112,22 @@ section[data-page=presets]:has(.g-panes) {display:block}
     #planIcon {padding-inline:8px}
     .plan-pane {gap:6px}
     .plan-placeholder {padding:16px 0}
-    .plan-tools .btn {padding-inline:9px}
+    .plan-mode-row .subtabs {gap:1px; flex-wrap:nowrap}
+    .plan-modes .filter {gap:4px; font-size:12px; padding:6px}
+    .plan-modes svg {display:none}
+    .plan-mode-row .tool {width:24px}
+    .preset-toolbar > .btn {padding-inline:10px}
+    .preset-toolbar .subtabs {gap:1px}
+    .preset-toolbar .filter {padding:5px 6px; gap:4px; font-size:12px}
+    .preset-toolbar .preset-count {padding:1px 4px}
 }
 @media(max-width:550px) {
-    .plan-tools {width:100%; justify-content:space-between}
-    .plan-tools .btn {min-height:30px; padding-block:4px}
+    .preset-toolbar .preset-count {display:none}
+    .preset-toolbar > .btn {min-height:30px; padding:4px 7px; font-size:12px}
+    .plan-footer .muted {font-size:11px}
+    .plan-footer {gap:3px}
+    .plan-footer .btn {padding-inline:10px}
+    .plan-item .text {padding-inline:4px}
     .bundle-title {align-items:flex-start}
     .bundle-title h3 {font-size:15px}
     .bundle-title .btn {padding-inline:8px}

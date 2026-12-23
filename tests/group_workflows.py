@@ -73,15 +73,31 @@ def run(browser):
     print('PASS same-name copy, preset removal and successive undo')
     click('整套方案')
     click('电商购物')
+    conflict = f('.bundle-group.conflict').filter(has_text='购物比价')
+    expect(conflict.locator('input')).not_to_be_checked()
+    click('清空组选择')
+    expect(f('.bundle-footer')).to_contain_text('请勾选')
+    click('全选新组')
+    expect(conflict.locator('input')).not_to_be_checked()
+    conflict.click()
+    click('应用方案')
+    assert groups()[:len(initial)] == initial
+    added = next(g for g in groups() if g['name'] == '购物比价 · 副本')
+    assert added['ids'] == ['taobao','jd','tmall'] and not added['presetId']
+    click('撤销')
+    assert groups() == initial
+    click('预设中心', f('nav'))
+    click('整套方案')
+    click('电商购物')
     f('input[name=mode]').last.check()
     assert not f('.bundle-detail .samples input:checked').count()
     expect(f('.recommendations .samples')).to_be_visible()
-    click('应用方案')
+    click('核对替换内容')
     expect(f('.bundle-detail')).to_contain_text('搜索组 10')
     expect(f('.bundle-detail')).to_contain_text('保留当前常用引擎')
     click('取消')
     assert groups() == initial
-    click('应用方案')
+    click('核对替换内容')
     click('确认替换')
     assert groups() != initial and not any(g.get('onRail') for g in groups())
     assert f('#rail [data-engine-id]').count() == 4
@@ -111,7 +127,7 @@ def run(browser):
     click('极简模式')
     f('input[name=mode]').last.check()
     assert f('.samples input:checked').count() == 3
-    click('应用方案')
+    click('核对替换内容')
     click('确认替换')
     assert not groups()
     click('撤销')
