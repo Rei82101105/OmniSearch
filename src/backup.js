@@ -253,6 +253,7 @@
     }
 
     async function importConfig(file) {
+        if (file.size > 32 * 1024 * 1024) return notify('文件超过 32 MB，请选择 OmniSearch 导出的 JSON 文件');
         const input = section.querySelector('input[type=file]');
         try {
             const data = JSON.parse(await file.text());

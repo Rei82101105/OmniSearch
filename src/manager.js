@@ -1,6 +1,7 @@
     const header = el('header','line');
     const heading = brand();
     heading.append(el('span','manager-label','管理中心'));
+    heading.append(el('span','manager-version','v' + chrome.runtime.getManifest().version));
     header.append(heading);
     if (overlay || !isManager || window === top) header.append(button('关闭设置','close',requestClose));
     const nav = el('nav');

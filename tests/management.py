@@ -231,6 +231,9 @@ def run(browser):
     nav('平台库')
     btn('自定义平台').click()
     f('form input.field').first.fill('内部文档')
+    page.once('dialog', lambda dialog: dialog.dismiss())
+    nav('常用引擎')
+    assert f('form input.field').first.input_value() == '内部文档'
     f('form input.field').nth(1).fill('https://docs.example.org/query?q=%s')
     f('form input.field').nth(2).fill('开发 团队，文档 开发')
     f('form input.switch').uncheck()

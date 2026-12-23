@@ -69,6 +69,17 @@
         hide();
     }
 
+    // 在快搜内处理快捷键，避免输入同时触发网页的键盘操作。
+    quick.addEventListener('keydown', e => {
+        onKeyDown(e);
+        e.stopPropagation();
+    });
+    quick.addEventListener('keyup', e => {
+        onKeyUp(e);
+        e.stopPropagation();
+    });
+    quick.addEventListener('keypress', e => e.stopPropagation());
+
     // 滚动条可在异步内容加载后出现，此时 window 不一定触发 resize。
     const boundsObserver = new ResizeObserver(() => { hideTip(); place(); });
     function detachUI() {
@@ -127,8 +138,19 @@
         window.addEventListener('pageshow',() => syncVisibility(true));
     }
     subscribeSettings(changed => {
-        if (!quick.hidden) closeQuick(false);
         reloadSettings();
+        if (!quick.hidden) {
+            // 其他标签页切换外观时，保留输入、选区及临时勾选的平台。
+            if (changed.some(key => ['engines','order','hidden','enabledOptional','groups','modifier'].includes(key))) {
+                const start = queryInput.selectionStart, end = queryInput.selectionEnd;
+                openQuick(choices[selected]?.id);
+                queryInput.setSelectionRange(start,end);
+            }
+            if (changed.includes('newTab')) {
+                const toggle = quickFoot.querySelector('input');
+                if (toggle) toggle.checked = read('newTab',false);
+            }
+        }
         if (isManager) refreshManager(changed);
     });
     syncVisibility();

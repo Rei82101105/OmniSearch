@@ -118,7 +118,8 @@
 
     const host = el('div');
     host.id = overlay ? 'omnisearch-manager' : 'search-switcher-container';
-    const root = host.attachShadow({mode:overlay ? 'closed' : 'open'});
+    // 网页不应能通过 shadowRoot 直接读取草稿、常用引擎和搜索组。
+    const root = host.attachShadow({mode:hasManagementTools && !overlay ? 'open' : 'closed'});
     const app = el('div');
     app.id = 'omni';
     if (isManager && !overlay) app.classList.add('standalone');

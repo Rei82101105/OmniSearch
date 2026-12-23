@@ -36,5 +36,7 @@
     };
     // 重新加载扩展后，旧隔离环境的 DOM 可能仍留在当前页面上。
     const previousHost = document.querySelector('#search-switcher-container[data-omnisearch-extension]');
-    if (previousHost?.shadowRoot?.querySelector('#omni #rail')) previousHost.remove();
+    if (previousHost && chrome.dom.openOrClosedShadowRoot(previousHost)?.querySelector('#omni #rail')) {
+        previousHost.remove();
+    }
     host.dataset.omnisearchExtension = '';

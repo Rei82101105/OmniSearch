@@ -1,4 +1,5 @@
 """构建后执行 python tests/extension.py。用临时用户目录加载真实扩展，拦截所有 HTTP(S) 请求。"""
+import argparse
 import json
 import re
 from contextlib import contextmanager
@@ -142,16 +143,95 @@ def configure(options):
     print('PASS 4.0 JSON migration, preset and edited members in chrome.storage.local')
 
 
+def check_concurrent_edits(context, options):
+    other = settings(context, options.url)
+    for page in (options, other):
+        page.locator('nav [data-page="library"]').click()
+        page.locator('#platformSearch').fill('ec_docs')
+        page.locator('[data-platform="ec_docs"] [aria-label="编辑"]').click()
+    other.locator('form input.field').first.fill('另一页的修改')
+    other.get_by_role('button', name='保存', exact=True).click()
+    expect(other.locator('[data-platform="ec_docs"]')).to_contain_text('另一页的修改')
+    options.locator('form input.field').first.fill('保留我的草稿')
+    options.get_by_role('button', name='保存', exact=True).click()
+    expect(options.locator('form .error')).to_contain_text('已在其他页面修改')
+    expect(options.locator('form input.field').first).to_have_value('保留我的草稿')
+    options.get_by_role('button', name='取消', exact=True).click()
+    other.close()
+    print('PASS concurrent edits cannot silently overwrite the newer saved platform')
+
+
+def check_backup(options, profile):
+    options.locator('nav [data-page="data"]').click()
+    oversized = Path(profile) / 'oversized.json'
+    with oversized.open('wb') as test_file:
+        test_file.truncate(32 * 1024 * 1024 + 1)
+    before = options.evaluate('chrome.storage.local.get(null)')
+    options.locator('input[type=file]').set_input_files(str(oversized))
+    expect(options.locator('#toast')).to_contain_text('超过 32 MB')
+    assert options.evaluate('chrome.storage.local.get(null)') == before
+    with options.expect_download() as download:
+        options.get_by_role('button', name='导出配置', exact=True).click()
+    file = Path(profile) / 'roundtrip.json'
+    download.value.save_as(file)
+    exported = json.loads(file.read_text(encoding='utf-8'))
+    assert exported['type'] == 'config' and 'backups' not in exported
+    assert exported['groups'][1]['shortcut'] == 'Alt+G'
+    assert exported['engines'][0]['name'] == '另一页的修改'
+    assert exported['engines'][0]['url'] == BACKUP['engines'][0]['url']
+    options.evaluate("chrome.storage.local.set({omnisearch_groups: []})")
+    options.locator('input[type=file]').set_input_files(str(file))
+    options.get_by_role('button', name='确认导入', exact=True).click()
+    options.wait_for_function("""async groups => {
+        const stored = await chrome.storage.local.get('omnisearch_groups');
+        return JSON.stringify(stored.omnisearch_groups) === JSON.stringify(groups);
+    }""", arg=exported['groups'])
+    print('PASS real JSON download and restore of groups, shortcuts and custom platforms')
+
+
+def sidebar(options, page, selector):
+    """从扩展隔离环境读取组件状态。鼠标和键盘仍由真实浏览器发送。"""
+    expect(page.locator(HOST)).to_have_count(1)
+    assert page.locator(HOST).evaluate('host => host.shadowRoot === null')
+    return options.evaluate("""async ([url,selector]) => {
+        const tab = (await chrome.tabs.query({})).find(t => t.url === url);
+        const [state] = await chrome.scripting.executeScript({
+            target:{tabId:tab.id}, args:[selector], func:async selector => {
+                const host = document.getElementById('search-switcher-container');
+                const root = chrome.dom.openOrClosedShadowRoot(host);
+                const nodes = [...root.querySelectorAll(selector)];
+                const first = nodes[0];
+                if (!first) throw Error(selector);
+                const rect = first.getBoundingClientRect();
+                const images = nodes.filter(n => n.tagName === 'IMG');
+                await Promise.all(images.map(n => n.decode()));
+                return {
+                    point:[rect.x + rect.width/2, rect.y + rect.height/2],
+                    count:nodes.length, value:first.value, focused:root.activeElement === first,
+                    selection:[first.selectionStart,first.selectionEnd], text:first.textContent,
+                    ids:nodes.map(n => n.dataset.engineId), current:first.getAttribute('aria-current'),
+                    images:images.map(n => n.naturalWidth > 0 && n.src.startsWith('chrome-extension://')),
+                };
+            }
+        });
+        if (!state.result) throw Error('没有找到 ' + selector);
+        return state.result;
+    }""", [page.url, selector])
+
+
+def click_sidebar(options, page, selector):
+    page.mouse.click(*sidebar(options, page, selector)['point'])
+
+
 def check_search(context, options):
     source = context.new_page()
     source.goto(BAIDU)
-    source.locator('#rail .mark').click()
-    expect(source.locator('#queryBox input')).to_have_value(TERM)
-    ids = source.locator('#rail [data-engine-id]').evaluate_all('rows => rows.map(r => r.dataset.engineId)')
+    click_sidebar(options, source, '#rail .mark')
+    assert sidebar(options, source, '#queryBox input')['value'] == TERM
+    ids = sidebar(options, source, '#rail [data-engine-id]')['ids']
     assert ids == BACKUP['order'], ids
-    group = source.locator('#quick [data-group-id]')
-    expect(group).to_have_count(1)
-    expect(group).to_contain_text('购物比价')
+    group = sidebar(options, source, '#quick [data-group-id]')
+    assert group['count'] == 1 and '购物比价' in group['text']
     before = set(context.pages)
     options.evaluate("""() => {
         window.targets = [];
@@ -160,7 +240,7 @@ def check_search(context, options):
     active = 'async () => (await chrome.tabs.query({active:true, currentWindow:true}))[0].id'
     tab_id = options.evaluate(active)
     with context.expect_page(lambda _: len(set(context.pages) - before) >= len(TARGETS)):
-        group.click()
+        source.mouse.click(*group['point'])
     opened = set(context.pages) - before
     assert len(opened) == len(TARGETS), [p.url for p in opened]
     def expect_tabs(count):
@@ -194,7 +274,7 @@ def check_search(context, options):
     assert google.hostname == 'www.google.com' and parse_qs(google.query)['q'] == [TERM]
     print('PASS native group and single-engine keyboard shortcuts')
     source.bring_to_front()
-    source.locator('#rail .mark').click()
+    click_sidebar(options, source, '#rail .mark')
     pages = set(context.pages)
     panel = source.locator('#omnisearch-manager')
     def inspect_panel(selector=None):
@@ -213,50 +293,54 @@ def check_search(context, options):
             });
             return state.result;
         }""", [source.url, selector])
-    source.locator('#queryBox input').fill('还没搜的型号 123')
-    source.locator('#quick [aria-label="管理"]').click()
+    source.evaluate("window.keys = []; document.addEventListener('keydown', e => keys.push(e.key))")
+    source.keyboard.press('Control+a')
+    source.keyboard.insert_text('还没搜的型号 123')
+    source.keyboard.press('Shift+ArrowLeft')
+    draft = sidebar(options, source, '#queryBox input')
+    assert not source.evaluate('keys')
+    options.evaluate("chrome.storage.local.set({omnisearch_theme:'light'})")
+    assert sidebar(options, source, '#queryBox input') == draft
+    click_sidebar(options, source, '#quick [aria-label="管理"]')
     expect(panel).to_have_count(1)
     assert inspect_panel() == 'groups'
     assert source.evaluate("document.querySelector('#omnisearch-manager').shadowRoot === null")
     source.keyboard.press('Escape')
     expect(panel).to_have_count(0)
-    expect(source.locator('#queryBox input')).to_have_value('还没搜的型号 123')
-    expect(source.locator('#queryBox input')).to_be_focused()
+    restored = sidebar(options, source, '#queryBox input')
+    assert restored['value'] == '还没搜的型号 123' and restored['focused']
+    assert restored['selection'] == draft['selection']
     source.keyboard.press('Escape')
-    source.locator('#rail [aria-label="设置"]').click()
+    click_sidebar(options, source, '#rail [aria-label="设置"]')
     expect(panel).to_have_count(1)
     assert inspect_panel() == 'favorites'
     source.mouse.click(*inspect_panel('nav [data-page="preferences"]'))
     source.mouse.click(*inspect_panel('[aria-label="深色"]'))
-    expect(source.locator('#omni.dark')).to_have_count(1)
+    assert sidebar(options, source, '#omni.dark')['count'] == 1
     source.mouse.click(*inspect_panel('nav [data-page="library"]'))
     assert inspect_panel() == 'library'
     source.mouse.click(10,10)
     expect(panel).to_have_count(0)
-    source.locator('#rail [aria-label="设置"]').click()
+    click_sidebar(options, source, '#rail [aria-label="设置"]')
     expect(panel).to_have_count(1)
     source.mouse.click(*inspect_panel('[aria-label="关闭设置"]'))
     expect(panel).to_have_count(0)
     assert set(context.pages) == pages and source.url == BAIDU
-    source.locator('#rail .mark').click()
-    images = source.locator('#quick .batch .logo img')
-    expect(images).to_have_count(3)
-    for img in images.all():
-        assert img.get_attribute('src').startswith('chrome-extension://')
-        assert img.evaluate('async img => {await img.decode(); return img.naturalWidth > 0}')
+    click_sidebar(options, source, '#rail .mark')
+    assert sidebar(options, source, '#quick .batch .logo img')['images'] == [True] * 3
     print('PASS local platform logos on web pages')
     print('PASS same-page settings, groups deep link, draft restore, Escape and backdrop')
 
 
-def check_spa(context):
+def check_spa(context, options):
     page = context.new_page()
     page.goto(BILI)
     expect(page.locator(HOST)).to_have_count(0)
     page.evaluate("history.pushState({}, '', '/?page=SearchResults&keyword=one')")
-    expect(page.locator('[data-engine-id="bewlycat"]')).to_have_attribute('aria-current', 'true')
+    assert sidebar(options, page, '[data-engine-id="bewlycat"]')['current'] == 'true'
     page.evaluate("history.replaceState({}, '', '/?keyword=C%2B%2B+%26+CSS&page=SearchResults')")
-    page.locator('#rail .mark').click()
-    expect(page.locator('#queryBox input')).to_have_value('C++ & CSS')
+    click_sidebar(options, page, '#rail .mark')
+    assert sidebar(options, page, '#queryBox input')['value'] == 'C++ & CSS'
     page.evaluate("history.pushState({}, '', '/video/abc')")
     expect(page.locator(HOST)).to_have_count(0)
     print('PASS BewlyCat SPA enter, query replacement and exit')
@@ -272,6 +356,7 @@ def run(playwright, profile):
         options_url = f'chrome-extension://{url.hostname}/options.html'
         options = settings(context, options_url)
         assert options.evaluate('chrome.runtime.id') == url.hostname
+        expect(options.locator('.manager-version')).to_have_text('v' + manifest['version'])
         print('PASS unpacked Manifest V3 worker and native options page')
         options.locator('nav [data-page=library]').click()
         files = {p.name for p in (EXTENSION / 'sites').iterdir()}
@@ -298,11 +383,13 @@ def run(playwright, profile):
         custom.goto(CUSTOM)
         expect(custom.locator(HOST)).to_have_count(0)
         configure(options)
-        custom.locator('#rail .mark').click()
-        expect(custom.locator('#queryBox input')).to_have_value('notes')
+        click_sidebar(options, custom, '#rail .mark')
+        assert sidebar(options, custom, '#queryBox input')['value'] == 'notes'
         print('PASS imported custom search detected on a previously open tab')
         check_search(context, options)
-        check_spa(context)
+        check_spa(context, options)
+        check_concurrent_edits(context, options)
+        check_backup(options, profile)
 
     # 复用同一个临时目录，确保配置确实写入浏览器，而非仅存在页面内存中。
     with browser(playwright, profile) as context:
@@ -318,5 +405,8 @@ def run(playwright, profile):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--extension', type=Path, default=EXTENSION)
+    EXTENSION = parser.parse_args().extension.resolve()
     with TemporaryDirectory(prefix='omnisearch-mv3-') as profile, sync_playwright() as playwright:
         run(playwright, profile)

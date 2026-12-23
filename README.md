@@ -69,12 +69,14 @@ OmniSearch 是适用于 **Edge 和 Chrome** 的 Manifest V3 扩展，默认只�
 
 ## 安装
 
-1. 将 `OmniSearch-5.3.0.zip` 解压到固定目录。如果你下载的是仓库源码，在仓库根目录执行一次 `node build.cjs`，生成 `dist/OmniSearch`。
+**[5.4.0 更新说明](./docs/releases/v5.4.0.md)**　安装时请选 Release 附件中的扩展 ZIP。GitHub 自动生成的 Source code 是源码，需先构建。
+
+1. 将 `OmniSearch-5.4.0.zip` 解压到固定目录。如果你下载的是仓库源码，在仓库根目录执行一次 `node build.cjs`，生成 `dist/OmniSearch`。
 2. 在地址栏输入 `edge://extensions` 或 `chrome://extensions`，打开 **开发人员模式**，点击 **加载解压缩的扩展**。不同浏览器的按钮名称略有差别。
 3. 选择直接包含 `manifest.json` 的文件夹。源码构建后应选择 `dist/OmniSearch`，请保留该文件夹。
 4. 打开 [Bing 搜索示例](https://www.bing.com/search?q=CSS%20Grid)，将鼠标移到网页左侧中间的蓝色把手上即可展开侧栏。点击侧栏的 **设置** 或浏览器工具栏的 OmniSearch 图标，管理中心会在当前网页上弹出。
 
-更新时覆盖同一目录，在扩展管理页点击 **重新加载**，再刷新已打开的搜索页。卸载前请导出备份。
+更新前先在 **数据与备份** 导出配置，保留原扩展并覆盖同一目录。在扩展管理页点击 **重新加载**，再刷新已打开的搜索页。打开管理中心可核对标题旁的版本号。请勿先卸载，卸载会丢失本地配置和自动备份。
 
 ### 从油猴版迁移
 
@@ -186,7 +188,7 @@ GitHub、知乎、npm 等平台可以直接在 **设置 → 平台库** 中加�
 <summary><strong>外观、备份与数据说明</strong></summary>
 
 - **外观**　默认跟随系统，也可在“外观与交互”中选择浅色或深色。
-- **备份**　在“数据与备份”导出完整 JSON。导入完整配置、恢复和应用方案前会自动备份，扩展保留最近 5 份。卸载扩展前请另外导出文件。
+- **备份**　在“数据与备份”导出完整 JSON。导入完整配置、恢复和应用方案前会自动备份，扩展保留最近 5 份。单个导入文件最大 32 MB。卸载扩展前请另外导出文件。
 - **数据**　配置和备份保存在浏览器的本地扩展存储中。内置图标随扩展提供，打开平台库时无需联系图标服务。搜索时，关键词会发送给本次选中的平台。
 - **权限**　使用 `storage` 保存配置，使用 `scripting` 按站点加载侧栏。为支持自定义网址和“所有网页”，扩展申请 HTTP 与 HTTPS 站点访问权限。默认只在预设和已配置站点注册入口，未匹配的站点不注入脚本。
 
@@ -210,3 +212,15 @@ python tests/browser.py chromium msedge
 - [平台清单](./tools/platforms.cjs)合并原有目录和 [分场景数据](./src/platforms/)。图标来源、缓存方式和维护步骤见[图标说明](./assets/README.md)。
 
 浏览器测试需要 Python Playwright 与相应浏览器。[扩展集成测试](./tests/extension.py) 使用临时 Chromium 配置加载实际构建产物，验证站点注入、真实标签页、配置迁移和重启持久化。[界面回归](./tests/browser.py) 使用离线网页和模拟浏览器接口，可单独运行 `chromium`。测试不覆盖平台登录、地区限制和真实站点重定向。运行 `python tests/preview.py --docs` 可更新两套界面截图。
+
+### 生成发布包
+
+使用 Node.js 22+、Python 3.10+、Python Playwright、Chromium 和 Edge。首次准备测试环境时安装 `python -m pip install playwright` 和 `python -m playwright install chromium`，并确保本机已有 Edge。
+
+```sh
+python -X utf8 tools/release.py
+```
+
+命令从扩展清单读取版本，核对 README 和 `docs/releases/v版本号.md`，运行单元测试，解压候选 ZIP 并在临时 Chromium 配置中实际加载，然后执行 Chromium 和 Edge 的界面回归。通过后在 `dist/` 生成版本化 ZIP 和 SHA-256 文件。同版本存在不同内容时会中止，旧产物保留。
+
+发布时应从通过验证的扩展提交创建标签，使用对应的发布说明，附上 ZIP 和校验文件。脚本只生成本地文件，不会上传或创建标签。

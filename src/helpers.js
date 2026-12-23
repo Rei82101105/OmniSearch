@@ -36,9 +36,12 @@
         const actions = el('div','line');
         const save = button('保存',null,null,'btn primary');
         save.type = 'submit';
-        actions.append(el('div','grow'),button('取消',null,() => showPage('library'),'btn'),save);
+        actions.append(el('div','grow'),button('取消',null,() => { onLeave(null); showPage('library'); },'btn'),save);
         let pinNew = true;
         if (!engine) form.append(toggle('添加到常用引擎',true,value => pinNew = value));
+        const snapshot = () => JSON.stringify([name.value,url.value,topics.value,pinNew]);
+        const initial = snapshot();
+        onLeave(() => snapshot() === initial || window.confirm('放弃尚未保存的引擎修改？'));
         form.append(el('small','','将搜索结果网址中的关键词替换为 %s。'), error, actions);
         form.onsubmit = e => {
             e.preventDefault();
@@ -54,13 +57,16 @@
                 return error.textContent = '这个搜索网址已存在';
             }
             const item = engine ? customs.find(c => c.id === engine.id) : {id:'ec_' + Date.now().toString(36)};
-            if (!item) return error.textContent = '记录已变更，请重新打开设置';
+            if (engine && JSON.stringify(customEngine(item)) !== JSON.stringify(engine)) {
+                return error.textContent = '此引擎已在其他页面修改或删除。请复制需要保留的内容，然后重新打开编辑。';
+            }
             if (!engine) customs.push(item);
             if (item.url !== template) item.icon = '';
             Object.assign(item,{name:name.value.trim(),url:template,tags});
             if (!engine && !pinNew) write('hidden',[...readIds('hidden'),item.id]);
             write('engines',customs);
             syncVisibility(true);
+            onLeave(null);
             showPage('library','自定义');
             notify('已保存引擎');
         };
