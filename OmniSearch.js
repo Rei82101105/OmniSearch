@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         OmniSearch
-// @version      3.0
+// @version      3.1
 // @description  贴边快搜、直接拖动排序、自定义引擎、快捷键和深浅色主题
 // @author       Rei82101105
 // @license      MIT
@@ -205,29 +205,30 @@
     const styles = `
         :host { all:initial!important; }
         #omni {
-            --cyan:#02ffff; --blue:#178cff; --paper:#fff; --ink:#17243d; --sub:#5e6e86; --quiet:#8192ab;
-            --line:#e0e8f3; --wash:#f3f7fc; --accent:#095bc7; --tint:#e3f1ff;
-            --strong:#105ed3; --error:#bc3838; --shadow:0 12px 36px #142f5c17,0 2px 6px #142f5c0a;
+            --cyan:#02ffff; --blue:#1688ed; --paper:#fff; --ink:#202124; --sub:#525861; --quiet:#868d96;
+            --line:#e1e4e8; --wash:#f1f3f5; --accent:#075fc1; --tint:#e5f1ff;
+            --strong:#0966cf; --error:#bc3838; --shadow:0 4px 16px #2021241a,0 1px 3px #20212414;
+            --rail-width:50px; --edge-gap:8px;
             color-scheme:light; font:14px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
             position:fixed; inset:0; z-index:2147483646; pointer-events:none; color:var(--ink);
             direction:ltr; text-align:left; letter-spacing:normal; -webkit-tap-highlight-color:transparent;
         }
         #omni.dark {
-            color-scheme:dark; --paper:#182233; --ink:#f0f6ff; --sub:#a7b9d2; --quiet:#8096b6;
-            --line:#2e405b; --wash:#243249; --accent:#68caff; --tint:#17365c;
-            --strong:#1661d5; --error:#ff9292; --shadow:0 12px 36px #0004,0 2px 6px #0003;
+            color-scheme:dark; --paper:#292a2d; --ink:#f1f3f4; --sub:#bdc1c6; --quiet:#92989f;
+            --line:#424549; --wash:#36383c; --accent:#91caff; --tint:#253f61;
+            --strong:#176bd2; --error:#ff9292; --shadow:0 5px 18px #0004,0 1px 3px #0003;
         }
         *, *::before, *::after { box-sizing:border-box }
         [hidden] { display:none!important }
         button,input,select,textarea { font:inherit; color:inherit; margin:0; border:0; padding:0; background:none }
         button { display:inline-flex; justify-content:center; align-items:center; gap:6px; flex:none;
-            cursor:pointer; border-radius:9px; transition:background .15s,color .15s,transform .15s; user-select:none }
+            cursor:pointer; border-radius:6px; transition:background .14s,color .14s; user-select:none }
         button:hover { background:var(--wash); color:var(--accent) }
-        button:active:not(:disabled) { transform:scale(.96) }
+        button:active:not(:disabled,.primary) { background:var(--tint) }
         button:disabled { cursor:default; opacity:.32; background:none; color:var(--sub) }
         :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
         svg,img { display:block; width:19px; height:19px; flex:none; pointer-events:none }
-        .surface, dialog { border:1px solid var(--line); box-shadow:var(--shadow); background:var(--paper); border-radius:18px }
+        .surface, dialog { border:1px solid var(--line); box-shadow:var(--shadow); background:var(--paper); border-radius:12px }
         .line { display:flex; gap:10px; align-items:center; min-width:0 }
         .grow { flex:1; min-width:0 }
         .crop { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
@@ -235,33 +236,31 @@
         small { display:block; margin-top:2px }
         .tool { width:32px; height:32px; color:var(--sub) }
         .tool svg { width:17px; height:17px }
-        .brand { gap:9px; font-size:18px; letter-spacing:-.5px; font-weight:650 }
-        .mark, .mark:hover { background:linear-gradient(145deg,#20caff,#1379ef 52%,#1b45d9); color:white; border-radius:11px;
-            display:grid; place-items:center; width:34px; height:34px; box-shadow:inset 0 1px #ffffff40,0 2px 5px #0047bb1a }
-        .mark svg { width:24px; height:24px }
-        .logo { display:grid; place-items:center; flex:none; width:23px; height:23px; border-radius:7px;
+        .brand { gap:8px; font-size:16px; letter-spacing:-.25px; font-weight:600 }
+        .mark { color:var(--accent); display:grid; place-items:center }
+        .mark svg { width:22px; height:22px }
+        .logo { display:grid; place-items:center; flex:none; width:20px; height:20px; border-radius:5px;
             font-size:13px; font-weight:700; background:var(--tint); color:var(--accent) }
         .logo svg,.logo img { width:100%; height:100%; object-fit:contain }
         .logo.art { background:transparent }
-        kbd { font:12px/20px "Segoe UI",sans-serif; color:var(--sub); border:1px solid var(--line);
-            background:var(--paper); padding:0 6px; border-radius:6px; box-shadow:0 1px var(--line); white-space:nowrap }
+        kbd { font:12px/20px "Segoe UI",sans-serif; color:var(--sub); white-space:nowrap }
         /* 外层只定位。把手和工具栏共用一个中心点，折叠不改变布局或命中区域。 */
-        #dock { position:absolute; width:68px; user-select:none; --out:-110%; --offset:10px }
+        #dock { position:absolute; width:calc(var(--rail-width) + var(--edge-gap)); user-select:none; --out:-120%; --offset:var(--edge-gap) }
         #dock.right { --out:110%; --offset:0px }
         #dock.settle { transition:left .32s cubic-bezier(.16,1,.3,1),top .32s cubic-bezier(.16,1,.3,1) }
-        #rail { position:relative; display:flex; flex-direction:column; align-items:center; width:58px; margin-left:var(--offset);
-            padding:10px 0 6px; touch-action:none; cursor:grab; max-height:calc(100dvh - 16px); transform:translateX(var(--out));
+        #rail { position:relative; display:flex; flex-direction:column; align-items:center; width:var(--rail-width); margin-left:var(--offset);
+            padding:5px 0; touch-action:none; cursor:grab; max-height:calc(100dvh - 16px); transform:translateX(var(--out));
             opacity:0; visibility:hidden; pointer-events:none; transition:transform .26s cubic-bezier(.32,0,.32,1), opacity .2s,visibility 0s .26s }
         #dock.open #rail { transform:none; visibility:visible; opacity:1; pointer-events:auto;
             transition:transform .29s cubic-bezier(.18,.9,.24,1),opacity .16s }
         #dock.open::before { content:""; position:absolute; inset:0; pointer-events:auto; cursor:grab; touch-action:none }
         #dock.covered { visibility:hidden }
         #dock.covered #rail { visibility:hidden; pointer-events:none }
-        #tab { position:absolute; top:50%; margin-top:-34px; left:0; border-radius:0 13px 13px 0; border-left:0;
-            width:17px; height:68px; pointer-events:auto; touch-action:none; transition:transform .2s,opacity .2s,width .15s }
+        #tab { position:absolute; top:50%; margin-top:-29px; left:0; border-radius:0 9px 9px 0; border-left:0;
+            width:16px; height:58px; pointer-events:auto; touch-action:none; transition:transform .2s,opacity .2s,width .15s }
         #tab::before { content:""; height:31px; width:4px; border-radius:4px; background:linear-gradient(170deg,var(--cyan),var(--blue) 68%,#1b45d9) }
         #tab:hover { width:22px; background:var(--tint) }
-        .right #tab { left:auto; right:0; border-radius:13px 0 0 13px; border:1px solid var(--line); border-right:0 }
+        .right #tab { left:auto; right:0; border-radius:9px 0 0 9px; border:1px solid var(--line); border-right:0 }
         #dock.open #tab { pointer-events:none; transform:translateX(var(--out)); opacity:0 }
         .grip { cursor:grab; touch-action:none; color:var(--quiet) }
         .grip:hover { color:var(--accent) }
@@ -271,65 +270,59 @@
         #rail .engine.sorting .logo { transform:scale(1.12) }
         #rail.reorder .engine:not(.sorting) { transition:transform .17s cubic-bezier(.2,.8,.3,1) }
         #rail.reorder .engine::after { display:none }
-        #rail button { width:40px; height:38px; border-radius:11px }
-        #rail .mark { height:38px; width:38px }
-        #rail .mark:hover { filter:brightness(1.1) }
+        #rail button { width:36px; height:36px; border-radius:8px }
         #rail .mark:active { cursor:grabbing }
-        #dock.dragging #rail .mark { transform:none }
-        .divider { width:30px; height:1px; flex:none; background:var(--line); margin:9px 0 }
-        #engines { display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; padding:3px 0;
+        .divider { width:26px; height:1px; flex:none; background:var(--line); margin:5px 0 }
+        #engines { display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; padding:3px 0;
             overflow:auto; scrollbar-width:none; overscroll-behavior:contain; min-height:42px }
         .engine { position:relative; -webkit-touch-callout:none }
-        .engine .logo { transition:transform .16s }
-        .engine:hover .logo { transform:translateY(-1px) scale(1.09) }
         .engine[aria-current=true] { background:var(--tint) }
         .engine[aria-current=true]::before { content:""; position:absolute; width:3px; height:16px; border-radius:4px;
-            background:linear-gradient(var(--cyan),var(--blue) 65%,#2252ea); left:-6px }
+            background:var(--blue); left:-6px }
         .right .engine[aria-current=true]::before { left:auto; right:-6px }
         #rail .tool { height:32px }
         #pin[aria-pressed=true] { color:var(--accent) }
         .badges [data-number]::after { content:attr(data-number); position:absolute; top:-2px; right:-3px;
             font:bold 11px/16px "Segoe UI"; height:16px; width:16px; background:var(--strong); color:white; border-radius:6px }
         #dock.dragging #rail { transition:none }
-        .dragging #rail { box-shadow:0 15px 45px #08499233; border-color:var(--blue) }
+        .dragging #rail { border-color:var(--blue) }
         #dock.dragging #rail, #dock.dragging button { cursor:grabbing }
-        #preview { position:absolute; width:58px; border:1.5px dashed var(--blue); box-shadow:inset 0 0 12px #02ffff54;
-            border-radius:18px; background:color-mix(in srgb,var(--tint) 68%,transparent); transition:left .18s ease-out }
-        #tooltip,#toast { position:absolute; background:#132443; color:#fff; font-size:12px; border-radius:9px;
-            padding:7px 11px; box-shadow:0 3px 15px #0002; max-width:calc(100vw - 20px); overflow-wrap:anywhere }
+        #preview { position:absolute; width:var(--rail-width); border:1px dashed var(--blue);
+            border-radius:12px; background:color-mix(in srgb,var(--tint) 68%,transparent); transition:left .18s ease-out }
+        #tooltip,#toast { position:absolute; background:#303134; color:#fff; font-size:12px; border-radius:6px;
+            padding:5px 9px; box-shadow:var(--shadow); max-width:calc(100vw - 20px); overflow-wrap:anywhere }
         #tooltip { white-space:pre; overflow:hidden; text-overflow:ellipsis }
         #toast { left:50%; transform:translateX(-50%); bottom:22px; width:max-content; pointer-events:none; z-index:2 }
         .enter,dialog[open] { animation:enter .19s ease-out }
         @keyframes enter { from { opacity:0; transform:translateY(5px) scale(.99) } }
-        #quick { position:absolute; pointer-events:auto; width:min(326px,calc(100vw - 20px)); max-height:calc(100dvh - 20px);
-            display:flex; flex-direction:column; overflow:auto; padding:16px; gap:12px; overscroll-behavior:contain }
-        #quick .brand { font-size:16px }
-        #quick .mark { width:28px; height:28px; border-radius:9px }
-        #quick .mark svg { width:20px; height:20px }
-        .query { border-radius:11px; padding:5px 6px 5px 12px; background:var(--wash); border:1px solid var(--line); color:var(--sub) }
+        #quick { position:absolute; pointer-events:auto; width:min(312px,calc(100vw - 20px)); max-height:calc(100dvh - 20px);
+            display:flex; flex-direction:column; overflow:auto; padding:10px 12px; gap:8px; overscroll-behavior:contain }
+        #quickHeader { padding-left:6px; font-size:15px; font-weight:600 }
+        .query { border-radius:20px; padding:2px 4px 2px 12px; background:var(--wash); border:1px solid transparent; color:var(--sub) }
         .query input { min-width:0; flex:1; color:var(--ink); outline:none }
-        .query:focus-within,.field:focus { border-color:var(--accent); outline:none; box-shadow:0 0 0 3px var(--tint) }
-        #options { display:grid; gap:3px; min-height:48px; overflow:auto; overscroll-behavior:contain }
-        .choice { overflow:hidden; padding:9px 10px; text-align:left; gap:11px; min-width:0; justify-content:flex-start; width:100% }
+        .query:focus-within,.field:focus { border-color:var(--accent); outline:none; background:var(--paper); box-shadow:0 0 0 1px var(--accent) }
+        #options { display:grid; grid-template-columns:minmax(0,1fr); gap:2px; min-height:38px; overflow:auto; overscroll-behavior:contain }
+        .choice { overflow:hidden; padding:8px 10px; text-align:left; gap:12px; min-width:0; justify-content:flex-start; width:100% }
         .choice:focus-visible { outline-offset:-2px }
         .choice.selected { background:var(--tint); color:var(--accent) }
         .choice small { color:var(--accent); font-size:11px; margin:0 }
-        .foot { border-top:1px solid var(--line); padding-top:12px }
+        .foot { border-top:1px solid var(--line); padding-top:10px }
+        #quickFoot { padding:8px 4px 0; font-size:13px }
         .toggle { cursor:pointer; gap:8px }
         .switch { appearance:none; height:19px; width:32px; border-radius:20px; background:var(--quiet); padding:3px; cursor:pointer; flex:none }
         .switch::before { content:""; display:block; height:13px; width:13px; background:white; border-radius:50%; transition:transform .18s }
         .switch:checked { background:var(--strong) }
         .switch:checked::before { transform:translateX(13px) }
         dialog { width:min(514px,calc(100vw - 24px)); max-width:none; max-height:calc(100dvh - 32px); padding:0;
-            color:inherit; pointer-events:auto; overscroll-behavior:contain; scrollbar-width:thin; border-radius:22px }
-        dialog::backdrop { background:rgba(15,30,60,.28); backdrop-filter:blur(3px) }
-        header { padding:22px 24px 18px }
-        nav { display:flex; gap:24px; padding:0 24px; border-bottom:1px solid var(--line) }
+            color:inherit; pointer-events:auto; overscroll-behavior:contain; scrollbar-width:thin }
+        dialog::backdrop { background:rgba(20,23,27,.32) }
+        header { padding:14px 20px }
+        nav { display:flex; gap:24px; padding:0 20px; border-bottom:1px solid var(--line) }
         nav button { padding:0 0 12px; border-radius:0; color:var(--sub); position:relative; font-weight:500 }
         nav button:hover { background:none }
         nav [aria-pressed=true] { color:var(--accent); font-weight:650 }
-        nav [aria-pressed=true]::after { content:""; position:absolute; bottom:-1px; left:0; right:0; height:3px; border-radius:4px; background:currentColor }
-        section { padding:20px 24px 22px; display:grid; gap:16px; grid-template-columns:minmax(0,1fr) }
+        nav [aria-pressed=true]::after { content:""; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:currentColor }
+        section { padding:16px 20px; display:grid; gap:14px; grid-template-columns:minmax(0,1fr) }
         strong { font-size:14px; font-weight:600 }
         .btn { border:1px solid var(--line); padding:7px 12px; font-size:13px; font-weight:500 }
         .btn svg,.text svg { width:16px; height:16px }
@@ -337,8 +330,8 @@
         .primary:hover { filter:brightness(1.1) }
         .text { font-size:12px; color:var(--accent); padding:4px }
         .danger,.danger:hover,.error { color:var(--error) }
-        .box { border:1px solid var(--line); border-radius:14px; overflow:hidden }
-        .row { cursor:grab; user-select:none; gap:9px; padding:11px 12px; position:relative }
+        .box { border-block:1px solid var(--line) }
+        .row { cursor:grab; user-select:none; gap:10px; padding:8px 4px; position:relative }
         .row + .row { border-top:1px solid var(--line) }
         .row:hover,.row.sorting { background:var(--wash) }
         .row .tool { width:26px; height:30px; border-radius:7px }
@@ -352,7 +345,7 @@
         .before::after { top:0 } .after::after { bottom:0 }
         .setting { justify-content:space-between; padding:4px 0 }
         .setting + .setting { border-top:1px solid var(--line); padding-top:16px }
-        .field { border:1px solid var(--line); background:var(--wash); border-radius:9px; padding:9px 11px; font-size:13px; width:100% }
+        .field { border:1px solid var(--line); background:var(--paper); border-radius:6px; padding:7px 10px; font-size:13px; width:100% }
         select.field { width:126px; cursor:pointer }
         textarea.field { height:108px; resize:vertical; font:12px/1.7 Consolas,monospace; white-space:pre }
         form { display:grid; grid-template-columns:minmax(0,1fr); gap:16px }
@@ -372,7 +365,11 @@
             #rail .divider { margin:2px }
             #rail { overflow:auto; scrollbar-width:none }
         }
-        @media(pointer:coarse) { #tab { width:26px } }
+        @media(pointer:coarse) {
+            #omni { --rail-width:56px }
+            #tab { width:26px }
+            #rail button { width:42px; height:42px }
+        }
         @media(prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none!important; animation:none!important } }
     `;
 
@@ -417,7 +414,7 @@
         if (key === 'mark') {
             const star = document.createElementNS(svg.namespaceURI,'path');
             star.setAttribute('d','M17 1v7.5m-3.75-3.75h7.5');
-            star.setAttribute('stroke','var(--cyan)');
+            star.setAttribute('stroke','var(--blue)');
             svg.append(star);
         }
         return svg;
@@ -689,7 +686,7 @@
                     top = clamp(rect.top + dy, 8, innerHeight - h - 8);
                     const x = clamp(rect.left + dx, 0, innerWidth - w);
                     if (Math.abs(ev.clientX - innerWidth / 2) > 16) right = ev.clientX > innerWidth / 2;
-                    preview.style.left = (right ? innerWidth - w : 10) + 'px';
+                    preview.style.left = (right ? innerWidth - w : w - rail.offsetWidth) + 'px';
                     preview.style.top = dock.style.top = top + 'px';
                     dock.style.left = x + 'px';
                 },
@@ -810,7 +807,7 @@
 
     // 快搜面板
     const quickHeader = part('quickHeader',quick,'line');
-    quickHeader.append(brand(),button('关闭','close',() => closeQuick(true)));
+    quickHeader.append(el('span','grow','OmniSearch'),button('关闭','close',() => closeQuick(true)));
     const queryBox = part('queryBox',quick,'line query');
     const queryInput = el('input');
     queryInput.setAttribute('aria-label','搜索关键词');
