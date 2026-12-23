@@ -65,6 +65,16 @@
         return svg;
     }
 
+    function groupSymbol(group) {
+        if (!group.thumbnail?.startsWith('data:image/png;base64,')) return icon(group.icon);
+        const photo = el('img','group-photo');
+        photo.alt = '';
+        photo.draggable = false;
+        photo.onerror = () => photo.replaceWith(icon(group.icon));
+        photo.src = group.thumbnail;
+        return photo;
+    }
+
     function logo(engine) {
         const box = el('span', 'logo');
         box.dataset.id = engine.id;
@@ -385,14 +395,15 @@
         renderEngines();
     }
 
-    function sortIcon(btn, from, event) {
+    function sortIcon(btn, from, event, isGroup = false) {
         gesture(btn, event, elapsed => {
             const scroll = list.scrollTop;
             const overflow = list.scrollHeight > list.clientHeight;
             if (event.pointerType === 'touch' && overflow && elapsed < 240) {
                 return {move: (_, dx, dy) => list.scrollTop = scroll - dy, finish() {}};
             }
-            const items = [...list.children];
+            const selector = isGroup ? '[data-rail-group]' : '[data-engine-id]';
+            const items = [...list.querySelectorAll(selector)];
             const step = items[1] ? items[1].offsetTop - items[0].offsetTop : btn.offsetHeight;
             const bounds = list.getBoundingClientRect();
             rail.classList.add('reorder');
@@ -425,8 +436,17 @@
                     const before = btn.getBoundingClientRect().top;
                     items.forEach(item => item.style.transform = '');
                     if (commit && from !== to) {
-                        reorder(from, to, true);
-                        const item = list.children[to];
+                        if (isGroup) {
+                            const groups = getGroups();
+                            const pinned = groups.filter(g => g.onRail);
+                            if (!pinned.every((g,i) => items[i]?.dataset.railGroup === g.id) ||
+                                pinned.length !== items.length) return;
+                            pinned.splice(to,0,pinned.splice(from,1)[0]);
+                            let index = 0;
+                            saveGroups(groups.map(g => g.onRail ? pinned[index++] : g));
+                        } else reorder(from, to, true);
+                        const item = list.querySelectorAll(selector)[to];
+                        if (!item) return;
                         const offset = before - item.getBoundingClientRect().top;
                         if (offset && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
                             item.animate([{ transform: 'translateY(' + offset + 'px)' }, { transform: 'none' }],
@@ -469,6 +489,22 @@
             btn.oncontextmenu = e => { if (dragging) e.preventDefault(); };
             return btn;
         }));
+        const groups = getGroups().filter(g => g.onRail);
+        if (groups.length) {
+            const names = new Map(allEngines().map(e => [e.id,e.name]));
+            list.append(el('div','divider'));
+            groups.forEach((group,i) => {
+                const btn = el('button','engine rail-group');
+                btn.dataset.railGroup = group.id;
+                btn.setAttribute('aria-label','搜索组「'+group.name+'」');
+                btn.append(groupSymbol(group));
+                hint(btn,() => group.name+' · '+group.ids.map(id => names.get(id)).filter(Boolean).join('、'));
+                btn.onclick = e => searchGroup(group,e);
+                btn.onpointerdown = e => sortIcon(btn,i,e,true);
+                btn.oncontextmenu = e => { if (dragging) e.preventDefault(); };
+                list.append(btn);
+            });
+        }
         list.scrollTop = scroll;
         place();
     }

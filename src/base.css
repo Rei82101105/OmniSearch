@@ -75,6 +75,10 @@ kbd { font:12px/20px "Segoe UI",sans-serif; color:var(--sub); white-space:nowrap
 #engines { display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; padding:3px 0;
     overflow:auto; scrollbar-width:none; overscroll-behavior:contain; min-height:42px }
 .engine { position:relative; -webkit-touch-callout:none }
+.rail-group {color:var(--accent)}
+.rail-group svg,.rail-group .group-photo {width:20px; height:20px}
+.group-photo {object-fit:contain; border-radius:23%}
+.batch .group-photo {width:18px; height:18px}
 .engine[aria-current=true] { background:var(--tint) }
 .engine[aria-current=true]::before { content:""; position:absolute; width:3px; height:16px; border-radius:4px;
     background:var(--blue); left:-6px }

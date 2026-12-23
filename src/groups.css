@@ -34,14 +34,26 @@
 .g-row .toggle { justify-self:center }
 .g-tools,.g-menu { justify-content:center }
 .g-menu { grid-column:1 / -1; flex-wrap:wrap; justify-content:flex-end; gap:6px }
-.g-row .text,.g-success .text { font-size:13px; font-weight:500; min-height:32px }
+.g-row .text { font-size:13px; font-weight:500; min-height:32px }
 .g-tools { gap:6px }
 .g-tools .text { padding-inline:7px }
-.g-success { position:sticky; bottom:0; width:min(100%,500px); margin:26px auto 0; border:1px solid var(--accent);
-    padding:5px 8px 5px 14px; color:var(--ink); background:var(--tint); border-radius:8px }
-.g-check { border:2px solid currentColor; border-radius:50%; width:21px; height:21px; color:var(--accent);
-    display:grid; place-content:center; font-weight:700 }
-.g-check svg { width:14px; height:14px }
+/* 固定在内容区下方，列表滚动不会把撤销入口带走。 */
+.group-feedback { grid-column:2; padding:7px 24px; min-height:48px; border-top:1px solid var(--line);
+    background:var(--soft); font-size:13px }
+.group-feedback > svg { color:var(--accent); width:17px; height:17px }
+.group-feedback .text { font-size:13px; min-height:32px; font-weight:600 }
+.group-feedback .tool { width:28px }
+@media(min-width:761px) {
+    dialog:has(.group-feedback:not([hidden])) nav { grid-row:2 / span 2 }
+}
+@media(max-width:760px) {
+    .group-feedback { grid-column:1; padding:6px 12px; gap:6px }
+}
+@media(max-width:460px) {
+    .group-feedback > svg { display:none }
+    .group-feedback:has(.text + .text) { flex-wrap:wrap }
+    .group-feedback:has(.text + .text) .grow { flex-basis:100% }
+}
 
 /* 编辑搜索组 */
 .text.g-back { padding:0; font-size:14px; color:var(--sub) }
@@ -53,9 +65,12 @@
     color:var(--accent); background:var(--tint); border-color:transparent; font-weight:600 }
 .field.g-name { font-size:22px; font-weight:650; padding:3px 5px; border-color:transparent; min-width:0; text-overflow:ellipsis }
 .g-name:hover { border-color:var(--line) }
-.g-visibility.toggle { display:inline-flex; flex-direction:row-reverse; padding:10px 2px 15px; font-weight:500 }
-.g-visibility svg { color:var(--accent); transform:rotate(40deg) }
-.g-visibility .switch { margin-left:6px }
+.g-display { flex-wrap:wrap; gap:6px 18px; padding:10px 0; font-size:13px }
+.g-display .toggle { flex-direction:row-reverse }
+.g-display .text { min-height:32px }
+.g-name-row .g-pin-mark { width:14px; height:14px; color:var(--accent) }
+.g-symbol .group-photo,.g-icon .group-photo { width:100%; height:100%; max-width:36px; max-height:36px }
+.g-symbol:has(.group-photo) { background:transparent }
 .g-panes { display:grid; grid-template-columns:minmax(0,48fr) minmax(0,52fr); border:1px solid var(--line); border-radius:9px }
 .g-pane { display:flex; flex-direction:column; height:clamp(288px,calc(100dvh - 365px),604px); padding:16px 17px; min-width:0 }
 .g-pane + .g-pane { border-left:1px solid var(--line) }
@@ -79,7 +94,9 @@
 .g-member { min-height:46px; gap:5px; padding-inline:1px }
 .g-member .logo { margin:0 6px }
 .g-member .tool { width:25px }
-.g-chosen { margin-bottom:10px }
+.g-chosen { margin-bottom:6px; gap:3px }
+.g-chosen .tool { color:var(--accent) }
+.g-redo svg { transform:scaleX(-1) }
 .g-note { border-top:1px solid var(--line); padding-top:10px; font-size:13px }
 .g-empty { padding:24px 8px; text-align:center }
 .g-footer { padding-top:16px }
@@ -116,9 +133,6 @@
     .g-samples .logo { --size:15px }
     .g-row strong { font-size:14px }
     .g-badge { display:none }
-    .g-success { padding:4px; gap:4px }
-    .g-success strong,.g-success .text { font-size:12px }
-    .g-success .g-check { display:none }
     .field.g-name { font-size:18px }
     .g-search input { font-size:16px }
     .g-title { gap:2px }

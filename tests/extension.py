@@ -143,6 +143,26 @@ def configure(options):
     print('PASS 4.0 JSON migration, preset and edited members in chrome.storage.local')
 
 
+def check_group_changes(options):
+    options.locator('nav [data-page=groups]').click()
+    before = options.evaluate("chrome.storage.local.get('omnisearch_groups')")
+    row = options.locator('.g-row').filter(has_text='购物比价')
+    row.get_by_role('button', name='更多操作').click()
+    row.get_by_role('button', name='删除', exact=True).click()
+    expect(row).to_have_count(0)
+    assert len(options.evaluate("chrome.storage.local.get('omnisearch_groups')")['omnisearch_groups']) == 1
+    options.locator('.group-feedback').get_by_role('button', name='撤销').click()
+    expect(row).to_have_count(1)
+    assert options.evaluate("chrome.storage.local.get('omnisearch_groups')") == before
+    row.get_by_role('button', name='编辑', exact=True).click()
+    options.locator('.g-display input[type=file]').set_input_files(str(EXTENSION / 'icons/48.png'))
+    expect(options.locator('.g-icon .group-photo')).to_be_visible()
+    options.get_by_label('固定到侧栏', exact=True).check()
+    options.get_by_role('button', name='保存搜索组').click()
+    expect(row.locator('.group-photo')).to_have_count(1)
+    print('PASS extension storage delete, undo, thumbnail and group pin')
+
+
 def check_concurrent_edits(context, options):
     other = settings(context, options.url)
     for page in (options, other):
@@ -177,6 +197,7 @@ def check_backup(options, profile):
     exported = json.loads(file.read_text(encoding='utf-8'))
     assert exported['type'] == 'config' and 'backups' not in exported
     assert exported['groups'][1]['shortcut'] == 'Alt+G'
+    assert exported['groups'][1]['onRail'] and exported['groups'][1]['thumbnail'].startswith('data:image/png;base64,')
     assert exported['engines'][0]['name'] == '另一页的修改'
     assert exported['engines'][0]['url'] == BACKUP['engines'][0]['url']
     options.evaluate("chrome.storage.local.set({omnisearch_groups: []})")
@@ -228,6 +249,7 @@ def check_search(context, options):
     source.goto(BAIDU)
     click_sidebar(options, source, '#rail .mark')
     assert sidebar(options, source, '#queryBox input')['value'] == TERM
+    assert sidebar(options, source, '#rail [data-rail-group] img')['count'] == 1
     ids = sidebar(options, source, '#rail [data-engine-id]')['ids']
     assert ids == BACKUP['order'], ids
     group = sidebar(options, source, '#quick [data-group-id]')
@@ -386,6 +408,7 @@ def run(playwright, profile):
         click_sidebar(options, custom, '#rail .mark')
         assert sidebar(options, custom, '#queryBox input')['value'] == 'notes'
         print('PASS imported custom search detected on a previously open tab')
+        check_group_changes(options)
         check_search(context, options)
         check_spa(context, options)
         check_concurrent_edits(context, options)

@@ -104,6 +104,9 @@ test('只注册有效自定义平台和已启用平台，重排、改名和无�
     b.saved.groups = [{ visible: true, ids: ['books', 'shop', 'stale'] }];
     await b.changed({ groups: {} });
     assert.deepEqual(b.scripts[0].matches, [...active, '*://book.example/*'].sort());
+    b.saved.groups = [{ visible:false, onRail:true, ids:['books'] }];
+    await b.changed({ groups: {} });
+    assert.deepEqual(b.scripts[0].matches, [...active, '*://book.example/*'].sort());
     b.saved.custom = [];
     b.saved.groups = [];
     b.saved.optional = [];

@@ -9,7 +9,7 @@
         const hosts = new Set([...Object.keys(sitePaths), '*.bing.com', 'www.bilibili.com']);
         const enabled = new Set(list(data[keys.enabledOptional]));
         for (const group of list(data[keys.groups])) {
-            if (group?.visible) for (const key of list(group.ids)) enabled.add(key);
+            if (group?.visible || group?.onRail) for (const key of list(group.ids)) enabled.add(key);
         }
         for (const platform of catalog) {
             if (enabled.has(platform.id)) hosts.add(new URL(platform.url).hostname);

@@ -34,7 +34,7 @@
         if (target !== queryInput && (target.isContentEditable || target.matches?.('input,textarea,select,[role=textbox]'))) return;
         const key = groupKey(e);
         if (key && !e.repeat) {
-            const group = getGroups().find(g => g.visible && g.shortcut === key);
+            const group = getGroups().find(g => (g.visible || g.onRail) && g.shortcut === key);
             if (group) {
                 e.preventDefault();
                 searchGroup(group,e);
@@ -141,7 +141,7 @@
         reloadSettings();
         if (!quick.hidden) {
             // 其他标签页切换外观时，保留输入、选区及临时勾选的平台。
-            if (changed.some(key => ['engines','order','hidden','enabledOptional','groups','modifier'].includes(key))) {
+            if (changed.some(key => ['engines','order','hidden','enabledOptional','groups','modifier','quickOrder'].includes(key))) {
                 const start = queryInput.selectionStart, end = queryInput.selectionEnd;
                 openQuick(choices[selected]?.id);
                 queryInput.setSelectionRange(start,end);

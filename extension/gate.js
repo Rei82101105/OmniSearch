@@ -9,7 +9,7 @@
         if (data[keys.scope] === 'all') return true;
         const enabled = new Set(data[keys.enabledOptional]);
         for (const group of data[keys.groups] || []) {
-            if (group.visible) for (const id of group.ids) enabled.add(id);
+            if (group.visible || group.onRail) for (const id of group.ids) enabled.add(id);
         }
         for (const id of enabled) {
             if (Object.hasOwn(templates,id) && templateQuery({id,url:templates[id]},here) !== null) return true;

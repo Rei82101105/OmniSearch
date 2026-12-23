@@ -58,7 +58,8 @@
     };
     dialog.onclose = () => {
         if (dialog.open) return;
-        toast.hidden = true;
+        toast.hidden = feedback.hidden = true;
+        groupHistory.length = 0;
         leaveCheck = null;
         section.replaceChildren();
         if (overlay && quick.hidden) {
@@ -85,6 +86,7 @@
             if (btn.dataset.page === key) btn.scrollIntoView({block:'nearest',inline:'nearest'});
         }
         section.replaceChildren();
+        feedback.hidden = true;
         section.dataset.page = key;
         section.scrollTop = 0;
         pages[key][2](...args);
@@ -194,6 +196,13 @@
             row.addEventListener('focusout',() => locate.classList.remove('located'));
             railView.append(locate);
         });
+        const pinnedGroups = getGroups().filter(g => g.onRail);
+        if (pinnedGroups.length) railView.append(el('div','divider'));
+        for (const group of pinnedGroups) {
+            const btn = button('编辑搜索组「'+group.name+'」',null,() => openEditor(group,() => showPage('favorites')),'tool rail-group');
+            btn.append(groupSymbol(group));
+            railView.append(btn);
+        }
         railView.append(el('div','divider'),icon('settings'),icon('pin'));
         layout.append(box,side);
         const foot = el('div','line');

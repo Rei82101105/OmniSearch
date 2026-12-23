@@ -35,6 +35,7 @@
         }
         section.append(swatches);
         selectSetting('显示范围','预设搜索页与已启用平台的结果页','scope',scopes,() => syncVisibility());
+        selectSetting('快搜排列顺序','调整常用引擎和搜索组的上下位置','quickOrder',quickOrders);
         const pos = el('div','line setting');
         const sides = filters(['左侧','右侧'],label => {
             position = {side:label==='右侧'?'right':'left',center:position?.center ?? 0.5};
@@ -83,7 +84,7 @@
         keyRow('关闭面板','Esc');
         section.append(el('h3','key-title','搜索组快捷键'),
             el('small','','支持 Alt、Alt + Shift 或 Ctrl + Shift 加字母。请避开浏览器快捷键。'));
-        const groups = getGroups().filter(g => g.visible || g.shortcut);
+        const groups = getGroups().filter(g => g.visible || g.onRail || g.shortcut);
         if (!groups.length) section.append(button('前往搜索组','layers',() => showPage('groups'),'text'));
         for (const g of groups) {
             const row = el('div','line setting');
@@ -110,8 +111,8 @@
                 saveGroups(getGroups().map(item => item.id === g.id ? {...item,shortcut:key} : item));
                 showPage('keys');
             }
-            row.append(icon(g.icon),el('span','grow crop',g.name),btn);
-            if (!g.visible) {
+            row.append(groupSymbol(g),el('span','grow crop',g.name),btn);
+            if (!g.visible && !g.onRail) {
                 btn.disabled = true;
                 row.insertBefore(el('small','','已隐藏，快捷键停用'),btn);
             }

@@ -5,7 +5,7 @@
         newTab: 'omnisearch_new_tab', hidden: 'omnisearch_hidden',
         enabledOptional: 'omnisearch_enabled_optional',
         groups: 'omnisearch_groups', backups: 'omnisearch_backups', limit: 'omnisearch_limit',
-        scope: 'omnisearch_scope', rightGap: 'omnisearch_right_gap'
+        quickOrder: 'omnisearch_quick_order', scope: 'omnisearch_scope', rightGap: 'omnisearch_right_gap'
     };
     const sitePaths = {
         'www.baidu.com': '/s', 'www.google.com': '/search', 'www.google.com.hk': '/',

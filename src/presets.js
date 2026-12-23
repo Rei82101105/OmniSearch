@@ -31,7 +31,7 @@
         pageHead('预设中心',box);
         const engines = new Map(allEngines().map(e => [e.id,e]));
         const {byId,find} = presetIndex(engines);
-        const groups = getGroups();
+        let groups = getGroups();
         let category = saved.category || '全部', plans = false;
         input.value = saved.query || '';
         const drafts = saved.drafts || new Map();
@@ -59,10 +59,17 @@
         const body = el('div','preset-body');
         section.append(tabs,bar,body);
         input.oninput = refresh;
+        function redraw() {
+            const top = body.scrollTop, shown = body.querySelectorAll('.preset-card').length;
+            groups = getGroups();
+            refresh(shown || 12);
+            body.scrollTop = top;
+        }
         refresh(saved.shown);
         body.scrollTop = saved.top || 0;
 
         function refresh(limit) {
+            showGroupFeedback(redraw);
             section.querySelector('.confirm')?.remove();
             const allSingles = find(groupPresets,'全部',input.value);
             const allPlans = find(bundles,'全部',input.value);
@@ -92,7 +99,7 @@
                 openEditor(group,() => showPage('presets',state));
             }
             const grid = el('div','presets-grid');
-            // 增量渲染，添加预设只刷新当前卡片，保留筛选与滚动位置。
+            // 分批展示，修改后保留已加载数量、筛选与滚动位置。
             let offset = 0;
             const more = button('加载更多',null,append,'btn more-presets');
             body.append(grid,more);
@@ -109,28 +116,36 @@
                         item.append(logo(e),e.name);
                         chips.append(item);
                     }
-                    const bar = el('div','line');
-                    function actions(current) {
-                        bar.replaceChildren(button(current ? '编辑我的组' : '调整平台',null,
-                            () => edit(current || makeGroup(p)),'text'),el('div','grow'));
-                        if (current) {
-                            const badge = el('span','line muted');
-                            badge.append(icon('check'),'已添加');
-                            bar.append(badge);
-                            return;
+                    const bar = el('div','line preset-actions');
+                    const current = groups.find(g => g.presetId === p.id);
+                    function copy() {
+                        const group = makeGroup(p);
+                        for (let n = 2; groups.some(g => g.name === group.name); n++) {
+                            const suffix = ' '+n;
+                            group.name = p.name.slice(0,30-suffix.length)+suffix;
                         }
-                        bar.append(button('添加','plus',() => {
-                            const latest = getGroups();
-                            if (latest.some(g => g.presetId === p.id)) return showPage('presets');
-                            if (latest.some(g => g.name === p.name)) return edit({...makeGroup(p),name:p.name+' 2'});
-                            const group = makeGroup(p);
-                            saveGroups([...latest,group]);
-                            groups.push(group);
-                            actions(group);
-                            notify('已将「'+p.name+'」添加到快搜');
-                        },'btn soft'));
+                        return group;
                     }
-                    actions(groups.find(g => g.presetId === p.id));
+                    async function add() {
+                        const latest = getGroups();
+                        if (!sameSetting(latest,groups)) return redraw();
+                        const group = copy();
+                        if (group.name !== p.name) return edit(group);
+                        if (await changeGroups([...latest,group],'已添加「'+p.name+'」到快搜')) redraw();
+                    }
+                    async function remove() {
+                        const latest = getGroups();
+                        if (!sameSetting(current,latest.find(g => g.id === current.id))) return redraw();
+                        if (await changeGroups(latest.filter(g => g.id !== current.id),'已删除「'+current.name+'」')) redraw();
+                    }
+                    bar.append(button(current ? '编辑我的组' : '调整平台', null,
+                        () => edit(current || copy()), 'text'), el('div','grow'));
+                    if (!current) bar.append(button('添加','plus',add,'btn soft'));
+                    else {
+                        const removeBtn = button('移除预设组','trash',remove);
+                        removeBtn.title = '删除已添加的搜索组「'+current.name+'」，可撤销';
+                        bar.append(el('small','crop','已添加'),removeBtn);
+                    }
                     card.append(title,chips,bar);
                     grid.append(card);
                 }
@@ -158,21 +173,51 @@
             section.querySelector('.confirm')?.remove();
             for (const btn of menu.children) btn.setAttribute('aria-pressed',String(btn.dataset.plan === plan.id));
             const before = snapshot();
-            // 只记住本次浏览中主动取消的项目，切换方案时回到安全的合并模式。
-            const excluded = drafts.get(plan.id) || new Set();
-            drafts.set(plan.id,excluded);
+            // 切换方案时回到合并模式。
+            const draftKey = plan.id + (replace ? ':replace' : ':merge');
+            // 只默认勾选组。常用引擎需要逐个选择，且不同应用方式互不继承。
+            const excluded = drafts.get(draftKey) || new Set(plan.ids);
+            drafts.set(draftKey,excluded);
             const groups = getGroups();
             const current = visibleEngines().map(e => e.id);
             const candidates = plan.presets.map(id => byId.get(id));
             const favorites = new Set(), additions = new Set();
-            const submit = button('应用方案',null,() => replace ?
-                confirmAction('确定用「'+plan.name+'」替换常用引擎和搜索组？','确认替换',apply) : apply(),'btn primary');
+            const submit = button('应用方案',null,() => {
+                if (!replace) return apply();
+                const top = detail.scrollTop;
+                const cancel = button('取消',null,() => {
+                    preview(plan,true);
+                    detail.scrollTop = top;
+                },'btn');
+                const names = ids => ids.map(id => engines.get(id)?.name || id).join('、');
+                detail.replaceChildren(el('h3','','核对「'+plan.name+'」'),
+                    el('small','','应用前会自动备份。新组采用预设的成员和顺序，默认只在快搜显示。'));
+                function review(title,items,warning = false) {
+                    detail.append(el('strong',warning ? 'error' : '',title),
+                        el('div','bundle-review',items || '无'));
+                }
+                review('使用的搜索组 · '+additions.size,
+                    candidates.filter(p => additions.has(p)).map(p => p.name).join('、'));
+                if (groups.length) review('将移除的原组 · '+groups.length,
+                    groups.map(g => g.name).join('、'),true);
+                if (favorites.size) {
+                    review('新的常用引擎',names(plan.ids.filter(id => favorites.has(id))));
+                    const removed = current.filter(id => !favorites.has(id));
+                    if (removed.length) review('将从常用移除',names(removed),true);
+                } else review('保留当前常用引擎',names(current));
+                detail.scrollTop = 0;
+                foot.replaceChildren(el('span','grow muted','替换前自动备份'),cancel,
+                    button('确认替换',null,apply,'btn danger'));
+                cancel.focus({preventScroll:true});
+            },'btn primary');
             const summary = el('span','grow muted');
             function update() {
                 section.querySelector('.confirm')?.remove();
-                submit.disabled = replace ? !favorites.size : !favorites.size && !additions.size;
-                summary.textContent = replace && !favorites.size ? '至少勾选一个常用引擎' :
-                    (replace ? '替换为 ' : '新增 ')+favorites.size+' 个常用 · '+additions.size+' 个组';
+                foot.replaceChildren(icon('shield'),note,submit);
+                submit.disabled = !favorites.size && !additions.size;
+                const verb = replace ? '替换为 ' : '新增 ';
+                summary.textContent = (favorites.size ? verb+favorites.size+' 个常用' : '常用引擎不变') +
+                    ' · '+verb+additions.size+' 个组';
             }
             function check(set,item,skip) {
                 const field = el('input');
@@ -204,10 +249,10 @@
                 modes.append(choice);
             }
             const description = replace ?
-                '覆盖现有 '+current.length+' 个常用和 '+groups.length+' 个组，保留平台库与偏好。' :
-                '保留现有排序，跳过已添加的平台、预设和同名组。';
-            detail.replaceChildren(el('h3','',plan.name),modes,el('small',replace?'error':'',description),
-                el('strong','','常用引擎'));
+                '替换现有 '+groups.length+' 个搜索组。只有勾选常用引擎才会替换原有常用列表。' :
+                '默认只添加搜索组，跳过同名组和已有预设。需要加入常用的平台请单独勾选。';
+            detail.replaceChildren(el('h3','',plan.name),modes,el('small',replace?'error':'',description));
+            const heading = el('strong','line','常用引擎（可选）');
             const chips = el('div','line samples');
             for (const id of plan.ids) {
                 const item = el('label','line');
@@ -218,7 +263,24 @@
                 if (skip) item.append(el('small','','已设'));
                 chips.append(item);
             }
-            detail.append(chips,el('strong','','搜索组'));
+            const selectAll = button('全选可用平台',null,() => {
+                const fields = [...chips.querySelectorAll('input:enabled')];
+                const checked = fields.some(field => !field.checked);
+                for (const field of fields) {
+                    if (field.checked !== checked) field.click();
+                }
+            },'text');
+            if (chips.querySelector('input:enabled')) {
+                heading.append(el('span','grow'),selectAll);
+                const updateAll = () => {
+                    const text = chips.querySelector('input:enabled:not(:checked)') ? '全选可用平台' : '取消全选';
+                    selectAll.textContent = text;
+                    selectAll.setAttribute('aria-label',text);
+                };
+                chips.onchange = updateAll;
+                updateAll();
+            }
+            detail.append(el('strong','','搜索组'));
             if (!candidates.length) detail.append(el('small','',replace?'不保留搜索组':'不新增搜索组'));
             for (const p of candidates) {
                 const line = el('label','line bundle-group');
@@ -230,23 +292,21 @@
                 if (existing) line.append(el('small','',existing.presetId === p.id ? '已添加' : '同名跳过'));
                 detail.append(line);
             }
+            detail.append(heading,chips);
             detail.scrollTop = 0;
             async function apply() {
                 if (snapshot() !== before) {
                     preview(plan);
                     return notify('其他页面已修改配置，请重新核对');
                 }
-                if (!backupNow('应用方案前自动备份')) return notify('未能备份，方案尚未应用');
                 const ids = plan.ids.filter(id => favorites.has(id));
-                saveFavorites(replace ? ids : [...current,...ids]);
-                saveGroups([...(replace ? [] : groups),...candidates.filter(p => additions.has(p)).map(makeGroup)]);
-                if (!await flushSettings()) return;
-                showPage('groups');
-                notify('已应用「'+plan.name+'」，可在数据与备份中恢复');
+                const next = [...(replace ? [] : groups),...candidates.filter(p => additions.has(p)).map(makeGroup)];
+                if (await changeGroups(next,'已应用「'+plan.name+'」',{
+                    favorites:ids.length ? (replace ? ids : [...current,...ids]) : null, backup:'应用方案前自动备份'
+                })) showPage('groups');
             }
             const note = el('div','grow');
             note.append(summary,el('small','','应用前自动备份'));
-            foot.replaceChildren(icon('shield'),note,submit);
             update();
         }
         for (const plan of plans) {

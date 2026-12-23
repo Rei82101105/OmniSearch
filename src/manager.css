@@ -224,6 +224,9 @@ section[data-page=presets] .subtabs .filter {gap:8px}
 .preset-card .samples,.g-samples {color:var(--sub); line-height:20px; font-size:13px}
 .preset-card > .line:last-child {margin-top:auto; border-top:1px solid var(--line); padding-top:9px}
 .preset-card .text {padding-left:0}
+.preset-actions {gap:6px; flex-wrap:wrap}
+.preset-actions > .tool:hover {color:var(--error)}
+.bundle-review {color:var(--sub); font-size:13px; line-height:1.8; overflow-wrap:anywhere}
 .bundle {display:grid; gap:16px; grid-template-columns:min(33%,220px) minmax(0,1fr); min-height:0; flex:1}
 .bundle-list .page {padding:0 9px; gap:7px; font-size:13px; text-align:left; height:38px}
 .bundle-list .page svg {width:17px; height:17px}

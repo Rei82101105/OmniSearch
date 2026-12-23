@@ -8,7 +8,7 @@
         }
         const { version = '2', type = 'config', order = null, hidden = [], enabledOptional = [],
             groups = [], modifier = 'alt', collapsed = true, newTab = false, theme = 'auto',
-            scope = 'matched', rightGap = 'auto', position = null, limit = '5' } = data;
+            scope = 'matched', quickOrder = 'engines', rightGap = 'auto', position = null, limit = '5' } = data;
         const shared = type === 'groups';
         if (typeof version !== 'string' && typeof version !== 'number') throw Error();
         const legacy = /^[23](?:\.\d+)*$/.test(version);
@@ -33,18 +33,24 @@
         const seen = new Set();
         const shortcuts = new Set();
         const checked = groups.map(({ id, name, icon = 'layers', ids, visible = true,
-            shortcut = '', presetId = '' }) => {
+            shortcut = '', presetId = '', onRail = false, thumbnail = '' }) => {
             if (typeof id !== 'string' || !/^g_[\w-]+$/.test(id) || seen.has(id) ||
                 typeof name !== 'string' || !name.trim() || name.trim().length > 30 ||
                 typeof icon !== 'string' || !Object.hasOwn(groupIcons, icon) ||
-                typeof visible !== 'boolean' || typeof shortcut !== 'string' ||
+                typeof visible !== 'boolean' || typeof shortcut !== 'string' || typeof onRail !== 'boolean' ||
+                typeof thumbnail !== 'string' || thumbnail.length > 32768 ||
+                (thumbnail && !/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+=*$/.test(thumbnail)) ||
                 !validShortcut(shortcut) || (shortcut && shortcuts.has(shortcut)) ||
                 (presetId !== '' && !groupPresets.some(p => p.id === presetId))) throw Error();
             seen.add(id);
             shortcuts.add(shortcut);
             const members = engineIds(ids);
             if (!members.length || members.length !== ids.length) throw Error();
-            return { id, name: name.trim(), icon, ids: members, visible, shortcut, presetId };
+            const entry = { id, name: name.trim(), icon, ids: members, visible, shortcut, presetId };
+            // 分享文件不包含个人图片，也不改变接收者的侧栏。
+            if (!shared && onRail) entry.onRail = true;
+            if (!shared && thumbnail) entry.thumbnail = thumbnail;
+            return entry;
         });
         const result = { version: '4.0', type, engines, groups: checked };
         if (shared) {
@@ -52,7 +58,7 @@
             if (engines.some(e => !used.has(e.id))) throw Error();
             return result;
         }
-        for (const [value, options] of [[modifier, modifiers], [theme, themes], [scope, scopes], [rightGap, rightGaps]]) {
+        for (const [value, options] of [[modifier, modifiers], [theme, themes], [scope, scopes], [quickOrder, quickOrders], [rightGap, rightGaps]]) {
             if (typeof value !== 'string' || !Object.hasOwn(options, value)) throw Error();
         }
         if (typeof collapsed !== 'boolean' || typeof newTab !== 'boolean' ||
@@ -63,7 +69,7 @@
         const on = engineIds(enabledOptional);
         if (![...builtins, ...engines].some(e => isVisible(e, off, on))) throw Error();
         return { ...result, order: order === null ? null : engineIds(order), hidden: off, enabledOptional: on,
-            modifier, collapsed, newTab, theme, scope, rightGap, limit,
+            modifier, collapsed, newTab, theme, scope, quickOrder, rightGap, limit,
             position: position && { side: position.side, center: position.center } };
     }
 
@@ -77,7 +83,7 @@
             hidden: kept('hidden'), enabledOptional: kept('enabledOptional'),
             modifier: read('modifier', 'alt'), collapsed: read('collapsed', true),
             newTab: read('newTab', false), theme: read('theme', 'auto'), scope: read('scope', 'matched'),
-            rightGap: read('rightGap', 'auto'), limit: read('limit', '5'),
+            quickOrder: read('quickOrder','engines'), rightGap: read('rightGap', 'auto'), limit: read('limit', '5'),
             position: savedPosition?.side ? savedPosition : position?.side ? position : null
         });
     }

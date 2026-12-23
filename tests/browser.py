@@ -4,6 +4,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 import bilibili_search
+import group_workflows
 import management
 import preview
 
@@ -14,6 +15,7 @@ if __name__ == "__main__":
             print(channel, browser.version)
             try:
                 management.run(browser)
+                group_workflows.run(browser)
                 bilibili_search.run(browser)
                 preview.inspect(browser, None, False)
             finally:

@@ -128,11 +128,26 @@
         }
         queryInput.placeholder = '输入关键词，回车搜索';
         clear.hidden = !queryInput.value;
-        const enabled = getGroups().filter(group => group.visible);
+        const enabled = getGroups().filter(group => group.visible || (group.onRail && group.id === id));
         const expanded = showAll || enabled.slice(3).some(g => g.id === id);
         const groups = expanded ? enabled : enabled.slice(0,3);
         choices = [];
         options.replaceChildren();
+        const groupsFirst = read('quickOrder','engines') === 'groups';
+        function appendEngines() {
+            if (groups.length) options.append(el('div','quick-label','常用引擎'));
+            engines.forEach((engine, i) => {
+                const btn = el('button','choice');
+                btn.append(logo(engine),el('span','grow crop',engine.name));
+                if (engine.id === active) btn.append(el('small','','当前'));
+                const key = shortcut(i);
+                if (key) btn.append(el('kbd','',key));
+                bindSearch(btn, engine);
+                choices.push({button:btn,run:btn.onclick,id:engine.id});
+                options.append(btn);
+            });
+        }
+        if (!groupsFirst) appendEngines();
         if (groups.length) {
             const all = new Map(allEngines().map(e => [e.id,e]));
             const title = el('div','line quick-label');
@@ -144,7 +159,7 @@
                 const btn = el('button','choice grow');
                 btn.dataset.groupId = group.id;
                 const members = group.ids.map(key => all.get(key)).filter(Boolean);
-                btn.append(icon(group.icon),el('span','grow crop',group.name));
+                btn.append(groupSymbol(group),el('span','grow crop',group.name));
                 for (const e of members.slice(0,3)) btn.append(logo(e));
                 if (members.length > 3) btn.append('+'+(members.length-3));
                 btn.append(icon('launch'));
@@ -158,22 +173,13 @@
             if (enabled.length > 3) {
                 options.append(button(expanded ? '收起' : '展开全部 '+enabled.length+' 个组',expanded?'up':'down',
                     () => {
+                        const top = options.scrollTop;
                         openQuick(undefined,!expanded);
-                        options.scrollTop = 0;
+                        options.scrollTop = top;
                     },'text batch-more'));
             }
-            options.append(el('div','quick-label','常用引擎'));
         }
-        engines.forEach((engine, i) => {
-            const btn = el('button','choice');
-            btn.append(logo(engine),el('span','grow crop',engine.name));
-            if (engine.id === active) btn.append(el('small','','当前'));
-            const key = shortcut(i);
-            if (key) btn.append(el('kbd','',key));
-            bindSearch(btn, engine);
-            choices.push({button:btn,run:btn.onclick,id:engine.id});
-            options.append(btn);
-        });
+        if (groupsFirst) appendEngines();
         quickFoot.replaceChildren(
             toggle('新标签页打开', read('newTab',false), value => write('newTab',value)),
             el('div','grow'),button('管理中心','settings',openSettings,'text')
@@ -181,7 +187,8 @@
         quick.hidden = false;
         placeQuick();
         const index = choices.findIndex(c => c.id === (id || active));
-        selectChoice(index < 0 ? groups.length : index);
+        selectChoice(index < 0 ? (groupsFirst ? groups.length : 0) : index);
+        if (!id) options.scrollTop = 0;
         queryInput.focus({preventScroll:true});
         queryInput.select();
     }

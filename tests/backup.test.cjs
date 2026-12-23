@@ -55,9 +55,9 @@ for (const fields of [
     ...['javascript:alert(%s)', 'https://user:password@example.com/?s=%s', 'https://%s.com/', 'https://*.example.com/?q=%s']
         .map(url => ({ engines: [{ ...custom, url }] })),
     { hidden: ['ec_1', 'baidu', 'google', 'bing', 'bilibili'] }, { order: ['unknown'] }, { hidden: [{}] },
-    { theme: '__proto__' }, { limit: 5 }, { newTab: 'yes' }, { position: { side: 'left', center: 9 } },
+    { quickOrder: 'invalid' }, { theme: '__proto__' }, { limit: 5 }, { newTab: 'yes' }, { position: { side: 'left', center: 9 } },
     { groups: [group, group] }, { groups: [group, { ...group, id: 'g_other' }] },
-    ...[{ ids: [] }, { ids: ['a'] }, { ids: ['baidu', 'baidu'] }, { name: ' ' },
+    ...[{ onRail: 'true' }, { thumbnail:'https://example.org/icon.png' }, { ids: [] }, { ids: ['a'] }, { ids: ['baidu', 'baidu'] }, { name: ' ' },
         { id: 'bad' }, { icon: '__proto__' }, { shortcut: 'Alt+1' }, { presetId: 'unknown' }]
         .map(override => ({ groups: [{ ...group, ...override }] }))
 ]) assert.throws(() => backupConfig({ ...full, ...fields }));

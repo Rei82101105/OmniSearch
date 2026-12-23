@@ -203,14 +203,18 @@ def run(browser):
     nav('预设中心')
     btn('整套方案').click()
     btn('电商购物').click()
+    previous_favorites = ids()
+    assert not f('.bundle-detail .samples input:checked').count()
     btn('应用方案').click()
-    assert ids()[:4] == ['google','bing','bewlycat','bilibili']
+    assert ids() == previous_favorites
     assert len([g for g in groups() if g['presetId']=='shopping']) == 1
     assert groups()[0]['ids'] == ['xianyu','taobao','jd']
     nav('预设中心')
     btn('整套方案').click()
     btn('极简模式').click()
     f('input[name=mode]').last.check()
+    assert btn('应用方案').is_disabled()
+    btn('全选可用平台').click()
     btn('应用方案').click()
     btn('确认替换').click()
     assert not groups() and ids() == ['baidu','google','bing']
@@ -305,7 +309,8 @@ def run(browser):
     assert f('#presetSearch').input_value() == '鸟鸣'
     btn('观鸟与博物').click()
     assert f('.bundle-group').count() == 4
-    f('.bundle-detail .samples input').first.uncheck()
+    assert not f('.bundle-detail .samples input:checked').count()
+    f('.bundle-detail .samples label').filter(has_text='xeno-canto').locator('input').check()
     f('.bundle-group input[aria-label="植物分类与分布"]').uncheck()
     f('#presetSearch').fill('')
     btn('园艺与植物').click()
@@ -323,7 +328,7 @@ def run(browser):
     f('input[name=mode]').last.check()
     for checkbox in f('.samples input').all():
         checkbox.uncheck()
-    assert btn('应用方案').is_disabled()
+    assert btn('应用方案').is_enabled()
     f('.samples input').first.check()
     btn('应用方案').click()
     btn('确认替换').click()
